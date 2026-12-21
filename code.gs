@@ -2340,20 +2340,32 @@ function _rmmsCreateProduction_(data, user) {
   var totalConvCost = cLabor + cElec + cFuel + cMach + cDry + cOther;
   var totalProdCost = gabahTotalCost + totalConvCost;
 
-  // Alokasi HPP Metode Relative Sales Value
+  // Alokasi HPP:
+  // 1) Relative Sales Value jika seluruh produk output yang dihasilkan memiliki harga jual.
+  // 2) Jika harga jual belum lengkap, gunakan proporsi berat output agar HPP tetap dapat dihitung.
+  // Harga jual tidak pernah diisi atau diubah otomatis oleh proses produksi.
   var valBeras = berasQty * (Number(berasProd.sell_price) || 0);
   var valDedak = dedakQty * (Number(dedakProd ? dedakProd.sell_price : 0) || 0);
   var valSekam = sekamQty * (Number(sekamProd ? sekamProd.sell_price : 0) || 0);
   var totalEstVal = valBeras + valDedak + valSekam;
-  if ((berasQty > 0 && !(Number(berasProd.sell_price) > 0)) ||
-      (dedakQty > 0 && !(Number(dedakProd.sell_price) > 0)) ||
-      (sekamQty > 0 && !(Number(sekamProd.sell_price) > 0)) || totalEstVal <= 0) {
-    return _rmmsErr_('Harga jual master produk Beras, Dedak, dan Sekam yang dihasilkan harus diisi agar alokasi HPP dapat dihitung secara akurat.');
+  var hasCompleteSalesValues =
+    (berasQty <= 0 || Number(berasProd.sell_price) > 0) &&
+    (dedakQty <= 0 || (dedakProd && Number(dedakProd.sell_price) > 0)) &&
+    (sekamQty <= 0 || (sekamProd && Number(sekamProd.sell_price) > 0)) &&
+    totalEstVal > 0;
+  var costingMethod = hasCompleteSalesValues ? 'RELATIVE_SALES_VALUE' : 'OUTPUT_WEIGHT';
+
+  var allocationBaseBeras = hasCompleteSalesValues ? valBeras : berasQty;
+  var allocationBaseDedak = hasCompleteSalesValues ? valDedak : dedakQty;
+  var allocationBaseSekam = hasCompleteSalesValues ? valSekam : sekamQty;
+  var totalAllocationBase = allocationBaseBeras + allocationBaseDedak + allocationBaseSekam;
+  if (totalAllocationBase <= 0) {
+    return _rmmsErr_('Total hasil produksi tidak valid. HPP tidak dapat dialokasikan.');
   }
 
-  var allocBeras = totalProdCost * (valBeras / totalEstVal);
-  var allocDedak = totalProdCost * (valDedak / totalEstVal);
-  var allocSekam = totalProdCost * (valSekam / totalEstVal);
+  var allocBeras = totalProdCost * (allocationBaseBeras / totalAllocationBase);
+  var allocDedak = totalProdCost * (allocationBaseDedak / totalAllocationBase);
+  var allocSekam = totalProdCost * (allocationBaseSekam / totalAllocationBase);
   var allocatedBeras = berasQty > 0 ? Math.round(allocBeras) : 0;
   var allocatedDedak = dedakQty > 0 ? Math.round(allocDedak) : 0;
   var allocatedSekam = sekamQty > 0 ? Math.round(allocSekam) : 0;
@@ -2387,7 +2399,7 @@ function _rmmsCreateProduction_(data, user) {
     shrinkage_qty: shrinkageQty,
     yield_beras_pct: yieldBerasPct,
     shrinkage_pct: shrinkagePct,
-    costing_method: 'RELATIVE_SALES_VALUE',
+    costing_method: costingMethod,
     status: 'POSTED',
     created_by: user.username,
     created_at: _rmmsNowStr_()
@@ -2495,7 +2507,7 @@ function _rmmsCreateProduction_(data, user) {
 
   SpreadsheetApp.flush();
   _rmmsLogAudit_(user, 'PRODUCTION', 'CREATE', 'Batch ' + batchId + ': ' + gabahInput + 'kg gabah -> ' + berasQty + 'kg beras (HPP Rp ' + berasHpp + '/kg)');
-  return _rmmsOk_({ production_id: batchId, id: batchId, berasHpp: berasHpp }, 'Batch produksi ' + batchId + ' berhasil disimpan.');
+  return _rmmsOk_({ production_id: batchId, id: batchId, berasHpp: berasHpp, costingMethod: costingMethod }, 'Batch produksi ' + batchId + ' berhasil disimpan.');
 }
 
 function _rmmsCreateSale_(data, user) {
