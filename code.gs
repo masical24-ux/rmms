@@ -1978,9 +1978,40 @@ function _rmmsUpdateStockAndLedger_(params, user) {
   return { balance: newQty, avgCost: newAvg };
 }
 
+function _rmmsIsCashBankAccountActive_(account) {
+  if (!account) return false;
+  var activeValue = account.is_active;
+  if (activeValue !== undefined && activeValue !== null && String(activeValue).trim() !== '') {
+    return _rmmsIsActiveFlag_(activeValue);
+  }
+  return _rmmsIsActiveFlag_(account.status);
+}
+
+function _rmmsResolvePurchaseAccount_(paymentMethod) {
+  var method = String(paymentMethod || '').toUpperCase();
+  var wantedType = method === 'TRANSFER' ? 'BANK' : 'CASH';
+  var accounts = _rmmsReadAll_('CASH_BANK');
+  var matches = accounts.filter(function(a) {
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var name = String(a.account_name || '').trim().toUpperCase();
+    var isTypeMatch = wantedType === 'BANK'
+      ? (type === 'BANK' || /BANK/.test(name) || /^ACC-BANK-/.test(id))
+      : (type === 'CASH' || type === 'KAS' || /KAS|TUNAI/.test(name) || /^ACC-KAS/.test(id));
+    return isTypeMatch && _rmmsIsCashBankAccountActive_(a);
+  });
+  if (!matches.length) {
+    return { error: wantedType === 'BANK'
+      ? 'Tidak ditemukan akun BANK aktif pada sheet CASH_BANK.'
+      : 'Tidak ditemukan akun KAS/TUNAI aktif pada sheet CASH_BANK.' };
+  }
+  // Pilih akun pertama sesuai urutan master; tidak mengubah atau membuat akun.
+  return { accountId: String(matches[0].account_id || '').trim(), account: matches[0] };
+}
+
 function _rmmsAdjustCashAndJournal_(params, user) {
   var accounts = _rmmsReadAll_('CASH_BANK');
-  var acc = accounts.find(function(a) { return a.account_id === params.accountId; });
+  var acc = accounts.find(function(a) { return String(a.account_id || '').trim() === String(params.accountId || '').trim(); });
   if (!acc) throw new Error('Akun kas/bank tidak ditemukan: ' + String(params.accountId || '(kosong)'));
 
   var amt = Number(params.amount) || 0;
@@ -2013,7 +2044,7 @@ function _rmmsAdjustCashAndJournal_(params, user) {
 
 function _rmmsCashMovementError_(accountId, amount, direction) {
   var accounts = _rmmsReadAll_('CASH_BANK');
-  var account = accounts.find(function(a) { return String(a.account_id) === String(accountId); });
+  var account = accounts.find(function(a) { return String(a.account_id || '').trim() === String(accountId || '').trim(); });
   if (!account) return 'Akun kas/bank tidak ditemukan: ' + String(accountId || '(kosong)');
   var amt = Number(amount) || 0;
   if (amt <= 0) return '';
@@ -2072,9 +2103,11 @@ function _rmmsCreatePurchase_(data, user) {
   if (!_rmmsIsProductActive_(purchaseProduct)) {
     return _rmmsErr_('Jenis gabah sedang tidak aktif dan tidak dapat digunakan untuk pembelian.');
   }
+  var resolvedPurchaseAccount = null;
   if (paymentMethod !== 'KREDIT') {
-    var purchaseAccountId = paymentMethod === 'TRANSFER' ? 'ACC-0002' : 'ACC-0001';
-    var purchaseCashError = _rmmsCashMovementError_(purchaseAccountId, totalAmount, 'OUT');
+    resolvedPurchaseAccount = _rmmsResolvePurchaseAccount_(paymentMethod);
+    if (resolvedPurchaseAccount.error) return _rmmsErr_(resolvedPurchaseAccount.error);
+    var purchaseCashError = _rmmsCashMovementError_(resolvedPurchaseAccount.accountId, totalAmount, 'OUT');
     if (purchaseCashError) return _rmmsErr_(purchaseCashError);
   }
   var warehouseId = String(data.warehouseId || _rmmsGetWarehouseIdByType_('GABAH')).trim();
@@ -2143,7 +2176,7 @@ function _rmmsCreatePurchase_(data, user) {
       status: 'BELUM_LUNAS'
     });
   } else {
-    var accId = paymentMethod === 'TRANSFER' ? 'ACC-0002' : 'ACC-0001';
+    var accId = resolvedPurchaseAccount.accountId;
     _rmmsAdjustCashAndJournal_({
       accountId: accId,
       direction: 'OUT',
