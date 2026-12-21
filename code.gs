@@ -642,6 +642,16 @@ function _rmmsIsActiveFlag_(val) {
  * is_active menjadi sumber utama jika terisi; status dipakai sebagai fallback.
  * Nilai kosong pada kedua kolom berarti NONAKTIF (fail-closed).
  */
+function _rmmsSupplierIsActive_(supplier) {
+  if (!supplier) return false;
+  var flag = supplier.is_active;
+  if (flag !== null && flag !== undefined && String(flag).trim() !== '') {
+    return _rmmsIsActiveFlag_(flag);
+  }
+  // Kompatibilitas dengan sheet SUPPLIERS versi lama yang memakai kolom status.
+  return _rmmsIsActiveFlag_(supplier.status);
+}
+
 function _rmmsUserIsActive_(user) {
   if (!user) return false;
   var v = user.is_active;
@@ -952,6 +962,7 @@ function _rmmsBootstrap_(user) {
       name: s.supplier_name,
       phone: s.phone,
       address: s.address,
+      isActive: _rmmsSupplierIsActive_(s),
       payableBalance: Number(s.payable_balance) || 0
     };
   });
@@ -2040,7 +2051,7 @@ function _rmmsCreatePurchase_(data, user) {
     ? suppliers.find(function(s) { return s.supplier_id === data.supplierId; })
     : suppliers[0];
   if (!sup) return _rmmsErr_('Data supplier tidak ditemukan atau ID supplier tidak valid.');
-  if (!_rmmsIsActiveFlag_(sup.is_active)) return _rmmsErr_('Supplier tidak aktif dan tidak dapat digunakan untuk pembelian.');
+  if (!_rmmsSupplierIsActive_(sup)) return _rmmsErr_('Supplier tidak aktif dan tidak dapat digunakan untuk pembelian. Periksa kolom is_active atau status pada sheet SUPPLIERS.');
 
   var subtotal = netto * pricePerKg;
   var totalAmount = subtotal - qualityDeduction + transportCost + unloadingCost;
