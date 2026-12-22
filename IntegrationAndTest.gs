@@ -296,7 +296,6 @@ function getIntegratedProfitLossReport(params) {
     // 2. Hitung Pendapatan, Komisi, & HPP dari MARKETPLACE_ORDERS
     var revMarketplace = 0;
     var hppMarketplace = 0;
-    var mpCommissionRecorded = 0;
     var mpByChannel = { SHOPEE: 0, TOKOPEDIA: 0, TIKTOK: 0, LAZADA: 0 };
 
     if (channelFilter === 'ALL' || channelFilter === 'MARKETPLACE' || mpByChannel[channelFilter] !== undefined) {
@@ -315,12 +314,10 @@ function getIntegratedProfitLossReport(params) {
           if (channelFilter !== 'ALL' && channelFilter !== 'MARKETPLACE' && mChan !== channelFilter) continue;
 
           var mGross = Number(mr[11]) || 0;
-          var mFee = Number(mr[13]) || 0;
           var mHpp = Number(mr[16]) || 0;
 
           revMarketplace += mGross;
           hppMarketplace += mHpp;
-          mpCommissionRecorded += mFee;
           if (mpByChannel[mChan] !== undefined) {
             mpByChannel[mChan] += mGross;
           }

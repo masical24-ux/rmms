@@ -27,7 +27,7 @@ function _dbGetSpreadsheet_() {
   if (id) {
     try { return SpreadsheetApp.openById(id); }
     catch (e) {
-      throw new Error('Database RMMS: Spreadsheet dengan RMMS_SPREADSHEET_ID tidak dapat dibuka. Periksa ID dan izin akses. Detail: ' + e.message);
+      throw new Error('Database RMMS: Spreadsheet dengan RMMS_SPREADSHEET_ID tidak dapat dibuka. Periksa ID dan izin akses. Detail: ' + e.message, { cause: e });
     }
   }
   throw new Error('Database RMMS: Spreadsheet tidak ditemukan. Jalankan setupDatabase() dari editor Apps Script yang terikat ke Spreadsheet RMMS agar RMMS_SPREADSHEET_ID tersimpan.');

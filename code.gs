@@ -20,7 +20,7 @@ var RMMS_SHEET_SCHEMAS = {
   USERS: ['user_id', 'username', 'full_name', 'role', 'password_hash', 'pin_hash', 'is_active', 'status', 'created_at', 'updated_at'],
   SESSIONS: ['session_id', 'user_id', 'username', 'role', 'token', 'expires_at', 'created_at'],
   SETTINGS: ['setting_key', 'setting_value', 'description', 'updated_at'],
-  WAREHOUSES: ['warehouse_id', 'warehouse_code', 'warehouse_name', 'location', 'is_active', 'created_at'],
+  WAREHOUSES: ['warehouse_id', 'warehouse_code', 'warehouse_name', 'warehouse_type', 'location', 'is_active', 'created_at'],
   PRODUCTS: ['product_id', 'sku', 'product_name', 'category', 'unit', 'sell_price', 'avg_cost', 'min_stock', 'is_active', 'created_at'],
   STOCKS: ['stock_id', 'product_id', 'warehouse_id', 'qty_on_hand', 'avg_cost', 'updated_at'],
   STOCK_LEDGER: ['ledger_id', 'timestamp', 'ref_type', 'ref_id', 'product_id', 'warehouse_id', 'qty_in', 'qty_out', 'balance_after', 'unit_cost', 'note', 'created_by'],
@@ -30,8 +30,8 @@ var RMMS_SHEET_SCHEMAS = {
   JOURNAL_ENTRIES: ['journal_id', 'entry_date', 'ref_type', 'ref_id', 'account_code', 'account_name', 'debit', 'credit', 'memo', 'created_by', 'created_at'],
   PURCHASES: ['purchase_id', 'purchase_date', 'supplier_id', 'warehouse_id', 'total_gross', 'total_tare', 'total_net', 'subtotal', 'quality_deduction', 'transport_cost', 'unloading_cost', 'total_amount', 'payment_method', 'paid_amount', 'status', 'note', 'created_by', 'created_at'],
   PURCHASE_ITEMS: ['item_id', 'purchase_id', 'product_id', 'gross_weight', 'tare_weight', 'net_weight', 'moisture_pct', 'price_per_kg', 'deduction_amount', 'line_total', 'unit_cost_after'],
-  PRODUCTIONS: ['production_id', 'production_date', 'warehouse_id', 'input_product_id', 'input_qty', 'input_unit_cost', 'input_total_cost', 'total_conversion_cost', 'total_production_cost', 'total_output_qty', 'shrinkage_qty', 'yield_beras_pct', 'shrinkage_pct', 'costing_method', 'status', 'created_by', 'created_at'],
-  PRODUCTION_OUTPUTS: ['output_id', 'production_id', 'product_id', 'output_type', 'qty_kg', 'yield_pct', 'allocated_cost', 'hpp_per_kg'],
+  PRODUCTIONS: ['production_id', 'production_date', 'warehouse_id', 'target_warehouse_id', 'input_product_id', 'input_qty', 'input_unit_cost', 'input_total_cost', 'total_conversion_cost', 'total_production_cost', 'total_output_qty', 'shrinkage_qty', 'yield_beras_pct', 'shrinkage_pct', 'costing_method', 'status', 'created_by', 'created_at'],
+  PRODUCTION_OUTPUTS: ['output_id', 'production_id', 'product_id', 'warehouse_id', 'output_type', 'qty_kg', 'yield_pct', 'allocated_cost', 'hpp_per_kg'],
   PRODUCTION_COSTS: ['cost_id', 'production_id', 'cost_type', 'amount', 'note'],
   SALES: ['sale_id', 'sale_date', 'customer_id', 'customer_name', 'channel', 'marketplace_order_no', 'subtotal', 'discount', 'marketplace_fee', 'total_amount', 'total_hpp', 'gross_profit', 'payment_method', 'payment_status', 'paid_amount', 'status', 'created_by', 'created_at'],
   SALES_ITEMS: ['sale_item_id', 'sale_id', 'product_id', 'product_name', 'qty_kg', 'unit_label', 'sell_price', 'hpp_snapshot', 'line_subtotal', 'line_hpp', 'line_profit'],
@@ -74,7 +74,7 @@ function doPost(e) {
     try {
       request = JSON.parse(raw);
     } catch (parseError) {
-      throw new Error('Format JSON tidak valid.');
+      throw new Error('Format JSON tidak valid.', { cause: parseError });
     }
 
     var props = PropertiesService.getScriptProperties();
@@ -652,6 +652,15 @@ function _rmmsSupplierIsActive_(supplier) {
   return _rmmsIsActiveFlag_(supplier.status);
 }
 
+function _rmmsIsCustomerActive_(customer) {
+  if (!customer) return false;
+  var flag = customer.is_active;
+  if (flag !== null && flag !== undefined && String(flag).trim() !== '') {
+    return _rmmsIsActiveFlag_(flag);
+  }
+  return _rmmsIsActiveFlag_(customer.status);
+}
+
 function _rmmsUserIsActive_(user) {
   if (!user) return false;
   var v = user.is_active;
@@ -974,6 +983,7 @@ function _rmmsBootstrap_(user) {
       category: c.category || 'Grosir',
       phone: c.phone,
       address: c.address,
+      isActive: _rmmsIsCustomerActive_(c),
       receivableBalance: Number(c.receivable_balance) || 0
     };
   });
@@ -1280,7 +1290,6 @@ function _rmmsBootstrap_(user) {
       return { id: a.id, name: a.name, type: a.type, bankName: '', accountNumber: '', balance: 0 };
     });
     expenses = [];
-    journals = [];
     cashLedger = [];
   }
 
@@ -1395,7 +1404,6 @@ function _rmmsFetchLiveBapanasGabah_() {
 
 function _rmmsGetMarketPrices_(data, user) {
   var today = _rmmsTodayStr_();
-  var yesterday = _rmmsOffsetDate_(-1);
   var forceRefresh = Boolean(data && data.forceRefresh);
   var cache = CacheService.getScriptCache();
   var cacheKey = 'RMMS_GABAH_PRICES_' + today;
@@ -2009,6 +2017,30 @@ function _rmmsResolvePurchaseAccount_(paymentMethod) {
   return { accountId: String(matches[0].account_id || '').trim(), account: matches[0] };
 }
 
+function _rmmsResolveAccountByType_(wantedType, preferredId) {
+  var accounts = _rmmsReadAll_('CASH_BANK');
+  var pref = String(preferredId || '').trim();
+  if (pref) {
+    var exact = accounts.find(function(a) {
+      return String(a.account_id || '').trim() === pref && _rmmsIsCashBankAccountActive_(a);
+    });
+    if (exact) return String(exact.account_id || '').trim();
+  }
+  var target = String(wantedType || 'CASH').toUpperCase();
+  var match = accounts.find(function(a) {
+    if (!_rmmsIsCashBankAccountActive_(a)) return false;
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var name = String(a.account_name || '').trim().toUpperCase();
+    return target === 'BANK'
+      ? (type === 'BANK' || /BANK/.test(name) || /^ACC-BANK-/.test(id))
+      : (type === 'CASH' || type === 'KAS' || /KAS|TUNAI/.test(name) || /^ACC-KAS/.test(id));
+  });
+  if (match) return String(match.account_id || '').trim();
+  var firstActive = accounts.find(function(a) { return _rmmsIsCashBankAccountActive_(a); });
+  return firstActive ? String(firstActive.account_id || '').trim() : pref;
+}
+
 function _rmmsAdjustCashAndJournal_(params, user) {
   var accounts = _rmmsReadAll_('CASH_BANK');
   var acc = accounts.find(function(a) { return String(a.account_id || '').trim() === String(params.accountId || '').trim(); });
@@ -2215,6 +2247,7 @@ function _rmmsVoidPurchase_(data, user) {
   var paymentMethod = String(pur.payment_method || 'TUNAI').toUpperCase();
   var payable = null;
   var supplier = null;
+  var voidCashAccountId = '';
   if (paymentMethod === 'KREDIT') {
     payable = _rmmsReadAll_('PAYABLES').find(function(p) { return p.purchase_id === purId; }) || null;
     if (!payable) return _rmmsErr_('Data utang pembelian tidak ditemukan. Pembatalan dihentikan agar saldo supplier tidak salah.');
@@ -2224,10 +2257,12 @@ function _rmmsVoidPurchase_(data, user) {
     }
     supplier = _rmmsReadAll_('SUPPLIERS').find(function(s) { return s.supplier_id === pur.supplier_id; }) || null;
   } else if (paymentMethod === 'TUNAI' || paymentMethod === 'TRANSFER') {
-    var cashAccountId = paymentMethod === 'TRANSFER' ? 'ACC-0002' : 'ACC-0001';
+    var resolvedVoidAccount = _rmmsResolvePurchaseAccount_(paymentMethod);
+    if (resolvedVoidAccount.error) return _rmmsErr_(resolvedVoidAccount.error);
+    voidCashAccountId = resolvedVoidAccount.accountId;
     var refundAmount = Number(pur.paid_amount);
     if (!(refundAmount > 0)) refundAmount = Number(pur.total_amount) || 0;
-    var cashError = _rmmsCashMovementError_(cashAccountId, refundAmount, 'IN');
+    var cashError = _rmmsCashMovementError_(voidCashAccountId, refundAmount, 'IN');
     if (cashError) return _rmmsErr_(cashError);
   } else {
     return _rmmsErr_('Metode pembayaran pembelian tidak dikenali. Pembatalan dihentikan untuk menjaga saldo kas.');
@@ -2258,7 +2293,7 @@ function _rmmsVoidPurchase_(data, user) {
     var refundAmountFinal = Number(pur.paid_amount);
     if (!(refundAmountFinal > 0)) refundAmountFinal = Number(pur.total_amount) || 0;
     _rmmsAdjustCashAndJournal_({
-      accountId: paymentMethod === 'TRANSFER' ? 'ACC-0002' : 'ACC-0001',
+      accountId: voidCashAccountId,
       direction: 'IN',
       date: _rmmsTodayStr_(),
       refType: 'PURCHASE_VOID',
@@ -2564,9 +2599,11 @@ function _rmmsCreateSale_(data, user) {
 
   var cust = data.customerId
     ? customers.find(function(c) { return c.customer_id === data.customerId; })
-    : (customers.find(function(c) { return c.customer_id === 'CST-0001'; }) || customers[0]);
+    : (customers.find(function(c) { return c.customer_id === 'CST-0001' && _rmmsIsCustomerActive_(c); }) ||
+       customers.find(function(c) { return _rmmsIsCustomerActive_(c); }) ||
+       customers[0]);
   if (!cust) return _rmmsErr_('Data pelanggan tidak ditemukan atau ID pelanggan tidak valid.');
-  if (!_rmmsIsActiveFlag_(cust.is_active)) return _rmmsErr_('Pelanggan tidak aktif dan tidak dapat digunakan untuk penjualan.');
+  if (!_rmmsIsCustomerActive_(cust)) return _rmmsErr_('Pelanggan tidak aktif dan tidak dapat digunakan untuk penjualan.');
   var customerId = cust.customer_id;
   var customerName = data.customerName || (cust ? cust.customer_name : 'Pelanggan Umum');
   var channel = String(data.channel || 'OFFLINE').toUpperCase();
@@ -2677,7 +2714,9 @@ function _rmmsCreateSale_(data, user) {
     paymentStatus = 'LUNAS';
   }
 
-  var saleAccountId = (payMethod === 'TRANSFER' || channel !== 'OFFLINE') ? 'ACC-0002' : 'ACC-0001';
+  var saleAccountId = (payMethod === 'TRANSFER' || channel !== 'OFFLINE')
+    ? _rmmsResolveAccountByType_('BANK', 'ACC-0002')
+    : _rmmsResolveAccountByType_('CASH', 'ACC-0001');
   if (paidAmount > 0) {
     var saleCashError = _rmmsCashMovementError_(saleAccountId, paidAmount, 'IN');
     if (saleCashError) return _rmmsErr_(saleCashError);
@@ -2786,7 +2825,7 @@ function _rmmsCreateSale_(data, user) {
         expense_id: _rmmsNextId_('EXPENSES', 'expense_id', 'EXP'),
         expense_date: dateStr,
         category: 'Komisi & Admin Marketplace',
-        account_id: 'ACC-0002',
+        account_id: saleAccountId,
         amount: mpFee,
         note: 'Potongan komisi ' + channel + ' (' + (mpOrderNo || saleId) + ')',
         created_by: user.username,
@@ -2801,14 +2840,19 @@ function _rmmsCreateSale_(data, user) {
 }
 
 function _rmmsSyncMarketplace_(data, user) {
+  var defaultProdId = String(data.productId || '').trim();
+  if (!defaultProdId) {
+    var berasProd = _rmmsFindProductByOutputType_(_rmmsReadAll_('PRODUCTS'), 'BERAS');
+    defaultProdId = berasProd ? String(berasProd.product_id || '').trim() : 'PRD-0003';
+  }
   return _rmmsCreateSale_({
     date: data.date || _rmmsTodayStr_(),
-    customerId: 'CST-0001',
+    customerId: '',
     customerName: data.buyerName || 'Pembeli Marketplace',
     channel: data.channel || 'SHOPEE',
     marketplaceOrderNo: data.mpOrderNo || ('MP-' + Date.now().toString().slice(-7)),
     items: [{
-      productId: data.productId || 'PRD-0003',
+      productId: defaultProdId,
       qty: Number(data.qty) || 25,
       unit: 'kg',
       price: Number(data.price) || 14300
@@ -2902,7 +2946,7 @@ function _rmmsTransferInventory_(data, user) {
 }
 
 function _rmmsCashManual_(data, user) {
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var dir = String(data.direction || data.mode || 'IN').toUpperCase();
   var amt = Number(data.amount) || 0;
   if (amt <= 0) return _rmmsErr_('Nominal harus lebih besar dari 0.');
@@ -2945,7 +2989,7 @@ function _rmmsCashTransfer_(data, user) {
 
 function _rmmsPayReceivable_(data, user) {
   var rcvId = String(data.receivableId || data.id || '');
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var amt = Number(data.amount) || 0;
   if (!rcvId || amt <= 0) return _rmmsErr_('Data pembayaran piutang tidak valid.');
 
@@ -3003,7 +3047,7 @@ function _rmmsPayReceivable_(data, user) {
 
 function _rmmsPayPayable_(data, user) {
   var payId = String(data.payableId || data.id || '');
-  var accId = String(data.accountId || 'ACC-0002');
+  var accId = _rmmsResolveAccountByType_('BANK', data.accountId || 'ACC-0002');
   var amt = Number(data.amount) || 0;
   if (!payId || amt <= 0) return _rmmsErr_('Data pembayaran utang tidak valid.');
 
@@ -3061,7 +3105,7 @@ function _rmmsPayPayable_(data, user) {
 
 function _rmmsCreateExpense_(data, user) {
   var amt = Number(data.amount) || 0;
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var cat = String(data.category || 'Biaya Operasional Lainnya');
   var dateStr = String(data.date || _rmmsTodayStr_()).slice(0, 10);
   if (amt <= 0) return _rmmsErr_('Nominal biaya harus lebih dari 0.');
@@ -3263,7 +3307,11 @@ function _rmmsResetDemoData_(user) {
 
   // Reset saldo kas/bank ke saldo awal bersih
   _rmmsReadAll_('CASH_BANK').forEach(function(a) {
-    var initBal = a.account_id === 'ACC-0001' ? 25000000 : (a.account_id === 'ACC-0002' ? 150000000 : 50000000);
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var initBal = (type === 'CASH' || type === 'KAS' || id === 'ACC-0001' || /^ACC-KAS/.test(id))
+      ? 25000000
+      : (id === 'ACC-0002' || /BRI/.test(String(a.bank_name || a.account_name || '').toUpperCase()) ? 150000000 : 50000000);
     _rmmsUpdateRow_('CASH_BANK', a._rowIndex, { balance: initBal, updated_at: _rmmsNowStr_() });
   });
 

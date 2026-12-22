@@ -56,8 +56,9 @@ function setupDatabase() {
   // 3. Seed Warehouses
   if (_rmmsReadAll_('WAREHOUSES').length === 0) {
     var nowWh = _rmmsNowStr_();
-    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0001', warehouse_code: 'GDG-GBH', warehouse_name: 'Gudang Gabah Utama', location: 'Area Timbangan & Pengeringan', is_active: 'TRUE', created_at: nowWh });
-    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0002', warehouse_code: 'GDG-BRS', warehouse_name: 'Gudang Beras & Hasil Jadi', location: 'Area Kemasan & Toko', is_active: 'TRUE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0001', warehouse_code: 'GDG-GBH', warehouse_name: 'Gudang Gabah Utama', warehouse_type: 'GABAH', location: 'Area Timbangan & Pengeringan', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0002', warehouse_code: 'GDG-BRS', warehouse_name: 'Gudang Beras & Hasil Jadi', warehouse_type: 'BERAS', location: 'Area Kemasan & Toko', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-TAMBAHAN', warehouse_code: 'GDG-04', warehouse_name: 'Gudang Produk Sampingan', warehouse_type: 'TAMBAHAN', location: 'Area Penyimpanan Produk Sampingan', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
   }
 
   // 4. Seed Products

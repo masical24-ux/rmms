@@ -3,12 +3,10 @@
  * Kompatibilitas API, pemeriksaan kesehatan database, dan normalisasi payload lama.
  * Tidak menghapus sheet, baris, atau kolom yang sudah ada.
  */
-/**
- * Ambil spreadsheet RMMS untuk konteks Web App. getActiveSpreadsheet()
- * tidak selalu tersedia saat Web App berjalan; gunakan ID yang disimpan
- * ketika setupDatabase() dijalankan dari spreadsheet terikat.
- */
-function _rmmsGetSpreadsheet_() {
+function _rmmsUpgradeGetSpreadsheet_() {
+  if (typeof _rmmsGetSpreadsheet_ === 'function') {
+    return _rmmsGetSpreadsheet_();
+  }
   var active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
   var id = PropertiesService.getScriptProperties().getProperty('RMMS_SPREADSHEET_ID');
@@ -49,29 +47,41 @@ function _rmmsNormalizeLegacyPurchase_(p) {
 
 function rmmsHealthCheck() {
   try {
-    var ss = _rmmsGetSpreadsheet_();
-    var schema = _getDatabaseSchema_();
+    var ss = _rmmsUpgradeGetSpreadsheet_();
+    var schemas = (typeof RMMS_SHEET_SCHEMAS !== 'undefined' && RMMS_SHEET_SCHEMAS) ? RMMS_SHEET_SCHEMAS : {};
+    var schemaNames = Object.keys(schemas);
     var report = [];
     var missing = [];
-    schema.forEach(function(def) {
-      var sh = ss.getSheetByName(def.name);
+    schemaNames.forEach(function(name) {
+      var expected = schemas[name] || [];
+      var sh = ss.getSheetByName(name);
       if (!sh) {
-        missing.push(def.name);
-        report.push({sheet:def.name, exists:false, rows:0, columns:0, missingHeaders:def.columns.map(function(c){return c.name;})});
+        missing.push(name);
+        report.push({ sheet: name, exists: false, rows: 0, columns: 0, missingHeaders: expected.slice() });
         return;
       }
-      var actual = sh.getLastColumn() ? sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(String) : [];
-      var expected = def.columns.map(function(c){return c.name;});
-      var missingHeaders = expected.filter(function(h){return actual.indexOf(h) < 0;});
-      report.push({sheet:def.name, exists:true, rows:Math.max(0,sh.getLastRow()-1), columns:sh.getLastColumn(), missingHeaders:missingHeaders});
-      if (missingHeaders.length) missing.push(def.name + ' [kolom: ' + missingHeaders.join(', ') + ']');
+      var actual = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(String) : [];
+      var missingHeaders = expected.filter(function(h) { return actual.indexOf(h) < 0; });
+      report.push({ sheet: name, exists: true, rows: Math.max(0, sh.getLastRow() - 1), columns: sh.getLastColumn(), missingHeaders: missingHeaders });
+      if (missingHeaders.length) missing.push(name + ' [kolom: ' + missingHeaders.join(', ') + ']');
     });
-    return apiSuccess('Pemeriksaan kesehatan database selesai.', {
-      spreadsheetId:ss.getId(), spreadsheetName:ss.getName(), timezone:ss.getSpreadsheetTimeZone(),
-      expectedSheets:schema.length, existingSheets:report.filter(function(x){return x.exists;}).length,
-      healthy:missing.length===0, issues:missing, tables:report
-    });
-  } catch (e) { return apiError('Health check gagal: ' + e.message); }
+    return {
+      success: true,
+      message: 'Pemeriksaan kesehatan database selesai.',
+      data: {
+        spreadsheetId: ss.getId(),
+        spreadsheetName: ss.getName(),
+        timezone: ss.getSpreadsheetTimeZone(),
+        expectedSheets: schemaNames.length,
+        existingSheets: report.filter(function(x) { return x.exists; }).length,
+        healthy: missing.length === 0,
+        issues: missing,
+        tables: report
+      }
+    };
+  } catch (e) {
+    return { success: false, message: 'Health check gagal: ' + e.message, data: null };
+  }
 }
 
 /**

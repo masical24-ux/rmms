@@ -110,8 +110,8 @@ function calculateAndAllocateBatchCost(params) {
   let allocatedRunningSum = 0;
 
   const computedResults = enrichedOutputs.map(function (item, idx) {
-    let weightRatio = 0;
-    let allocatedJoint = 0;
+    let weightRatio;
+    let allocatedJoint;
 
     if (effectiveMethod === 'PHYSICAL_UNIT') {
       weightRatio = totalOutputKg > 0 ? item.output_kg / totalOutputKg : 0;

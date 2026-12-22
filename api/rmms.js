@@ -70,6 +70,10 @@ module.exports = async function handler(req, res) {
   const isLogout = endpoint === 'auth.logout';
   const token = isLogin ? '' : readCookie(req, COOKIE_NAME);
 
+  if (endpoint === 'auth.validate' && !token) {
+    return res.status(200).json({ success: false, message: 'Belum login.', data: null });
+  }
+
   try {
     const upstream = await fetch(gasUrl, {
       method: 'POST',
@@ -87,14 +91,18 @@ module.exports = async function handler(req, res) {
     let result;
     try {
       result = JSON.parse(raw);
-    } catch (_) {
-      throw new Error('Respons Google Apps Script bukan JSON yang valid.');
+    } catch (parseErr) {
+      throw new Error('Respons Google Apps Script bukan JSON yang valid.', { cause: parseErr });
     }
 
     if (isLogin && result && result.success && result.data && result.data.token) {
       setSessionCookie(res, result.data.token);
       // Do not expose the signed session token to browser JavaScript.
       delete result.data.token;
+    }
+
+    if (endpoint === 'auth.validate' && result && !result.success && token) {
+      clearSessionCookie(res);
     }
 
     if (isLogout) clearSessionCookie(res);
