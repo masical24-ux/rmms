@@ -83,8 +83,8 @@ function setupDatabase() {
       { stock_id: 'STK-0002', product_id: 'PRD-0002', warehouse_id: 'WH-0001', qty_on_hand: 12400, avg_cost: 7400, updated_at: nowStk },
       { stock_id: 'STK-0003', product_id: 'PRD-0003', warehouse_id: 'WH-0002', qty_on_hand: 6850, avg_cost: 11250, updated_at: nowStk },
       { stock_id: 'STK-0004', product_id: 'PRD-0004', warehouse_id: 'WH-0002', qty_on_hand: 4200, avg_cost: 10300, updated_at: nowStk },
-      { stock_id: 'STK-0005', product_id: 'PRD-0005', warehouse_id: 'WH-0002', qty_on_hand: 1450, avg_cost: 2450, updated_at: nowStk },
-      { stock_id: 'STK-0006', product_id: 'PRD-0006', warehouse_id: 'WH-0002', qty_on_hand: 2100, avg_cost: 650, updated_at: nowStk }
+      { stock_id: 'STK-0005', product_id: 'PRD-0005', warehouse_id: 'WH-TAMBAHAN', qty_on_hand: 1450, avg_cost: 2450, updated_at: nowStk },
+      { stock_id: 'STK-0006', product_id: 'PRD-0006', warehouse_id: 'WH-TAMBAHAN', qty_on_hand: 2100, avg_cost: 650, updated_at: nowStk }
     ];
     defaultStocks.forEach(function(row) { _rmmsAppendRow_('STOCKS', row); });
   }

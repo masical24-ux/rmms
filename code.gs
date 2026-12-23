@@ -74,7 +74,7 @@ function doPost(e) {
     try {
       request = JSON.parse(raw);
     } catch (parseError) {
-      throw new Error('Format JSON tidak valid.', { cause: parseError });
+      throw new Error('Format JSON tidak valid.');
     }
 
     var props = PropertiesService.getScriptProperties();
@@ -700,6 +700,22 @@ function _rmmsSignSessionToken_(userObj) {
 }
 
 function _rmmsCreateSession_(userObj, token) {
+  var nowStr = _rmmsNowStr_();
+  try {
+    var existingSessions = _rmmsReadAll_('SESSIONS');
+    var expiredRowIndexes = existingSessions
+      .filter(function(row) { return !row.expires_at || String(row.expires_at) <= nowStr; })
+      .map(function(row) { return row._rowIndex; })
+      .sort(function(a, b) { return b - a; });
+    if (expiredRowIndexes.length > 0) {
+      var sessionSheet = _rmmsEnsureSheet_('SESSIONS');
+      for (var i = 0; i < expiredRowIndexes.length; i++) {
+        sessionSheet.deleteRow(expiredRowIndexes[i]);
+      }
+      delete RMMS_REQUEST_READ_CACHE_['SESSIONS'];
+    }
+  } catch (cleanupErr) {}
+
   _rmmsAppendRow_('SESSIONS', {
     session_id: _rmmsNextId_('SESSIONS', 'session_id', 'SES'),
     user_id: userObj.user_id,
@@ -707,7 +723,7 @@ function _rmmsCreateSession_(userObj, token) {
     role: userObj.role,
     token: token,
     expires_at: Utilities.formatDate(new Date(Date.now() + RMMS_TOKEN_TTL_MS), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'),
-    created_at: _rmmsNowStr_()
+    created_at: nowStr
   });
   SpreadsheetApp.flush();
 }
@@ -1487,6 +1503,26 @@ function _rmmsGetMarketPrices_(data, user) {
       var reg = regions[i];
       // Cek apakah hari ini sudah ada baris sebelumnya (misal saat forceRefresh di hari yang sama)
       var existingToday = todayRows.find(function(r) { return r.region_code === reg.code; });
+      var isManualToday = Boolean(existingToday && existingToday.source_label && String(existingToday.source_label).indexOf(reg.src) === -1);
+      if (isManualToday) {
+        recordsToSave.push({
+          price_date: today,
+          region_code: reg.code,
+          region_name: reg.name,
+          level_type: 'LAMPUNG',
+          sentra_kecamatan: reg.sentra,
+          gkp_price: Number(existingToday.gkp_price) || reg.gkp,
+          gkp_prev: Number(existingToday.gkp_prev) || reg.gkp,
+          gkp_delta: Number(existingToday.gkp_delta) || 0,
+          gkg_price: Number(existingToday.gkg_price) || reg.gkg,
+          gkg_prev: Number(existingToday.gkg_prev) || reg.gkg,
+          gkg_delta: Number(existingToday.gkg_delta) || 0,
+          trend_status: existingToday.trend_status || 'STABIL',
+          source_label: existingToday.source_label,
+          updated_at: existingToday.updated_at || _rmmsNowStr_()
+        });
+        continue;
+      }
       var prevReg = prevMap[reg.code] || (existingToday ? { gkp: Number(existingToday.gkp_prev) || reg.gkp, gkg: Number(existingToday.gkg_prev) || reg.gkg } : { gkp: reg.gkp - 50, gkg: reg.gkg - 50 });
 
       var curGkp = Math.round((existingToday && !live.liveFetched ? Number(existingToday.gkp_price) : (reg.gkp + diffFromLive)) / 10) * 10;
@@ -1992,7 +2028,11 @@ function _rmmsIsCashBankAccountActive_(account) {
   if (activeValue !== undefined && activeValue !== null && String(activeValue).trim() !== '') {
     return _rmmsIsActiveFlag_(activeValue);
   }
-  return _rmmsIsActiveFlag_(account.status);
+  var statusValue = account.status;
+  if (statusValue !== undefined && statusValue !== null && String(statusValue).trim() !== '') {
+    return _rmmsIsActiveFlag_(statusValue);
+  }
+  return Boolean(String(account.account_id || '').trim());
 }
 
 function _rmmsResolvePurchaseAccount_(paymentMethod) {
@@ -2319,14 +2359,21 @@ function _rmmsGetWarehouseIdByType_(warehouseType) {
   var wantedType = String(warehouseType || '').trim().toUpperCase();
   var warehouses = _rmmsReadAll_('WAREHOUSES');
   var found = warehouses.find(function(w) {
-    var type = String(_rmmsGetField_(w, ['warehouse_type', 'type', 'jenis_gudang']) || '').trim().toUpperCase();
-    return type === wantedType && _rmmsIsWarehouseActive_(w);
+    return _rmmsGetWarehouseType_(w) === wantedType && _rmmsIsWarehouseActive_(w);
   });
   return found ? String(_rmmsGetField_(found, ['warehouse_id', 'id']) || '').trim() : '';
 }
 
 function _rmmsGetWarehouseType_(warehouse) {
-  return String(_rmmsGetField_(warehouse, ['warehouse_type', 'type', 'jenis_gudang']) || '').trim().toUpperCase();
+  if (!warehouse) return '';
+  var explicitType = String(_rmmsGetField_(warehouse, ['warehouse_type', 'type', 'jenis_gudang']) || '').trim().toUpperCase();
+  if (explicitType) return explicitType;
+  var id = String(_rmmsGetField_(warehouse, ['warehouse_id', 'id']) || '').trim().toUpperCase();
+  var name = String(_rmmsGetField_(warehouse, ['warehouse_name', 'name', 'nama_gudang']) || '').trim().toUpperCase();
+  if (id === 'WH-GABAH' || id === 'WH-0001' || name.indexOf('GABAH') !== -1) return 'GABAH';
+  if (id === 'WH-BERAS' || id === 'WH-0002' || name.indexOf('BERAS') !== -1) return 'BERAS';
+  if (id === 'WH-TAMBAHAN' || name.indexOf('TAMBAHAN') !== -1 || name.indexOf('SAMPINGAN') !== -1) return 'TAMBAHAN';
+  return '';
 }
 
 function _rmmsGetProductWarehouseType_(product) {

@@ -60,7 +60,15 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ success: false, message: 'Konfigurasi server RMMS belum lengkap.', data: null });
   }
 
-  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  let body = req.body;
+  if (typeof body === 'string' || Buffer.isBuffer(body)) {
+    try {
+      body = JSON.parse(body.toString('utf8'));
+    } catch (_) {
+      return res.status(400).json({ success: false, message: 'Body JSON tidak valid.', data: null });
+    }
+  }
+  body = body && typeof body === 'object' ? body : {};
   const endpoint = String(body.endpoint || '').trim();
   if (!endpoint || endpoint.length > 100) {
     return res.status(400).json({ success: false, message: 'Endpoint API tidak valid.', data: null });
@@ -92,7 +100,7 @@ module.exports = async function handler(req, res) {
     try {
       result = JSON.parse(raw);
     } catch (parseErr) {
-      throw new Error('Respons Google Apps Script bukan JSON yang valid.', { cause: parseErr });
+      throw new Error('Respons Google Apps Script bukan JSON yang valid.');
     }
 
     if (isLogin && result && result.success && result.data && result.data.token) {
