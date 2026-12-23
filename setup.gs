@@ -70,7 +70,9 @@ function setupDatabase() {
       { product_id: 'PRD-0003', sku: 'BRS-PRM', product_name: 'Beras Mubarok Premium', category: 'BERAS', unit: 'kg', sell_price: 13800, avg_cost: 11250, min_stock: 2000, is_active: 'TRUE', created_at: nowPrd },
       { product_id: 'PRD-0004', sku: 'BRS-MED', product_name: 'Beras Mubarok Medium IR64', category: 'BERAS', unit: 'kg', sell_price: 12400, avg_cost: 10300, min_stock: 1500, is_active: 'TRUE', created_at: nowPrd },
       { product_id: 'PRD-0005', sku: 'DDK-HLS', product_name: 'Dedak Halus / Bekatul Pakan', category: 'DEDAK', unit: 'kg', sell_price: 3200, avg_cost: 2450, min_stock: 800, is_active: 'TRUE', created_at: nowPrd },
-      { product_id: 'PRD-0006', sku: 'SKM-PD', product_name: 'Sekam Padi Kering', category: 'SEKAM', unit: 'kg', sell_price: 900, avg_cost: 650, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd }
+      { product_id: 'PRD-0006', sku: 'SKM-PD', product_name: 'Sekam Padi Kering', category: 'SEKAM', unit: 'kg', sell_price: 900, avg_cost: 650, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd },
+      { product_id: 'PRD-0007', sku: 'BRS-PK', product_name: 'Beras Pecah Kulit (PK)', category: 'PECAH_KULIT', unit: 'kg', sell_price: 11200, avg_cost: 9800, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd },
+      { product_id: 'PRD-0008', sku: 'BRS-MNR', product_name: 'Menir Beras', category: 'MENIR', unit: 'kg', sell_price: 7500, avg_cost: 6200, min_stock: 500, is_active: 'TRUE', created_at: nowPrd }
     ];
     defaultProducts.forEach(function(row) { _rmmsAppendRow_('PRODUCTS', row); });
   }
