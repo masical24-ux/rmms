@@ -12,12 +12,15 @@ var RMMS_TOKEN_PREFIX = 'RMMS1.';
 var RMMS_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 hari
 // Cache baca hanya selama satu pemanggilan API; selalu direset pada gateway.
 var RMMS_REQUEST_READ_CACHE_ = {};
+// Cache objek Spreadsheet dan Sheet hanya selama satu request API.
+var RMMS_REQUEST_SPREADSHEET_ = null;
+var RMMS_REQUEST_SHEET_CACHE_ = {};
 
 var RMMS_SHEET_SCHEMAS = {
   USERS: ['user_id', 'username', 'full_name', 'role', 'password_hash', 'pin_hash', 'is_active', 'status', 'created_at', 'updated_at'],
   SESSIONS: ['session_id', 'user_id', 'username', 'role', 'token', 'expires_at', 'created_at'],
   SETTINGS: ['setting_key', 'setting_value', 'description', 'updated_at'],
-  WAREHOUSES: ['warehouse_id', 'warehouse_code', 'warehouse_name', 'location', 'is_active', 'created_at'],
+  WAREHOUSES: ['warehouse_id', 'warehouse_code', 'warehouse_name', 'warehouse_type', 'location', 'is_active', 'created_at'],
   PRODUCTS: ['product_id', 'sku', 'product_name', 'category', 'unit', 'sell_price', 'avg_cost', 'min_stock', 'is_active', 'created_at'],
   STOCKS: ['stock_id', 'product_id', 'warehouse_id', 'qty_on_hand', 'avg_cost', 'updated_at'],
   STOCK_LEDGER: ['ledger_id', 'timestamp', 'ref_type', 'ref_id', 'product_id', 'warehouse_id', 'qty_in', 'qty_out', 'balance_after', 'unit_cost', 'note', 'created_by'],
@@ -27,8 +30,8 @@ var RMMS_SHEET_SCHEMAS = {
   JOURNAL_ENTRIES: ['journal_id', 'entry_date', 'ref_type', 'ref_id', 'account_code', 'account_name', 'debit', 'credit', 'memo', 'created_by', 'created_at'],
   PURCHASES: ['purchase_id', 'purchase_date', 'supplier_id', 'warehouse_id', 'total_gross', 'total_tare', 'total_net', 'subtotal', 'quality_deduction', 'transport_cost', 'unloading_cost', 'total_amount', 'payment_method', 'paid_amount', 'status', 'note', 'created_by', 'created_at'],
   PURCHASE_ITEMS: ['item_id', 'purchase_id', 'product_id', 'gross_weight', 'tare_weight', 'net_weight', 'moisture_pct', 'price_per_kg', 'deduction_amount', 'line_total', 'unit_cost_after'],
-  PRODUCTIONS: ['production_id', 'production_date', 'warehouse_id', 'input_product_id', 'input_qty', 'input_unit_cost', 'input_total_cost', 'total_conversion_cost', 'total_production_cost', 'total_output_qty', 'shrinkage_qty', 'yield_beras_pct', 'shrinkage_pct', 'costing_method', 'status', 'created_by', 'created_at'],
-  PRODUCTION_OUTPUTS: ['output_id', 'production_id', 'product_id', 'output_type', 'qty_kg', 'yield_pct', 'allocated_cost', 'hpp_per_kg'],
+  PRODUCTIONS: ['production_id', 'production_date', 'warehouse_id', 'target_warehouse_id', 'input_product_id', 'input_qty', 'input_unit_cost', 'input_total_cost', 'total_conversion_cost', 'total_production_cost', 'total_output_qty', 'shrinkage_qty', 'yield_beras_pct', 'shrinkage_pct', 'costing_method', 'status', 'created_by', 'created_at'],
+  PRODUCTION_OUTPUTS: ['output_id', 'production_id', 'product_id', 'warehouse_id', 'output_type', 'qty_kg', 'yield_pct', 'allocated_cost', 'hpp_per_kg'],
   PRODUCTION_COSTS: ['cost_id', 'production_id', 'cost_type', 'amount', 'note'],
   SALES: ['sale_id', 'sale_date', 'customer_id', 'customer_name', 'channel', 'marketplace_order_no', 'subtotal', 'discount', 'marketplace_fee', 'total_amount', 'total_hpp', 'gross_profit', 'payment_method', 'payment_status', 'paid_amount', 'status', 'created_by', 'created_at'],
   SALES_ITEMS: ['sale_item_id', 'sale_id', 'product_id', 'product_name', 'qty_kg', 'unit_label', 'sell_price', 'hpp_snapshot', 'line_subtotal', 'line_hpp', 'line_profit'],
@@ -54,17 +57,80 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
+
+/**
+ * Endpoint JSON untuk frontend Vercel.
+ * Hanya menerima request dari server proxy yang mengetahui secret.
+ * Secret disimpan di Apps Script Script Properties:
+ * RMMS_VERCEL_PROXY_SECRET
+ */
+function doPost(e) {
+  var output;
+  try {
+    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '';
+    if (!raw) throw new Error('Body request kosong.');
+
+    var request;
+    try {
+      request = JSON.parse(raw);
+    } catch (parseError) {
+      throw new Error('Format JSON tidak valid.');
+    }
+
+    var props = PropertiesService.getScriptProperties();
+    var expectedSecret = String(props.getProperty('RMMS_VERCEL_PROXY_SECRET') || '');
+    var suppliedSecret = String(request.proxySecret || '');
+
+    if (!expectedSecret) {
+      throw new Error('Konfigurasi keamanan API belum selesai.');
+    }
+
+    // Perbandingan constant-time sederhana untuk menghindari early-exit.
+    var mismatch = expectedSecret.length ^ suppliedSecret.length;
+    var compareLength = Math.max(expectedSecret.length, suppliedSecret.length);
+    for (var i = 0; i < compareLength; i++) {
+      mismatch |= (expectedSecret.charCodeAt(i) || 0) ^ (suppliedSecret.charCodeAt(i) || 0);
+    }
+    if (mismatch !== 0) {
+      throw new Error('Akses API tidak diizinkan.');
+    }
+
+    var endpoint = String(request.endpoint || '').trim();
+    if (!endpoint || endpoint.length > 100) {
+      throw new Error('Endpoint API tidak valid.');
+    }
+
+    var payload = request.payload && typeof request.payload === 'object' ? request.payload : {};
+    var token = String(request.token || '');
+    var result = rmmsApiGateway(endpoint, payload, token);
+    output = ContentService
+      .createTextOutput(JSON.stringify(result || _rmmsErr_('Server tidak mengembalikan respons.')))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    output = ContentService
+      .createTextOutput(JSON.stringify(_rmmsErr_(err && err.message ? err.message : 'Terjadi kesalahan API.')))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return output;
+}
+
 /**
  * Gateway utama tunggal yang dipanggil dari frontend via google.script.run
  */
 function rmmsApiGateway(endpoint, payload, token) {
+  var requestStartedAt = Date.now();
+  var lockWaitMs = 0;
+  var endpointName = String(endpoint || '').trim();
   var lock = LockService.getScriptLock();
   var hasLock = false;
   RMMS_REQUEST_READ_CACHE_ = {};
+  RMMS_REQUEST_SPREADSHEET_ = null;
+  RMMS_REQUEST_SHEET_CACHE_ = {};
   try {
     var writeOps = [
+      'auth.login', 'auth.pinLogin', 'auth.logout',
       'purchase.create', 'purchase.void', 'production.create',
-      'sale.create', 'marketplace.sync', 'inventory.adjust',
+      'sale.create', 'marketplace.sync', 'system.export', 'inventory.adjust',
       'inventory.transfer', 'finance.cashManual', 'finance.transfer',
       'receivable.pay', 'payable.pay', 'expense.create',
       'customer.save', 'supplier.save', 'settings.update',
@@ -73,10 +139,12 @@ function rmmsApiGateway(endpoint, payload, token) {
       'users.delete', 'auth.pin.set', 'system.resetDemo',
       'market.updateManual'
     ];
-    var ep = String(endpoint || '').trim();
+    var ep = endpointName;
     var data = payload || {};
     if (writeOps.indexOf(ep) !== -1) {
+      var lockStartedAt = Date.now();
       hasLock = lock.tryLock(15000);
+      lockWaitMs = Date.now() - lockStartedAt;
       if (!hasLock) return _rmmsErr_('Server sedang memproses transaksi lain. Silakan coba kembali beberapa saat lagi.');
     }
 
@@ -117,7 +185,7 @@ function rmmsApiGateway(endpoint, payload, token) {
         return _rmmsUpdateManualMarketPrice_(data, user);
 
       case 'purchase.create':
-        _rmmsRequireRole_(user, ['OWNER', 'ADMIN', 'KASIR']);
+        _rmmsRequireRole_(user, ['OWNER', 'ADMIN']);
         return _rmmsCreatePurchase_(data, user);
 
       case 'purchase.void':
@@ -169,7 +237,7 @@ function rmmsApiGateway(endpoint, payload, token) {
         return _rmmsSaveCustomer_(data, user);
 
       case 'supplier.save':
-        _rmmsRequireRole_(user, ['OWNER', 'ADMIN', 'KASIR']);
+        _rmmsRequireRole_(user, ['OWNER', 'ADMIN']);
         return _rmmsSaveSupplier_(data, user);
 
       case 'product.updatePricing':
@@ -211,6 +279,10 @@ function rmmsApiGateway(endpoint, payload, token) {
       case 'auth.pin.set':
         return _rmmsSetOwnPin_(data, user);
 
+      case 'system.export':
+        _rmmsRequireRole_(user, ['OWNER', 'ADMIN']);
+        return _rmmsExportDatabase_(user);
+
       case 'system.resetDemo':
         _rmmsRequireRole_(user, ['OWNER', 'ADMIN']);
         return _rmmsResetDemoData_(user);
@@ -224,7 +296,16 @@ function rmmsApiGateway(endpoint, payload, token) {
     if (hasLock) {
       try { lock.releaseLock(); } catch (e2) {}
     }
+    try {
+      Logger.log('[RMMS_PERF] ' + JSON.stringify({
+        endpoint: endpointName,
+        durationMs: Date.now() - requestStartedAt,
+        lockWaitMs: lockWaitMs
+      }));
+    } catch (logError) {}
     RMMS_REQUEST_READ_CACHE_ = {};
+    RMMS_REQUEST_SPREADSHEET_ = null;
+    RMMS_REQUEST_SHEET_CACHE_ = {};
   }
 }
 
@@ -240,24 +321,31 @@ function apiRequest(endpoint, payload, token) {
 // ============================================================================
 
 function _rmmsGetSpreadsheet_() {
+  if (RMMS_REQUEST_SPREADSHEET_) return RMMS_REQUEST_SPREADSHEET_;
   var props = PropertiesService.getScriptProperties();
   var ssId = props.getProperty('RMMS_SPREADSHEET_ID');
   if (ssId) {
     try {
-      return SpreadsheetApp.openById(ssId);
+      RMMS_REQUEST_SPREADSHEET_ = SpreadsheetApp.openById(ssId);
+      return RMMS_REQUEST_SPREADSHEET_;
     } catch (e) {}
   }
   var active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) {
     props.setProperty('RMMS_SPREADSHEET_ID', active.getId());
-    return active;
+    RMMS_REQUEST_SPREADSHEET_ = active;
+    return RMMS_REQUEST_SPREADSHEET_;
   }
   throw new Error('Spreadsheet database tidak ditemukan. Jalankan setupDatabase() di setup.gs terlebih dahulu.');
 }
 
 function _rmmsEnsureSheet_(sheetName) {
+  var cacheKey = String(sheetName || '').trim();
+  if (Object.prototype.hasOwnProperty.call(RMMS_REQUEST_SHEET_CACHE_, cacheKey)) {
+    return RMMS_REQUEST_SHEET_CACHE_[cacheKey];
+  }
   var ss = _rmmsGetSpreadsheet_();
-  var sheet = ss.getSheetByName(sheetName);
+  var sheet = ss.getSheetByName(cacheKey);
   var expectedHeaders = RMMS_SHEET_SCHEMAS[sheetName] || [];
   if (!sheet) {
     sheet = ss.insertSheet(sheetName);
@@ -266,6 +354,7 @@ function _rmmsEnsureSheet_(sheetName) {
       sheet.getRange(1, 1, 1, expectedHeaders.length).setFontWeight('bold').setBackground('#0f3d2e').setFontColor('#ffffff');
       sheet.setFrozenRows(1);
     }
+    RMMS_REQUEST_SHEET_CACHE_[cacheKey] = sheet;
     return sheet;
   }
   var lastCol = sheet.getLastColumn();
@@ -273,6 +362,7 @@ function _rmmsEnsureSheet_(sheetName) {
     sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
     sheet.getRange(1, 1, 1, expectedHeaders.length).setFontWeight('bold').setBackground('#0f3d2e').setFontColor('#ffffff');
     sheet.setFrozenRows(1);
+    RMMS_REQUEST_SHEET_CACHE_[cacheKey] = sheet;
     return sheet;
   }
   if (expectedHeaders.length > 0) {
@@ -287,6 +377,7 @@ function _rmmsEnsureSheet_(sheetName) {
       sheet.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
     }
   }
+  RMMS_REQUEST_SHEET_CACHE_[cacheKey] = sheet;
   return sheet;
 }
 
@@ -300,19 +391,80 @@ function _rmmsSanitizeCell_(val) {
   return String(val);
 }
 
+/**
+ * Membaca nilai berdasarkan beberapa kemungkinan nama kolom.
+ * Header dinormalisasi agar tetap terbaca jika ada perbedaan kapital/spasi.
+ */
+function _rmmsGetField_(row, aliases) {
+  if (!row) return '';
+  var keys = Object.keys(row);
+  var wanted = (aliases || []).map(function(a) {
+    return String(a || '').replace(/[\s_-]/g, '').toLowerCase();
+  });
+  for (var i = 0; i < keys.length; i++) {
+    var normalized = String(keys[i] || '').replace(/[\s_-]/g, '').toLowerCase();
+    if (wanted.indexOf(normalized) !== -1) {
+      var value = row[keys[i]];
+      if (value !== null && value !== undefined && String(value).trim() !== '') return value;
+    }
+  }
+  return '';
+}
+
+function _rmmsIsGabahProduct_(product) {
+  var type = String(_rmmsGetField_(product, ['product_type', 'productType', 'jenis_produk', 'tipe_produk'])).trim().toUpperCase();
+  var category = String(_rmmsGetField_(product, ['category', 'kategori'])).trim().toUpperCase();
+  var name = String(_rmmsGetField_(product, ['product_name', 'name', 'nama_produk'])).trim().toUpperCase();
+  var sku = String(_rmmsGetField_(product, ['sku', 'product_code', 'kode_produk'])).trim().toUpperCase();
+  return type === 'GABAH' || category === 'GABAH' ||
+    (category === 'BAHAN_BAKU' && (name.indexOf('GABAH') !== -1 || sku.indexOf('GBH') === 0));
+}
+
+function _rmmsFindProductByOutputType_(products, outputType) {
+  var target = String(outputType || '').trim().toUpperCase();
+  return (products || []).find(function(p) {
+    var type = String(_rmmsGetField_(p, ['product_type', 'productType', 'jenis_produk', 'tipe_produk'])).trim().toUpperCase();
+    var category = String(_rmmsGetField_(p, ['category', 'kategori'])).trim().toUpperCase();
+    var name = String(_rmmsGetField_(p, ['product_name', 'name', 'nama_produk'])).trim().toUpperCase();
+    var active = _rmmsIsProductActive_(p);
+    if (!active) return false;
+    return type === target || category === target || name.indexOf(target) !== -1;
+  }) || null;
+}
+
+function _rmmsIsProductActive_(product) {
+  var activeRaw = _rmmsGetField_(product, ['is_active', 'active', 'aktif']);
+  var status = String(_rmmsGetField_(product, ['status', 'product_status'])).trim().toUpperCase();
+  if (String(activeRaw).trim() !== '') {
+    return String(activeRaw).trim().toUpperCase() === 'TRUE' || String(activeRaw).trim() === '1';
+  }
+  return !status || status === 'ACTIVE' || status === 'AKTIF';
+}
+
 function _rmmsReadAll_(sheetName) {
   var cacheKey = String(sheetName || '').trim();
   if (Object.prototype.hasOwnProperty.call(RMMS_REQUEST_READ_CACHE_, cacheKey)) {
     return RMMS_REQUEST_READ_CACHE_[cacheKey].map(function(row) { return Object.assign({}, row); });
   }
-  var sheet = _rmmsEnsureSheet_(sheetName);
-  var lastRow = sheet.getLastRow();
-  var lastCol = sheet.getLastColumn();
-  if (lastRow < 2 || lastCol < 1) {
+
+  // Jalur baca ringan: hindari pemeriksaan/penulisan header pada setiap sheet
+  // ketika bootstrap. Pemeriksaan skema tetap tersedia melalui _rmmsEnsureSheet_
+  // untuk proses tulis dan setup.
+  var sheet = RMMS_REQUEST_SHEET_CACHE_[cacheKey];
+  if (!sheet) {
+    sheet = _rmmsGetSpreadsheet_().getSheetByName(cacheKey);
+    if (!sheet) sheet = _rmmsEnsureSheet_(cacheKey);
+    else RMMS_REQUEST_SHEET_CACHE_[cacheKey] = sheet;
+  }
+
+  // getDataRange mengurangi panggilan Spreadsheet service dibandingkan
+  // getLastRow + getLastColumn + getRange untuk setiap sheet.
+  var values = sheet.getDataRange().getValues();
+  if (!values || values.length < 2 || !values[0] || values[0].length < 1) {
     RMMS_REQUEST_READ_CACHE_[cacheKey] = [];
     return [];
   }
-  var values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+
   var headers = values[0].map(function(h) { return String(h || '').trim(); });
   var rows = [];
   for (var r = 1; r < values.length; r++) {
@@ -490,6 +642,25 @@ function _rmmsIsActiveFlag_(val) {
  * is_active menjadi sumber utama jika terisi; status dipakai sebagai fallback.
  * Nilai kosong pada kedua kolom berarti NONAKTIF (fail-closed).
  */
+function _rmmsSupplierIsActive_(supplier) {
+  if (!supplier) return false;
+  var flag = supplier.is_active;
+  if (flag !== null && flag !== undefined && String(flag).trim() !== '') {
+    return _rmmsIsActiveFlag_(flag);
+  }
+  // Kompatibilitas dengan sheet SUPPLIERS versi lama yang memakai kolom status.
+  return _rmmsIsActiveFlag_(supplier.status);
+}
+
+function _rmmsIsCustomerActive_(customer) {
+  if (!customer) return false;
+  var flag = customer.is_active;
+  if (flag !== null && flag !== undefined && String(flag).trim() !== '') {
+    return _rmmsIsActiveFlag_(flag);
+  }
+  return _rmmsIsActiveFlag_(customer.status);
+}
+
 function _rmmsUserIsActive_(user) {
   if (!user) return false;
   var v = user.is_active;
@@ -528,6 +699,35 @@ function _rmmsSignSessionToken_(userObj) {
   return RMMS_TOKEN_PREFIX + encoded + '.' + sig;
 }
 
+function _rmmsCreateSession_(userObj, token) {
+  var nowStr = _rmmsNowStr_();
+  try {
+    var existingSessions = _rmmsReadAll_('SESSIONS');
+    var expiredRowIndexes = existingSessions
+      .filter(function(row) { return !row.expires_at || String(row.expires_at) <= nowStr; })
+      .map(function(row) { return row._rowIndex; })
+      .sort(function(a, b) { return b - a; });
+    if (expiredRowIndexes.length > 0) {
+      var sessionSheet = _rmmsEnsureSheet_('SESSIONS');
+      for (var i = 0; i < expiredRowIndexes.length; i++) {
+        sessionSheet.deleteRow(expiredRowIndexes[i]);
+      }
+      delete RMMS_REQUEST_READ_CACHE_['SESSIONS'];
+    }
+  } catch (cleanupErr) {}
+
+  _rmmsAppendRow_('SESSIONS', {
+    session_id: _rmmsNextId_('SESSIONS', 'session_id', 'SES'),
+    user_id: userObj.user_id,
+    username: userObj.username,
+    role: userObj.role,
+    token: token,
+    expires_at: Utilities.formatDate(new Date(Date.now() + RMMS_TOKEN_TTL_MS), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'),
+    created_at: nowStr
+  });
+  SpreadsheetApp.flush();
+}
+
 function _rmmsVerifyToken_(token) {
   var t = String(token || '').trim();
   if (!t || t.indexOf(RMMS_TOKEN_PREFIX) !== 0) return null;
@@ -555,6 +755,8 @@ function _rmmsVerifyToken_(token) {
   if (!found || !_rmmsUserIsActive_(found)) {
     return null;
   }
+  var activeSession = _rmmsReadAll_('SESSIONS').find(function(row) { return String(row.token || '') === t; });
+  if (!activeSession || !activeSession.expires_at || String(activeSession.expires_at) <= _rmmsNowStr_()) return null;
 
   return {
     user_id: found.user_id,
@@ -604,18 +806,7 @@ function _rmmsHandleLogin_(data) {
   }
 
   var token = _rmmsSignSessionToken_(userRow);
-  try {
-    _rmmsAppendRow_('SESSIONS', {
-      session_id: _rmmsNextId_('SESSIONS', 'session_id', 'SES'),
-      user_id: userRow.user_id,
-      username: userRow.username,
-      role: userRow.role,
-      token: token,
-      expires_at: Utilities.formatDate(new Date(Date.now() + RMMS_TOKEN_TTL_MS), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'),
-      created_at: _rmmsNowStr_()
-    });
-    SpreadsheetApp.flush();
-  } catch (e) {}
+  _rmmsCreateSession_(userRow, token);
 
   _rmmsLogAudit_(userRow, 'AUTH', 'LOGIN', 'Login berhasil sebagai ' + userRow.role);
 
@@ -670,6 +861,7 @@ function _rmmsHandlePinLogin_(data) {
     return _rmmsErr_('PIN 6 digit tidak sesuai.');
   }
   var token = _rmmsSignSessionToken_(userRow);
+  _rmmsCreateSession_(userRow, token);
   _rmmsLogAudit_(userRow, 'AUTH', 'PIN_LOGIN', 'Login via PIN 6 digit berhasil');
   return _rmmsOk_({
     user_id: userRow.user_id,
@@ -684,7 +876,13 @@ function _rmmsHandlePinLogin_(data) {
 
 function _rmmsHandleLogout_(token) {
   var u = _rmmsVerifyToken_(token);
-  if (u) _rmmsLogAudit_(u, 'AUTH', 'LOGOUT', 'Pengguna keluar dari sistem');
+  if (u) {
+    var sessions = _rmmsReadAll_('SESSIONS').filter(function(row) { return String(row.token || '') === String(token || ''); });
+    sessions.forEach(function(row) {
+      _rmmsUpdateRow_('SESSIONS', row._rowIndex, { expires_at: _rmmsNowStr_() });
+    });
+    _rmmsLogAudit_(u, 'AUTH', 'LOGOUT', 'Pengguna keluar dari sistem; sesi dinonaktifkan');
+  }
   return _rmmsOk_(null, 'Logout berhasil.');
 }
 
@@ -733,20 +931,26 @@ function _rmmsBootstrap_(user) {
       id: w.warehouse_id,
       code: w.warehouse_code,
       name: w.warehouse_name,
-      location: w.location
+      location: w.location,
+      type: String(_rmmsGetField_(w, ['warehouse_type', 'type', 'jenis_gudang']) || '').trim().toUpperCase(),
+      isActive: _rmmsIsWarehouseActive_(w)
     };
   });
 
   var products = _rmmsReadAll_('PRODUCTS').map(function(p) {
     return {
-      id: p.product_id,
-      sku: p.sku,
-      name: p.product_name,
-      category: String(p.category || '').toUpperCase(),
-      unit: p.unit || 'kg',
-      sellPrice: Number(p.sell_price) || 0,
-      avgCost: Number(p.avg_cost) || 0,
-      minStock: Number(p.min_stock) || 0
+      id: String(_rmmsGetField_(p, ['product_id', 'id']) || '').trim(),
+      sku: String(_rmmsGetField_(p, ['sku', 'product_code', 'kode_produk']) || '').trim(),
+      name: String(_rmmsGetField_(p, ['product_name', 'name', 'nama_produk']) || '').trim(),
+      category: String(_rmmsGetField_(p, ['category', 'kategori']) || '').trim().toUpperCase(),
+      productType: String(_rmmsGetField_(p, ['product_type', 'productType', 'jenis_produk', 'tipe_produk']) || '').trim().toUpperCase(),
+      status: String(_rmmsGetField_(p, ['status', 'product_status']) || '').trim().toUpperCase(),
+      isActive: _rmmsIsProductActive_(p),
+      isGabah: _rmmsIsGabahProduct_(p),
+      unit: _rmmsGetField_(p, ['unit', 'base_unit', 'satuan']) || 'kg',
+      sellPrice: Number(_rmmsGetField_(p, ['sell_price', 'selling_price_per_kg', 'selling_price', 'harga_jual'])) || 0,
+      avgCost: Number(_rmmsGetField_(p, ['avg_cost', 'avg_cost_per_kg', 'current_hpp', 'hpp'])) || 0,
+      minStock: Number(_rmmsGetField_(p, ['min_stock', 'min_stock_kg', 'minimum_stock'])) || 0
     };
   });
 
@@ -783,6 +987,7 @@ function _rmmsBootstrap_(user) {
       name: s.supplier_name,
       phone: s.phone,
       address: s.address,
+      isActive: _rmmsSupplierIsActive_(s),
       payableBalance: Number(s.payable_balance) || 0
     };
   });
@@ -794,6 +999,7 @@ function _rmmsBootstrap_(user) {
       category: c.category || 'Grosir',
       phone: c.phone,
       address: c.address,
+      isActive: _rmmsIsCustomerActive_(c),
       receivableBalance: Number(c.receivable_balance) || 0
     };
   });
@@ -843,69 +1049,127 @@ function _rmmsBootstrap_(user) {
     };
   });
 
+  // Membaca data produksi format baru dan format legacy secara bersamaan.
+  // Tidak mengubah data sumber di Google Sheets.
   var prodOutputs = _rmmsReadAll_('PRODUCTION_OUTPUTS');
   var prodCosts = _rmmsReadAll_('PRODUCTION_COSTS');
   var costHistory = [];
+
+  function _rmmsLegacyOutputType_(outputRow) {
+    var rawType = String(_rmmsGetField_(outputRow, ['output_type', 'outputType', 'jenis_output', 'output_category']) || '').trim().toUpperCase();
+    if (rawType.indexOf('BERAS') !== -1) return 'BERAS';
+    if (rawType.indexOf('DEDAK') !== -1) return 'DEDAK';
+    if (rawType.indexOf('SEKAM') !== -1) return 'SEKAM';
+
+    var productId = String(_rmmsGetField_(outputRow, ['product_id', 'output_product_id', 'produk_id']) || '');
+    var product = products.find(function(p) { return String(p.id || '') === productId; });
+    var identity = product ? String((product.category || '') + ' ' + (product.name || '')).toUpperCase() : '';
+    if (identity.indexOf('BERAS') !== -1) return 'BERAS';
+    if (identity.indexOf('DEDAK') !== -1) return 'DEDAK';
+    if (identity.indexOf('SEKAM') !== -1) return 'SEKAM';
+    return '';
+  }
+
   var productions = _rmmsReadAll_('PRODUCTIONS').reverse().map(function(b) {
-    var outs = prodOutputs.filter(function(o) { return o.production_id === b.production_id; });
-    var bOut = outs.find(function(o) { return String(o.output_type).toUpperCase() === 'BERAS'; }) || { product_id: 'PRD-0003', qty_kg: 0, yield_pct: 0, hpp_per_kg: 0 };
-    var dOut = outs.find(function(o) { return String(o.output_type).toUpperCase() === 'DEDAK'; }) || { product_id: 'PRD-0005', qty_kg: 0, yield_pct: 0, hpp_per_kg: 0 };
-    var sOut = outs.find(function(o) { return String(o.output_type).toUpperCase() === 'SEKAM'; }) || { product_id: 'PRD-0006', qty_kg: 0, yield_pct: 0, hpp_per_kg: 0 };
+    var batchId = String(_rmmsGetField_(b, ['production_id', 'batch_id', 'productionId']) || '');
+    var outs = prodOutputs.filter(function(o) {
+      return String(_rmmsGetField_(o, ['production_id', 'batch_id', 'productionId']) || '') === batchId;
+    });
+
+    function findOutput(type, fallbackProductId) {
+      var row = outs.find(function(o) { return _rmmsLegacyOutputType_(o) === type; });
+      if (!row) return { product_id: fallbackProductId, qty_kg: 0, yield_pct: 0, hpp_per_kg: 0, allocated_cost: 0 };
+      return {
+        product_id: _rmmsGetField_(row, ['product_id', 'output_product_id', 'produk_id']) || fallbackProductId,
+        qty_kg: Number(_rmmsGetField_(row, ['qty_kg', 'output_kg', 'output_qty', 'quantity', 'qty', 'berat_kg'])) || 0,
+        yield_pct: Number(_rmmsGetField_(row, ['yield_pct', 'yield_percent', 'rendemen_pct'])) || 0,
+        hpp_per_kg: Number(_rmmsGetField_(row, ['hpp_per_kg', 'unit_hpp', 'cost_per_kg'])) || 0,
+        allocated_cost: Number(_rmmsGetField_(row, ['allocated_cost', 'total_cost', 'cost_allocated'])) || 0
+      };
+    }
+
+    var bOut = findOutput('BERAS', 'PRD-0003');
+    var dOut = findOutput('DEDAK', 'PRD-0005');
+    var sOut = findOutput('SEKAM', 'PRD-0006');
+    var unidentifiedOutputQty = outs.filter(function(o) {
+      return !_rmmsLegacyOutputType_(o);
+    }).reduce(function(sum, o) {
+      return sum + (Number(_rmmsGetField_(o, ['qty_kg', 'output_kg', 'output_qty', 'quantity', 'qty', 'berat_kg'])) || 0);
+    }, 0);
 
     var costsObj = { labor: 0, electricity: 0, fuel: 0, machine: 0, drying: 0, other: 0 };
-    prodCosts.filter(function(c) { return c.production_id === b.production_id; }).forEach(function(c) {
-      var k = String(c.cost_type || '').toLowerCase();
-      if (costsObj.hasOwnProperty(k)) costsObj[k] += Number(c.amount) || 0;
-      else costsObj.other += Number(c.amount) || 0;
+    prodCosts.filter(function(c) {
+      return String(_rmmsGetField_(c, ['production_id', 'batch_id', 'productionId']) || '') === batchId;
+    }).forEach(function(c) {
+      var k = String(_rmmsGetField_(c, ['cost_type', 'cost_category', 'category']) || '').toLowerCase();
+      var amount = Number(_rmmsGetField_(c, ['amount', 'cost_amount', 'total_amount'])) || 0;
+      if (k === 'labor' || k.indexOf('TENAGA') !== -1 || k.indexOf('UPAH') !== -1) costsObj.labor += amount;
+      else if (k === 'electricity' || k.indexOf('LISTRIK') !== -1) costsObj.electricity += amount;
+      else if (k === 'fuel' || k.indexOf('SOLAR') !== -1 || k.indexOf('BBM') !== -1) costsObj.fuel += amount;
+      else if (k === 'machine' || k.indexOf('MESIN') !== -1 || k.indexOf('PERAWATAN') !== -1) costsObj.machine += amount;
+      else if (k === 'drying' || k.indexOf('PENGERING') !== -1) costsObj.drying += amount;
+      else costsObj.other += amount;
     });
 
     var prodObj = products.find(function(p) { return p.id === bOut.product_id; }) || { sellPrice: 0 };
     var hppKg = Number(bOut.hpp_per_kg) || 0;
     if (hppKg > 0) {
       costHistory.push({
-        id: 'CH-' + b.production_id,
-        date: String(b.production_date || '').slice(0, 10),
-        batchId: b.production_id,
+        id: 'CH-' + batchId,
+        date: String(_rmmsGetField_(b, ['production_date', 'date', 'tanggal_produksi']) || '').slice(0, 10),
+        batchId: batchId,
         productId: bOut.product_id,
         hppPerKg: hppKg,
         hppPerKarung: hppKg * 50,
         sellPrice: prodObj.sellPrice,
         marginPct: prodObj.sellPrice > 0 ? ((prodObj.sellPrice - hppKg) / prodObj.sellPrice) * 100 : 0,
-        method: b.costing_method || 'RELATIVE_SALES_VALUE'
+        method: _rmmsGetField_(b, ['costing_method', 'metode_hpp']) || 'RELATIVE_SALES_VALUE'
       });
     }
 
-    var inputQty = Number(b.input_qty) || 0;
+    var inputQty = Number(_rmmsGetField_(b, ['input_qty', 'input_grain_kg', 'gabah_input', 'raw_qty'])) || 0;
+    var totalOutput = Number(_rmmsGetField_(b, ['total_output_qty', 'total_output_kg', 'total_output', 'output_total_kg'])) || 0;
+    var shrinkage = Number(_rmmsGetField_(b, ['shrinkage_qty', 'shrinkage_kg', 'susut_kg'])) || Math.max(0, inputQty - totalOutput);
+    var inputTotalCost = Number(_rmmsGetField_(b, ['input_total_cost', 'raw_material_cost', 'material_cost'])) || 0;
+    var conversionCost = Number(_rmmsGetField_(b, ['total_conversion_cost', 'processing_cost', 'conversion_cost'])) || 0;
+    var totalProductionCost = Number(_rmmsGetField_(b, ['total_production_cost', 'production_cost_total'])) || (inputTotalCost + conversionCost);
+    var berasYield = Number(_rmmsGetField_(b, ['yield_beras_pct', 'yield_percent', 'yield_pct', 'rendemen'])) ||
+      (inputQty > 0 ? (Number(bOut.qty_kg) / inputQty) * 100 : 0);
+    var shrinkPct = Number(_rmmsGetField_(b, ['shrinkage_pct', 'shrinkage_percent', 'susut_pct'])) ||
+      (inputQty > 0 ? (shrinkage / inputQty) * 100 : 0);
+
     return {
-      id: b.production_id,
-      date: String(b.production_date || '').slice(0, 10),
-      warehouseId: b.warehouse_id || 'WH-0001',
-      inputProductId: b.input_product_id,
+      id: batchId,
+      date: String(_rmmsGetField_(b, ['production_date', 'date', 'tanggal_produksi']) || '').slice(0, 10),
+      warehouseId: _rmmsGetField_(b, ['warehouse_id', 'source_warehouse_id', 'warehouseId']) || 'WH-0001',
+      inputProductId: _rmmsGetField_(b, ['input_product_id', 'raw_product_id', 'product_id']),
       gabahInput: inputQty,
-      gabahCostPerKg: Number(b.input_unit_cost) || 0,
-      gabahTotalCost: Number(b.input_total_cost) || 0,
+      gabahCostPerKg: Number(_rmmsGetField_(b, ['input_unit_cost', 'raw_material_unit_cost', 'unit_cost'])) || 0,
+      gabahTotalCost: inputTotalCost,
       costs: costsObj,
-      totalProductionCost: Number(b.total_production_cost) || 0,
+      totalConversionCost: conversionCost,
+      totalProductionCost: totalProductionCost,
       outputs: {
         berasProductId: bOut.product_id,
         berasQty: Number(bOut.qty_kg) || 0,
         dedakProductId: dOut.product_id || 'PRD-0005',
         dedakQty: Number(dOut.qty_kg) || 0,
         sekamProductId: sOut.product_id || 'PRD-0006',
-        sekamQty: Number(sOut.qty_kg) || 0
+        sekamQty: Number(sOut.qty_kg) || 0,
+        unidentifiedQty: unidentifiedOutputQty
       },
-      totalOutput: Number(b.total_output_qty) || 0,
-      shrinkageQty: Number(b.shrinkage_qty) || 0,
-      yieldBeras: Number(b.yield_beras_pct) || (inputQty > 0 ? (Number(bOut.qty_kg) / inputQty) * 100 : 0),
+      totalOutput: totalOutput || (Number(bOut.qty_kg) + Number(dOut.qty_kg) + Number(sOut.qty_kg)),
+      shrinkageQty: shrinkage,
+      yieldBeras: berasYield,
       yieldDedak: Number(dOut.yield_pct) || (inputQty > 0 ? (Number(dOut.qty_kg) / inputQty) * 100 : 0),
       yieldSekam: Number(sOut.yield_pct) || (inputQty > 0 ? (Number(sOut.qty_kg) / inputQty) * 100 : 0),
-      shrinkagePct: Number(b.shrinkage_pct) || 0,
+      shrinkagePct: shrinkPct,
       costAllocation: {
         berasHpp: Number(bOut.hpp_per_kg) || 0,
         dedakHpp: Number(dOut.hpp_per_kg) || 0,
         sekamHpp: Number(sOut.hpp_per_kg) || 0
       },
-      status: b.status || 'POSTED'
+      status: _rmmsGetField_(b, ['status', 'production_status']) || 'POSTED'
     };
   });
 
@@ -1042,7 +1306,6 @@ function _rmmsBootstrap_(user) {
       return { id: a.id, name: a.name, type: a.type, bankName: '', accountNumber: '', balance: 0 };
     });
     expenses = [];
-    journals = [];
     cashLedger = [];
   }
 
@@ -1157,7 +1420,6 @@ function _rmmsFetchLiveBapanasGabah_() {
 
 function _rmmsGetMarketPrices_(data, user) {
   var today = _rmmsTodayStr_();
-  var yesterday = _rmmsOffsetDate_(-1);
   var forceRefresh = Boolean(data && data.forceRefresh);
   var cache = CacheService.getScriptCache();
   var cacheKey = 'RMMS_GABAH_PRICES_' + today;
@@ -1241,6 +1503,26 @@ function _rmmsGetMarketPrices_(data, user) {
       var reg = regions[i];
       // Cek apakah hari ini sudah ada baris sebelumnya (misal saat forceRefresh di hari yang sama)
       var existingToday = todayRows.find(function(r) { return r.region_code === reg.code; });
+      var isManualToday = Boolean(existingToday && existingToday.source_label && String(existingToday.source_label).indexOf(reg.src) === -1);
+      if (isManualToday) {
+        recordsToSave.push({
+          price_date: today,
+          region_code: reg.code,
+          region_name: reg.name,
+          level_type: 'LAMPUNG',
+          sentra_kecamatan: reg.sentra,
+          gkp_price: Number(existingToday.gkp_price) || reg.gkp,
+          gkp_prev: Number(existingToday.gkp_prev) || reg.gkp,
+          gkp_delta: Number(existingToday.gkp_delta) || 0,
+          gkg_price: Number(existingToday.gkg_price) || reg.gkg,
+          gkg_prev: Number(existingToday.gkg_prev) || reg.gkg,
+          gkg_delta: Number(existingToday.gkg_delta) || 0,
+          trend_status: existingToday.trend_status || 'STABIL',
+          source_label: existingToday.source_label,
+          updated_at: existingToday.updated_at || _rmmsNowStr_()
+        });
+        continue;
+      }
       var prevReg = prevMap[reg.code] || (existingToday ? { gkp: Number(existingToday.gkp_prev) || reg.gkp, gkg: Number(existingToday.gkg_prev) || reg.gkg } : { gkp: reg.gkp - 50, gkg: reg.gkg - 50 });
 
       var curGkp = Math.round((existingToday && !live.liveFetched ? Number(existingToday.gkp_price) : (reg.gkp + diffFromLive)) / 10) * 10;
@@ -1672,9 +1954,13 @@ function _rmmsUpdateStockAndLedger_(params, user) {
   });
 
   var prevQty = stk ? (Number(stk.qty_on_hand) || 0) : 0;
-  var prevAvg = stk ? (Number(stk.avg_cost) || 0) : (prod ? Number(prod.avg_cost) || 0 : 0);
+  var prevAvg = stk ? (Number(stk.avg_cost) || (prod ? Number(prod.avg_cost) || 0 : 0)) : (prod ? Number(prod.avg_cost) || 0 : 0);
   var delta = Number(params.qtyDelta) || 0;
-  var newQty = Math.max(0, prevQty + delta);
+  var calculatedQty = prevQty + delta;
+  if (calculatedQty < -0.000001) {
+    throw new Error('Stok ' + (prod ? prod.product_name : params.productId) + ' di gudang ' + params.warehouseId + ' tidak mencukupi. Tersedia: ' + prevQty + ' kg.');
+  }
+  var newQty = Math.max(0, calculatedQty);
   var newAvg = prevAvg;
 
   if (delta > 0 && Number(params.unitCost) > 0) {
@@ -1699,8 +1985,23 @@ function _rmmsUpdateStockAndLedger_(params, user) {
     });
   }
 
-  if (prod && delta > 0 && Number(params.unitCost) > 0) {
-    _rmmsUpdateRow_('PRODUCTS', prod._rowIndex, { avg_cost: newAvg });
+  if (prod) {
+    var latestProductStocks = _rmmsReadAll_('STOCKS').filter(function(row) {
+      return String(row.product_id) === String(params.productId);
+    });
+    var weightedQty = 0;
+    var weightedValue = 0;
+    latestProductStocks.forEach(function(row) {
+      var rowQty = Number(row.qty_on_hand) || 0;
+      var rowCost = Number(row.avg_cost) || Number(prod.avg_cost) || 0;
+      if (rowQty > 0) {
+        weightedQty += rowQty;
+        weightedValue += rowQty * rowCost;
+      }
+    });
+    if (weightedQty > 0) {
+      _rmmsUpdateRow_('PRODUCTS', prod._rowIndex, { avg_cost: Math.round(weightedValue / weightedQty) });
+    }
   }
 
   _rmmsAppendRow_('STOCK_LEDGER', {
@@ -1721,11 +2022,69 @@ function _rmmsUpdateStockAndLedger_(params, user) {
   return { balance: newQty, avgCost: newAvg };
 }
 
+function _rmmsIsCashBankAccountActive_(account) {
+  if (!account) return false;
+  var activeValue = account.is_active;
+  if (activeValue !== undefined && activeValue !== null && String(activeValue).trim() !== '') {
+    return _rmmsIsActiveFlag_(activeValue);
+  }
+  var statusValue = account.status;
+  if (statusValue !== undefined && statusValue !== null && String(statusValue).trim() !== '') {
+    return _rmmsIsActiveFlag_(statusValue);
+  }
+  return Boolean(String(account.account_id || '').trim());
+}
+
+function _rmmsResolvePurchaseAccount_(paymentMethod) {
+  var method = String(paymentMethod || '').toUpperCase();
+  var wantedType = method === 'TRANSFER' ? 'BANK' : 'CASH';
+  var accounts = _rmmsReadAll_('CASH_BANK');
+  var matches = accounts.filter(function(a) {
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var name = String(a.account_name || '').trim().toUpperCase();
+    var isTypeMatch = wantedType === 'BANK'
+      ? (type === 'BANK' || /BANK/.test(name) || /^ACC-BANK-/.test(id))
+      : (type === 'CASH' || type === 'KAS' || /KAS|TUNAI/.test(name) || /^ACC-KAS/.test(id));
+    return isTypeMatch && _rmmsIsCashBankAccountActive_(a);
+  });
+  if (!matches.length) {
+    return { error: wantedType === 'BANK'
+      ? 'Tidak ditemukan akun BANK aktif pada sheet CASH_BANK.'
+      : 'Tidak ditemukan akun KAS/TUNAI aktif pada sheet CASH_BANK.' };
+  }
+  // Pilih akun pertama sesuai urutan master; tidak mengubah atau membuat akun.
+  return { accountId: String(matches[0].account_id || '').trim(), account: matches[0] };
+}
+
+function _rmmsResolveAccountByType_(wantedType, preferredId) {
+  var accounts = _rmmsReadAll_('CASH_BANK');
+  var pref = String(preferredId || '').trim();
+  if (pref) {
+    var exact = accounts.find(function(a) {
+      return String(a.account_id || '').trim() === pref && _rmmsIsCashBankAccountActive_(a);
+    });
+    if (exact) return String(exact.account_id || '').trim();
+  }
+  var target = String(wantedType || 'CASH').toUpperCase();
+  var match = accounts.find(function(a) {
+    if (!_rmmsIsCashBankAccountActive_(a)) return false;
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var name = String(a.account_name || '').trim().toUpperCase();
+    return target === 'BANK'
+      ? (type === 'BANK' || /BANK/.test(name) || /^ACC-BANK-/.test(id))
+      : (type === 'CASH' || type === 'KAS' || /KAS|TUNAI/.test(name) || /^ACC-KAS/.test(id));
+  });
+  if (match) return String(match.account_id || '').trim();
+  var firstActive = accounts.find(function(a) { return _rmmsIsCashBankAccountActive_(a); });
+  return firstActive ? String(firstActive.account_id || '').trim() : pref;
+}
+
 function _rmmsAdjustCashAndJournal_(params, user) {
   var accounts = _rmmsReadAll_('CASH_BANK');
-  var acc = accounts.find(function(a) { return a.account_id === params.accountId; });
-  if (!acc && accounts.length > 0) acc = accounts[0];
-  if (!acc) return;
+  var acc = accounts.find(function(a) { return String(a.account_id || '').trim() === String(params.accountId || '').trim(); });
+  if (!acc) throw new Error('Akun kas/bank tidak ditemukan: ' + String(params.accountId || '(kosong)'));
 
   var amt = Number(params.amount) || 0;
   if (amt <= 0) return;
@@ -1733,6 +2092,7 @@ function _rmmsAdjustCashAndJournal_(params, user) {
   var isIn = String(params.direction).toUpperCase() === 'IN';
   var curBal = Number(acc.balance) || 0;
   var nextBal = isIn ? (curBal + amt) : (curBal - amt);
+  if (nextBal < -0.000001) throw new Error('Saldo akun ' + acc.account_name + ' tidak mencukupi. Saldo saat ini Rp ' + curBal + '.');
 
   _rmmsUpdateRow_('CASH_BANK', acc._rowIndex, {
     balance: nextBal,
@@ -1754,6 +2114,19 @@ function _rmmsAdjustCashAndJournal_(params, user) {
   });
 }
 
+function _rmmsCashMovementError_(accountId, amount, direction) {
+  var accounts = _rmmsReadAll_('CASH_BANK');
+  var account = accounts.find(function(a) { return String(a.account_id || '').trim() === String(accountId || '').trim(); });
+  if (!account) return 'Akun kas/bank tidak ditemukan: ' + String(accountId || '(kosong)');
+  var amt = Number(amount) || 0;
+  if (amt <= 0) return '';
+  if (String(direction || '').toUpperCase() === 'OUT') {
+    var balance = Number(account.balance) || 0;
+    if (amt > balance + 0.000001) return 'Saldo akun ' + account.account_name + ' tidak mencukupi. Saldo saat ini Rp ' + balance + '.';
+  }
+  return '';
+}
+
 function _rmmsCreatePurchase_(data, user) {
   var bruto = Number(data.bruto || data.grossWeight) || 0;
   var tara = Number(data.tara || data.tareWeight) || 0;
@@ -1766,23 +2139,53 @@ function _rmmsCreatePurchase_(data, user) {
   var paymentMethod = String(data.paymentMethod || 'TUNAI').toUpperCase();
   var dateStr = String(data.date || _rmmsTodayStr_()).slice(0, 10);
 
-  if (netto <= 0 || pricePerKg <= 0) {
-    return _rmmsErr_('Berat netto dan harga gabah per kg harus lebih besar dari 0.');
+  if (bruto <= 0 || tara < 0 || tara >= bruto || netto <= 0 || pricePerKg <= 0) {
+    return _rmmsErr_('Berat bruto harus > 0, tara tidak boleh negatif atau sama/melebihi bruto, dan harga gabah per kg harus > 0.');
+  }
+  if (qualityDeduction < 0 || transportCost < 0 || unloadingCost < 0 || moisture < 0 || moisture > 100) {
+    return _rmmsErr_('Potongan kualitas, biaya angkut, biaya bongkar, dan kadar air harus diisi dengan nilai yang valid dan tidak negatif.');
+  }
+  if (['TUNAI', 'TRANSFER', 'KREDIT'].indexOf(paymentMethod) === -1) {
+    return _rmmsErr_('Metode pembayaran pembelian tidak dikenal.');
   }
 
   var suppliers = _rmmsReadAll_('SUPPLIERS');
-  var sup = suppliers.find(function(s) { return s.supplier_id === data.supplierId; }) || suppliers[0];
-  if (!sup) return _rmmsErr_('Data supplier tidak ditemukan.');
+  var sup = data.supplierId
+    ? suppliers.find(function(s) { return s.supplier_id === data.supplierId; })
+    : suppliers[0];
+  if (!sup) return _rmmsErr_('Data supplier tidak ditemukan atau ID supplier tidak valid.');
+  if (!_rmmsSupplierIsActive_(sup)) return _rmmsErr_('Supplier tidak aktif dan tidak dapat digunakan untuk pembelian. Periksa kolom is_active atau status pada sheet SUPPLIERS.');
 
   var subtotal = netto * pricePerKg;
-  var totalAmount = Math.max(0, subtotal - qualityDeduction + transportCost + unloadingCost);
+  var totalAmount = subtotal - qualityDeduction + transportCost + unloadingCost;
+  if (totalAmount <= 0) return _rmmsErr_('Total pembelian harus lebih besar dari Rp 0. Periksa potongan dan biaya tambahan.');
   var unitCostAfter = netto > 0 ? Math.round(totalAmount / netto) : pricePerKg;
   var paidAmount = paymentMethod === 'KREDIT' ? 0 : totalAmount;
 
   var purId = _rmmsNextId_('PURCHASES', 'purchase_id', 'PUR');
   var itemId = _rmmsNextId_('PURCHASE_ITEMS', 'item_id', 'PIT');
-  var productId = data.productId || 'PRD-0001';
-  var warehouseId = data.warehouseId || 'WH-0001';
+  var productId = String(data.productId || '').trim();
+  var purchaseProduct = _rmmsReadAll_('PRODUCTS').find(function(p) {
+    return String(_rmmsGetField_(p, ['product_id', 'id']) || '').trim() === productId;
+  });
+  if (!purchaseProduct) return _rmmsErr_('Jenis gabah tidak ditemukan pada master PRODUCTS. Muat ulang halaman dan periksa ID produk.');
+  if (!_rmmsIsGabahProduct_(purchaseProduct)) {
+    return _rmmsErr_('Produk yang dipilih bukan gabah. Pastikan product_type = GABAH atau nama produk/kode SKU menunjukkan gabah.');
+  }
+  if (!_rmmsIsProductActive_(purchaseProduct)) {
+    return _rmmsErr_('Jenis gabah sedang tidak aktif dan tidak dapat digunakan untuk pembelian.');
+  }
+  var resolvedPurchaseAccount = null;
+  if (paymentMethod !== 'KREDIT') {
+    resolvedPurchaseAccount = _rmmsResolvePurchaseAccount_(paymentMethod);
+    if (resolvedPurchaseAccount.error) return _rmmsErr_(resolvedPurchaseAccount.error);
+    var purchaseCashError = _rmmsCashMovementError_(resolvedPurchaseAccount.accountId, totalAmount, 'OUT');
+    if (purchaseCashError) return _rmmsErr_(purchaseCashError);
+  }
+  var warehouseId = String(data.warehouseId || _rmmsGetWarehouseIdByType_('GABAH')).trim();
+  if (!warehouseId) return _rmmsErr_('Gudang bertipe GABAH belum tersedia atau tidak aktif.');
+  try { _rmmsRequireActiveWarehouseType_(warehouseId, 'GABAH', 'Gudang pembelian gabah'); }
+  catch (warehouseError) { return _rmmsErr_(warehouseError.message); }
 
   _rmmsAppendRow_('PURCHASES', {
     purchase_id: purId,
@@ -1845,7 +2248,7 @@ function _rmmsCreatePurchase_(data, user) {
       status: 'BELUM_LUNAS'
     });
   } else {
-    var accId = paymentMethod === 'TRANSFER' ? 'ACC-0002' : 'ACC-0001';
+    var accId = resolvedPurchaseAccount.accountId;
     _rmmsAdjustCashAndJournal_({
       accountId: accId,
       direction: 'OUT',
@@ -1871,12 +2274,38 @@ function _rmmsVoidPurchase_(data, user) {
   var items = _rmmsReadAll_('PURCHASE_ITEMS').filter(function(i) { return i.purchase_id === purId; });
   var item = items[0];
   var prodId = item ? item.product_id : 'PRD-0001';
-  var netto = Number(pur.total_net) || 0;
+  var netto = Number(pur.total_net) || (item ? Number(item.net_weight) : 0);
+  var warehouseId = String(pur.warehouse_id || 'WH-0001');
+  var sourceStock = _rmmsReadAll_('STOCKS').find(function(st) {
+    return String(st.product_id) === String(prodId) && String(st.warehouse_id) === warehouseId;
+  });
+  var available = sourceStock ? (Number(sourceStock.qty_on_hand) || 0) : 0;
+  if (available < netto) {
+    return _rmmsErr_('Pembelian tidak dapat dibatalkan karena stok di gudang asal tidak mencukupi. Stok tersedia: ' + available + ' kg. Kembalikan stok ke gudang asal terlebih dahulu.');
+  }
 
-  var stocks = _rmmsReadAll_('STOCKS').filter(function(s) { return s.product_id === prodId; });
-  var totalAvail = stocks.reduce(function(a, b) { return a + (Number(b.qty_on_hand) || 0); }, 0);
-  if (totalAvail < netto) {
-    return _rmmsErr_('Stok gabah tidak cukup untuk pembatalan karena sudah terpakai produksi.');
+  var paymentMethod = String(pur.payment_method || 'TUNAI').toUpperCase();
+  var payable = null;
+  var supplier = null;
+  var voidCashAccountId = '';
+  if (paymentMethod === 'KREDIT') {
+    payable = _rmmsReadAll_('PAYABLES').find(function(p) { return p.purchase_id === purId; }) || null;
+    if (!payable) return _rmmsErr_('Data utang pembelian tidak ditemukan. Pembatalan dihentikan agar saldo supplier tidak salah.');
+    var payments = _rmmsReadAll_('PAYABLE_PAYMENTS').filter(function(p) { return p.payable_id === payable.payable_id; });
+    if (payments.length > 0 || (Number(payable.paid_amount) || 0) > 0) {
+      return _rmmsErr_('Pembelian ini sudah memiliki pembayaran utang. Selesaikan pembalikan pembayaran terlebih dahulu sebelum membatalkan.');
+    }
+    supplier = _rmmsReadAll_('SUPPLIERS').find(function(s) { return s.supplier_id === pur.supplier_id; }) || null;
+  } else if (paymentMethod === 'TUNAI' || paymentMethod === 'TRANSFER') {
+    var resolvedVoidAccount = _rmmsResolvePurchaseAccount_(paymentMethod);
+    if (resolvedVoidAccount.error) return _rmmsErr_(resolvedVoidAccount.error);
+    voidCashAccountId = resolvedVoidAccount.accountId;
+    var refundAmount = Number(pur.paid_amount);
+    if (!(refundAmount > 0)) refundAmount = Number(pur.total_amount) || 0;
+    var cashError = _rmmsCashMovementError_(voidCashAccountId, refundAmount, 'IN');
+    if (cashError) return _rmmsErr_(cashError);
+  } else {
+    return _rmmsErr_('Metode pembayaran pembelian tidak dikenali. Pembatalan dihentikan untuk menjaga saldo kas.');
   }
 
   _rmmsUpdateRow_('PURCHASES', pur._rowIndex, { status: 'VOID' });
@@ -1884,21 +2313,101 @@ function _rmmsVoidPurchase_(data, user) {
     refType: 'PURCHASE_VOID',
     refId: purId + '-REV',
     productId: prodId,
-    warehouseId: pur.warehouse_id || 'WH-0001',
+    warehouseId: warehouseId,
     qtyDelta: -netto,
     unitCost: 0,
     note: 'Reversal Pembelian ' + purId
   }, user);
 
+  if (paymentMethod === 'KREDIT') {
+    _rmmsUpdateRow_('PAYABLES', payable._rowIndex, {
+      status: 'VOID',
+      balance: 0
+    });
+    if (supplier) {
+      _rmmsUpdateRow_('SUPPLIERS', supplier._rowIndex, {
+        payable_balance: Math.max(0, (Number(supplier.payable_balance) || 0) - (Number(payable.balance) || Number(payable.total_amount) || 0))
+      });
+    }
+  } else {
+    var refundAmountFinal = Number(pur.paid_amount);
+    if (!(refundAmountFinal > 0)) refundAmountFinal = Number(pur.total_amount) || 0;
+    _rmmsAdjustCashAndJournal_({
+      accountId: voidCashAccountId,
+      direction: 'IN',
+      date: _rmmsTodayStr_(),
+      refType: 'PURCHASE_VOID',
+      refId: purId + '-REFUND',
+      amount: refundAmountFinal,
+      note: 'Pengembalian pembayaran pembelian ' + purId
+    }, user);
+  }
+
   SpreadsheetApp.flush();
-  _rmmsLogAudit_(user, 'PURCHASE', 'VOID', 'Pembatalan pembelian ' + purId);
-  return _rmmsOk_(null, 'Pembelian ' + purId + ' berhasil dibatalkan.');
+  _rmmsLogAudit_(user, 'PURCHASE', 'VOID', 'Pembatalan pembelian ' + purId + ' beserta pembalikan stok dan pembayaran');
+  return _rmmsOk_(null, 'Pembelian ' + purId + ' berhasil dibatalkan beserta pembalikan stok dan saldo terkait.');
+}
+
+function _rmmsIsWarehouseActive_(warehouse) {
+  if (!warehouse) return false;
+  var active = _rmmsGetField_(warehouse, ['is_active', 'active']);
+  if (active !== '') return _rmmsIsActiveFlag_(active);
+  return _rmmsIsActiveFlag_(_rmmsGetField_(warehouse, ['status', 'warehouse_status']));
+}
+
+function _rmmsGetWarehouseIdByType_(warehouseType) {
+  var wantedType = String(warehouseType || '').trim().toUpperCase();
+  var warehouses = _rmmsReadAll_('WAREHOUSES');
+  var found = warehouses.find(function(w) {
+    return _rmmsGetWarehouseType_(w) === wantedType && _rmmsIsWarehouseActive_(w);
+  });
+  return found ? String(_rmmsGetField_(found, ['warehouse_id', 'id']) || '').trim() : '';
+}
+
+function _rmmsGetWarehouseType_(warehouse) {
+  if (!warehouse) return '';
+  var explicitType = String(_rmmsGetField_(warehouse, ['warehouse_type', 'type', 'jenis_gudang']) || '').trim().toUpperCase();
+  if (explicitType) return explicitType;
+  var id = String(_rmmsGetField_(warehouse, ['warehouse_id', 'id']) || '').trim().toUpperCase();
+  var name = String(_rmmsGetField_(warehouse, ['warehouse_name', 'name', 'nama_gudang']) || '').trim().toUpperCase();
+  if (id === 'WH-GABAH' || id === 'WH-0001' || name.indexOf('GABAH') !== -1) return 'GABAH';
+  if (id === 'WH-BERAS' || id === 'WH-0002' || name.indexOf('BERAS') !== -1) return 'BERAS';
+  if (id === 'WH-TAMBAHAN' || name.indexOf('TAMBAHAN') !== -1 || name.indexOf('SAMPINGAN') !== -1) return 'TAMBAHAN';
+  return '';
+}
+
+function _rmmsGetProductWarehouseType_(product) {
+  if (!product) return '';
+  var type = String(_rmmsGetField_(product, ['product_type', 'productType', 'jenis_produk', 'tipe_produk']) || '').trim().toUpperCase();
+  var category = String(_rmmsGetField_(product, ['category', 'kategori']) || '').trim().toUpperCase();
+  var name = String(_rmmsGetField_(product, ['product_name', 'name', 'nama_produk']) || '').trim().toUpperCase();
+  var sku = String(_rmmsGetField_(product, ['sku', 'product_code', 'kode_produk']) || '').trim().toUpperCase();
+  if (_rmmsIsGabahProduct_(product) || type === 'GABAH' || category === 'GABAH') return 'GABAH';
+  if (type === 'BERAS' || category === 'BERAS' || name.indexOf('BERAS') !== -1) return 'BERAS';
+  if (type === 'DEDAK' || category === 'DEDAK' || name.indexOf('DEDAK') !== -1 || name.indexOf('BEKATUL') !== -1 || sku.indexOf('DEDAK') !== -1) return 'TAMBAHAN';
+  if (type === 'SEKAM' || category === 'SEKAM' || name.indexOf('SEKAM') !== -1 || sku.indexOf('SEKAM') !== -1) return 'TAMBAHAN';
+  return '';
+}
+
+function _rmmsRequireActiveWarehouseType_(warehouseId, expectedType, label) {
+  var warehouse = _rmmsReadAll_('WAREHOUSES').find(function(w) {
+    return String(w.warehouse_id || '').trim() === String(warehouseId || '').trim();
+  });
+  if (!warehouse || !_rmmsIsWarehouseActive_(warehouse)) throw new Error((label || 'Gudang') + ' tidak ditemukan atau tidak aktif.');
+  if (_rmmsGetWarehouseType_(warehouse) !== String(expectedType || '').trim().toUpperCase()) throw new Error((label || 'Gudang') + ' harus menggunakan gudang bertipe ' + expectedType + '.');
+  return warehouse;
 }
 
 function _rmmsCreateProduction_(data, user) {
-  var inputProdId = String(data.inputProductId || 'PRD-0002');
-  var berasProdId = String(data.berasProductId || 'PRD-0003');
-  var warehouseId = String(data.warehouseId || 'WH-0001');
+  var inputProdId = String(data.inputProductId || '').trim();
+  var berasProdId = String(data.berasProductId || '').trim();
+  var warehouseId = String(data.warehouseId || '').trim();
+  var outputWarehouseId = _rmmsGetWarehouseIdByType_('BERAS');
+  var additionalWarehouseId = _rmmsGetWarehouseIdByType_('TAMBAHAN');
+  if (!warehouseId) return _rmmsErr_('Gudang asal gabah belum dipilih.');
+  try { _rmmsRequireActiveWarehouseType_(warehouseId, 'GABAH', 'Gudang asal gabah'); }
+  catch (warehouseError) { return _rmmsErr_(warehouseError.message); }
+  if (!outputWarehouseId) return _rmmsErr_('Gudang hasil beras bertipe BERAS belum tersedia atau tidak aktif.');
   var dateStr = String(data.date || _rmmsTodayStr_()).slice(0, 10);
 
   var gabahInput = Number(data.gabahInput) || 0;
@@ -1906,24 +2415,43 @@ function _rmmsCreateProduction_(data, user) {
   var dedakQty = Number(data.dedakQty) || 0;
   var sekamQty = Number(data.sekamQty) || 0;
   var totalOutput = berasQty + dedakQty + sekamQty;
+  if ((dedakQty > 0 || sekamQty > 0) && !additionalWarehouseId) return _rmmsErr_('Gudang produk tambahan bertipe TAMBAHAN belum tersedia atau tidak aktif.');
 
-  if (gabahInput <= 0 || totalOutput > gabahInput) {
-    return _rmmsErr_('Input gabah harus > 0 dan total output tidak boleh melebihi input gabah.');
+  if (gabahInput <= 0 || berasQty < 0 || dedakQty < 0 || sekamQty < 0 || totalOutput > gabahInput) {
+    return _rmmsErr_('Input gabah harus > 0, setiap output tidak boleh negatif, dan total output tidak boleh melebihi input gabah.');
   }
 
-  var stocks = _rmmsReadAll_('STOCKS').filter(function(s) { return s.product_id === inputProdId; });
-  var availGabah = stocks.reduce(function(a, b) { return a + (Number(b.qty_on_hand) || 0); }, 0);
-  if (gabahInput > availGabah) {
-    return _rmmsErr_('Stok gabah tidak mencukupi (Tersedia: ' + availGabah + ' kg).');
+  // Validasi stok hanya pada gudang asal yang dipilih, bukan gabungan semua gudang.
+  var sourceStock = _rmmsReadAll_('STOCKS').find(function(st) {
+    return String(st.product_id || '').trim() === inputProdId &&
+      String(st.warehouse_id || '').trim() === warehouseId;
+  });
+  var sourceQty = sourceStock ? (Number(sourceStock.qty_on_hand) || 0) : 0;
+  if (gabahInput > sourceQty) {
+    return _rmmsErr_('Stok gabah di gudang asal tidak mencukupi (Tersedia: ' + sourceQty + ' kg).');
   }
 
   var products = _rmmsReadAll_('PRODUCTS');
-  var gabahProd = products.find(function(p) { return p.product_id === inputProdId; }) || { avg_cost: 7000 };
-  var berasProd = products.find(function(p) { return p.product_id === berasProdId; }) || { sell_price: 13800 };
-  var dedakProd = products.find(function(p) { return p.product_id === 'PRD-0005'; }) || { sell_price: 3200 };
-  var sekamProd = products.find(function(p) { return p.product_id === 'PRD-0006'; }) || { sell_price: 900 };
+  var gabahProd = products.find(function(p) { return String(p.product_id) === inputProdId; });
+  var berasProd = products.find(function(p) { return String(p.product_id) === berasProdId; });
+  var dedakProd = _rmmsFindProductByOutputType_(products, 'DEDAK');
+  var sekamProd = _rmmsFindProductByOutputType_(products, 'SEKAM');
+  if (!inputProdId || !berasProdId || !gabahProd || !_rmmsIsGabahProduct_(gabahProd) || !_rmmsIsProductActive_(gabahProd)) {
+    return _rmmsErr_('Bahan baku gabah tidak valid atau sedang tidak aktif. Pilih produk GABAH yang aktif.');
+  }
+  if (!berasProd || !_rmmsIsProductActive_(berasProd) || String(_rmmsGetField_(berasProd, ['product_type', 'productType', 'jenis_produk', 'tipe_produk']) || berasProd.category).trim().toUpperCase() !== 'BERAS') {
+    return _rmmsErr_('Produk beras hasil penggilingan tidak valid.');
+  }
+  if ((dedakQty > 0 && !dedakProd) || (sekamQty > 0 && !sekamProd)) {
+    return _rmmsErr_('Master produk DEDAK atau SEKAM belum tersedia/aktif di sheet PRODUCTS.');
+  }
 
-  var gabahUnitCost = Number(gabahProd.avg_cost) || 7000;
+  var stockUnitCost = sourceStock ? Number(sourceStock.avg_cost) || 0 : 0;
+  var productUnitCost = Number(gabahProd.avg_cost) || 0;
+  var gabahUnitCost = stockUnitCost > 0 ? stockUnitCost : productUnitCost;
+  if (gabahUnitCost <= 0) {
+    return _rmmsErr_('HPP gabah tidak tersedia. Periksa avg_cost pada stok gudang asal atau master produk sebelum produksi.');
+  }
   var gabahTotalCost = gabahInput * gabahUnitCost;
 
   var cLabor = Number(data.labor) || 0;
@@ -1932,22 +2460,49 @@ function _rmmsCreateProduction_(data, user) {
   var cMach = Number(data.machine) || 0;
   var cDry = Number(data.drying) || 0;
   var cOther = Number(data.other) || 0;
+  if ([cLabor, cElec, cFuel, cMach, cDry, cOther].some(function(v) { return v < 0; })) {
+    return _rmmsErr_('Biaya konversi tidak boleh bernilai negatif.');
+  }
   var totalConvCost = cLabor + cElec + cFuel + cMach + cDry + cOther;
   var totalProdCost = gabahTotalCost + totalConvCost;
 
-  // Alokasi HPP Metode Relative Sales Value
-  var valBeras = berasQty * (Number(berasProd.sell_price) || 13800);
-  var valDedak = dedakQty * (Number(dedakProd.sell_price) || 3200);
-  var valSekam = sekamQty * (Number(sekamProd.sell_price) || 900);
+  // Alokasi HPP:
+  // 1) Relative Sales Value jika seluruh produk output yang dihasilkan memiliki harga jual.
+  // 2) Jika harga jual belum lengkap, gunakan proporsi berat output agar HPP tetap dapat dihitung.
+  // Harga jual tidak pernah diisi atau diubah otomatis oleh proses produksi.
+  var valBeras = berasQty * (Number(berasProd.sell_price) || 0);
+  var valDedak = dedakQty * (Number(dedakProd ? dedakProd.sell_price : 0) || 0);
+  var valSekam = sekamQty * (Number(sekamProd ? sekamProd.sell_price : 0) || 0);
   var totalEstVal = valBeras + valDedak + valSekam;
+  var hasCompleteSalesValues =
+    (berasQty <= 0 || Number(berasProd.sell_price) > 0) &&
+    (dedakQty <= 0 || (dedakProd && Number(dedakProd.sell_price) > 0)) &&
+    (sekamQty <= 0 || (sekamProd && Number(sekamProd.sell_price) > 0)) &&
+    totalEstVal > 0;
+  var costingMethod = hasCompleteSalesValues ? 'RELATIVE_SALES_VALUE' : 'OUTPUT_WEIGHT';
 
-  var allocBeras = totalEstVal > 0 ? totalProdCost * (valBeras / totalEstVal) : totalProdCost;
-  var allocDedak = totalEstVal > 0 ? totalProdCost * (valDedak / totalEstVal) : 0;
-  var allocSekam = totalEstVal > 0 ? totalProdCost * (valSekam / totalEstVal) : 0;
+  var allocationBaseBeras = hasCompleteSalesValues ? valBeras : berasQty;
+  var allocationBaseDedak = hasCompleteSalesValues ? valDedak : dedakQty;
+  var allocationBaseSekam = hasCompleteSalesValues ? valSekam : sekamQty;
+  var totalAllocationBase = allocationBaseBeras + allocationBaseDedak + allocationBaseSekam;
+  if (totalAllocationBase <= 0) {
+    return _rmmsErr_('Total hasil produksi tidak valid. HPP tidak dapat dialokasikan.');
+  }
 
-  var berasHpp = berasQty > 0 ? Math.round(allocBeras / berasQty) : 0;
-  var dedakHpp = dedakQty > 0 ? Math.round(allocDedak / dedakQty) : 0;
-  var sekamHpp = sekamQty > 0 ? Math.round(allocSekam / sekamQty) : 0;
+  var allocBeras = totalProdCost * (allocationBaseBeras / totalAllocationBase);
+  var allocDedak = totalProdCost * (allocationBaseDedak / totalAllocationBase);
+  var allocSekam = totalProdCost * (allocationBaseSekam / totalAllocationBase);
+  var allocatedBeras = berasQty > 0 ? Math.round(allocBeras) : 0;
+  var allocatedDedak = dedakQty > 0 ? Math.round(allocDedak) : 0;
+  var allocatedSekam = sekamQty > 0 ? Math.round(allocSekam) : 0;
+  var allocationRoundingDelta = totalProdCost - allocatedBeras - allocatedDedak - allocatedSekam;
+  if (berasQty > 0) allocatedBeras += allocationRoundingDelta;
+  else if (dedakQty > 0) allocatedDedak += allocationRoundingDelta;
+  else if (sekamQty > 0) allocatedSekam += allocationRoundingDelta;
+
+  var berasHpp = berasQty > 0 ? Math.round(allocatedBeras / berasQty) : 0;
+  var dedakHpp = dedakQty > 0 ? Math.round(allocatedDedak / dedakQty) : 0;
+  var sekamHpp = sekamQty > 0 ? Math.round(allocatedSekam / sekamQty) : 0;
 
   var shrinkageQty = gabahInput - totalOutput;
   var yieldBerasPct = Number(((berasQty / gabahInput) * 100).toFixed(2));
@@ -1959,6 +2514,7 @@ function _rmmsCreateProduction_(data, user) {
     production_id: batchId,
     production_date: dateStr,
     warehouse_id: warehouseId,
+    target_warehouse_id: outputWarehouseId,
     input_product_id: inputProdId,
     input_qty: gabahInput,
     input_unit_cost: gabahUnitCost,
@@ -1969,7 +2525,7 @@ function _rmmsCreateProduction_(data, user) {
     shrinkage_qty: shrinkageQty,
     yield_beras_pct: yieldBerasPct,
     shrinkage_pct: shrinkagePct,
-    costing_method: 'RELATIVE_SALES_VALUE',
+    costing_method: costingMethod,
     status: 'POSTED',
     created_by: user.username,
     created_at: _rmmsNowStr_()
@@ -1981,17 +2537,18 @@ function _rmmsCreateProduction_(data, user) {
       output_id: _rmmsNextId_('PRODUCTION_OUTPUTS', 'output_id', 'OUT'),
       production_id: batchId,
       product_id: berasProdId,
+      warehouse_id: outputWarehouseId,
       output_type: 'BERAS',
       qty_kg: berasQty,
       yield_pct: yieldBerasPct,
-      allocated_cost: Math.round(allocBeras),
+      allocated_cost: allocatedBeras,
       hpp_per_kg: berasHpp
     });
     _rmmsUpdateStockAndLedger_({
       refType: 'PRODUCTION',
       refId: batchId,
       productId: berasProdId,
-      warehouseId: 'WH-0002',
+      warehouseId: outputWarehouseId,
       qtyDelta: berasQty,
       unitCost: berasHpp,
       note: 'Hasil Beras Giling ' + batchId
@@ -2001,18 +2558,19 @@ function _rmmsCreateProduction_(data, user) {
     _rmmsAppendRow_('PRODUCTION_OUTPUTS', {
       output_id: _rmmsNextId_('PRODUCTION_OUTPUTS', 'output_id', 'OUT'),
       production_id: batchId,
-      product_id: 'PRD-0005',
+      product_id: dedakProd.product_id,
+      warehouse_id: additionalWarehouseId,
       output_type: 'DEDAK',
       qty_kg: dedakQty,
       yield_pct: Number(((dedakQty / gabahInput) * 100).toFixed(2)),
-      allocated_cost: Math.round(allocDedak),
+      allocated_cost: allocatedDedak,
       hpp_per_kg: dedakHpp
     });
     _rmmsUpdateStockAndLedger_({
       refType: 'PRODUCTION',
       refId: batchId,
-      productId: 'PRD-0005',
-      warehouseId: 'WH-0002',
+      productId: dedakProd.product_id,
+      warehouseId: additionalWarehouseId,
       qtyDelta: dedakQty,
       unitCost: dedakHpp,
       note: 'Hasil Dedak Giling ' + batchId
@@ -2022,18 +2580,19 @@ function _rmmsCreateProduction_(data, user) {
     _rmmsAppendRow_('PRODUCTION_OUTPUTS', {
       output_id: _rmmsNextId_('PRODUCTION_OUTPUTS', 'output_id', 'OUT'),
       production_id: batchId,
-      product_id: 'PRD-0006',
+      product_id: sekamProd.product_id,
+      warehouse_id: additionalWarehouseId,
       output_type: 'SEKAM',
       qty_kg: sekamQty,
       yield_pct: Number(((sekamQty / gabahInput) * 100).toFixed(2)),
-      allocated_cost: Math.round(allocSekam),
+      allocated_cost: allocatedSekam,
       hpp_per_kg: sekamHpp
     });
     _rmmsUpdateStockAndLedger_({
       refType: 'PRODUCTION',
       refId: batchId,
-      productId: 'PRD-0006',
-      warehouseId: 'WH-0002',
+      productId: sekamProd.product_id,
+      warehouseId: additionalWarehouseId,
       qtyDelta: sekamQty,
       unitCost: sekamHpp,
       note: 'Hasil Sekam Giling ' + batchId
@@ -2053,12 +2612,12 @@ function _rmmsCreateProduction_(data, user) {
 
   // Rincian biaya produksi
   var costBreakdown = [
-    { type: 'LABOR', amount: cLabor, note: 'Tenaga kerja giling' },
-    { type: 'ELECTRICITY', amount: cElec, note: 'Listrik mesin giling' },
-    { type: 'FUEL', amount: cFuel, note: 'Solar / BBM' },
-    { type: 'MACHINE', amount: cMach, note: 'Perawatan mesin' },
-    { type: 'DRYING', amount: cDry, note: 'Pengeringan gabah' },
-    { type: 'OTHER', amount: cOther, note: 'Biaya produksi lain' }
+    { type: 'labor', amount: cLabor, note: 'Tenaga kerja giling' },
+    { type: 'electricity', amount: cElec, note: 'Listrik mesin giling' },
+    { type: 'fuel', amount: cFuel, note: 'Solar / BBM' },
+    { type: 'machine', amount: cMach, note: 'Perawatan mesin' },
+    { type: 'drying', amount: cDry, note: 'Pengeringan gabah' },
+    { type: 'other', amount: cOther, note: 'Biaya produksi lain' }
   ];
   for (var i = 0; i < costBreakdown.length; i++) {
     if (costBreakdown[i].amount > 0) {
@@ -2074,7 +2633,7 @@ function _rmmsCreateProduction_(data, user) {
 
   SpreadsheetApp.flush();
   _rmmsLogAudit_(user, 'PRODUCTION', 'CREATE', 'Batch ' + batchId + ': ' + gabahInput + 'kg gabah -> ' + berasQty + 'kg beras (HPP Rp ' + berasHpp + '/kg)');
-  return _rmmsOk_({ production_id: batchId, id: batchId, berasHpp: berasHpp }, 'Batch produksi ' + batchId + ' berhasil disimpan.');
+  return _rmmsOk_({ production_id: batchId, id: batchId, berasHpp: berasHpp, costingMethod: costingMethod }, 'Batch produksi ' + batchId + ' berhasil disimpan.');
 }
 
 function _rmmsCreateSale_(data, user) {
@@ -2085,11 +2644,24 @@ function _rmmsCreateSale_(data, user) {
   var stocks = _rmmsReadAll_('STOCKS');
   var customers = _rmmsReadAll_('CUSTOMERS');
 
-  var cust = customers.find(function(c) { return c.customer_id === data.customerId; }) || customers[0];
-  var customerId = cust ? cust.customer_id : 'CST-0001';
+  var cust = data.customerId
+    ? customers.find(function(c) { return c.customer_id === data.customerId; })
+    : (customers.find(function(c) { return c.customer_id === 'CST-0001' && _rmmsIsCustomerActive_(c); }) ||
+       customers.find(function(c) { return _rmmsIsCustomerActive_(c); }) ||
+       customers[0]);
+  if (!cust) return _rmmsErr_('Data pelanggan tidak ditemukan atau ID pelanggan tidak valid.');
+  if (!_rmmsIsCustomerActive_(cust)) return _rmmsErr_('Pelanggan tidak aktif dan tidak dapat digunakan untuk penjualan.');
+  var customerId = cust.customer_id;
   var customerName = data.customerName || (cust ? cust.customer_name : 'Pelanggan Umum');
   var channel = String(data.channel || 'OFFLINE').toUpperCase();
-  var mpOrderNo = String(data.marketplaceOrderNo || '');
+  var mpOrderNo = String(data.marketplaceOrderNo || '').trim();
+  if (['OFFLINE', 'SHOPEE', 'TOKOPEDIA', 'TIKTOK', 'LAZADA'].indexOf(channel) === -1) return _rmmsErr_('Channel penjualan tidak dikenal.');
+  if (channel !== 'OFFLINE' && mpOrderNo) {
+    var duplicateOrder = _rmmsReadAll_('SALES').find(function(existing) {
+      return String(existing.channel || '').toUpperCase() === channel && String(existing.marketplace_order_no || '').trim() === mpOrderNo && String(existing.status || '').toUpperCase() === 'POSTED';
+    });
+    if (duplicateOrder) return _rmmsErr_('Nomor pesanan marketplace tersebut sudah pernah dicatat pada invoice ' + duplicateOrder.sale_id + '.');
+  }
   var dateStr = String(data.date || _rmmsTodayStr_()).slice(0, 10);
   var discount = Number(data.discount) || 0;
   var mpFee = Number(data.marketplaceFee) || 0;
@@ -2098,23 +2670,50 @@ function _rmmsCreateSale_(data, user) {
   var subtotal = 0;
   var totalHpp = 0;
   var prepared = [];
+  var virtualStockQty = {};
 
   for (var i = 0; i < items.length; i++) {
     var it = items[i];
     var qty = Number(it.qty || it.qty_kg) || 0;
-    var price = Number(it.price || it.sell_price) || 0;
+    var price = Number(it.price !== undefined ? it.price : it.sell_price) || 0;
     if (qty <= 0) return _rmmsErr_('Jumlah barang harus lebih dari 0.');
+    if (price < 0) return _rmmsErr_('Harga jual tidak boleh bernilai negatif.');
 
     var prod = products.find(function(p) { return p.product_id === it.productId; });
     if (!prod) return _rmmsErr_('Produk tidak ditemukan: ' + it.productId);
+    if (!_rmmsIsProductActive_(prod)) return _rmmsErr_('Produk ' + prod.product_name + ' sedang tidak aktif dan tidak dapat dijual.');
 
-    var avail = stocks.filter(function(s) { return s.product_id === prod.product_id; })
-      .reduce(function(a, b) { return a + (Number(b.qty_on_hand) || 0); }, 0);
-    if (qty > avail) {
-      return _rmmsErr_('Stok ' + prod.product_name + ' tidak mencukupi (Tersedia: ' + avail + ' kg).');
+    var productStocks = stocks.filter(function(s) { return s.product_id === prod.product_id; });
+    var available = 0;
+    var stockAllocations = [];
+    var remainingQty = qty;
+    var weightedStockCost = 0;
+    for (var si = 0; si < productStocks.length && remainingQty > 0.000001; si++) {
+      var stockRow = productStocks[si];
+      var stockKey = String(stockRow.product_id) + '|' + String(stockRow.warehouse_id);
+      if (!Object.prototype.hasOwnProperty.call(virtualStockQty, stockKey)) {
+        virtualStockQty[stockKey] = Number(stockRow.qty_on_hand) || 0;
+      }
+      var rowAvailable = virtualStockQty[stockKey];
+      available += rowAvailable;
+      if (rowAvailable <= 0) continue;
+      var takeQty = Math.min(rowAvailable, remainingQty);
+      var rowCost = Number(stockRow.avg_cost) || Number(prod.avg_cost) || 0;
+      stockAllocations.push({ warehouseId: stockRow.warehouse_id, qty: takeQty, unitCost: rowCost });
+      weightedStockCost += takeQty * rowCost;
+      virtualStockQty[stockKey] -= takeQty;
+      remainingQty -= takeQty;
+    }
+    if (remainingQty > 0.000001) {
+      available = productStocks.reduce(function(sum, row) {
+        var key = String(row.product_id) + '|' + String(row.warehouse_id);
+        return sum + (Object.prototype.hasOwnProperty.call(virtualStockQty, key) ? virtualStockQty[key] : (Number(row.qty_on_hand) || 0));
+      }, 0);
+      return _rmmsErr_('Stok ' + prod.product_name + ' tidak mencukupi. Sisa tersedia setelah alokasi item sebelumnya: ' + available + ' kg.');
     }
 
-    var hppSnap = Number(prod.avg_cost) || 0;
+    var hppSnap = qty > 0 ? Math.round(weightedStockCost / qty) : (Number(prod.avg_cost) || 0);
+    if (hppSnap <= 0) return _rmmsErr_('HPP produk ' + prod.product_name + ' belum tersedia. Perbarui biaya rata-rata stok sebelum melakukan penjualan.');
     var lineSub = qty * price;
     var lineHpp = qty * hppSnap;
     subtotal += lineSub;
@@ -2129,24 +2728,45 @@ function _rmmsCreateSale_(data, user) {
       hpp_snapshot: hppSnap,
       line_subtotal: lineSub,
       line_hpp: lineHpp,
-      line_profit: lineSub - lineHpp
+      line_profit: lineSub - lineHpp,
+      stockAllocations: stockAllocations
     });
   }
 
-  var totalAmount = Math.max(0, subtotal - discount);
+  if (discount < 0 || discount > subtotal) return _rmmsErr_('Diskon harus bernilai 0 atau lebih dan tidak boleh melebihi subtotal.');
+  if (mpFee < 0 || mpFee > (subtotal - discount)) return _rmmsErr_('Biaya marketplace tidak valid atau melebihi nilai penjualan.');
+  var totalAmount = subtotal - discount;
   var grossProfit = totalAmount - totalHpp;
   var paidAmount = totalAmount;
   var paymentStatus = 'LUNAS';
+  if (['TUNAI', 'TRANSFER', 'KREDIT', 'SEBAGIAN', 'MARKETPLACE_ESCROW'].indexOf(payMethod) === -1) {
+    return _rmmsErr_('Metode pembayaran tidak dikenal.');
+  }
+  if (channel === 'OFFLINE' && (payMethod === 'MARKETPLACE_ESCROW' || mpFee > 0)) {
+    return _rmmsErr_('Metode escrow dan biaya admin marketplace hanya berlaku untuk penjualan marketplace.');
+  }
+  if (channel !== 'OFFLINE' && payMethod !== 'MARKETPLACE_ESCROW') {
+    return _rmmsErr_('Penjualan marketplace harus menggunakan metode pembayaran MARKETPLACE_ESCROW.');
+  }
 
   if (payMethod === 'KREDIT') {
     paidAmount = 0;
     paymentStatus = 'BELUM_LUNAS';
   } else if (payMethod === 'SEBAGIAN') {
-    paidAmount = Math.min(totalAmount, Number(data.paidAmount) || 0);
+    paidAmount = Number(data.paidAmount) || 0;
+    if (paidAmount < 0 || paidAmount > totalAmount) return _rmmsErr_('Pembayaran sebagian harus berada antara Rp 0 dan total tagihan.');
     paymentStatus = paidAmount >= totalAmount ? 'LUNAS' : 'SEBAGIAN';
   } else if (channel !== 'OFFLINE' && mpFee > 0) {
     paidAmount = Math.max(0, totalAmount - mpFee);
     paymentStatus = 'LUNAS';
+  }
+
+  var saleAccountId = (payMethod === 'TRANSFER' || channel !== 'OFFLINE')
+    ? _rmmsResolveAccountByType_('BANK', 'ACC-0002')
+    : _rmmsResolveAccountByType_('CASH', 'ACC-0001');
+  if (paidAmount > 0) {
+    var saleCashError = _rmmsCashMovementError_(saleAccountId, paidAmount, 'IN');
+    if (saleCashError) return _rmmsErr_(saleCashError);
   }
 
   var saleId = _rmmsNextId_('SALES', 'sale_id', 'INV');
@@ -2187,15 +2807,18 @@ function _rmmsCreateSale_(data, user) {
       line_profit: pItem.line_profit
     });
 
-    _rmmsUpdateStockAndLedger_({
-      refType: 'SALE',
-      refId: saleId,
-      productId: pItem.product_id,
-      warehouseId: 'WH-0002',
-      qtyDelta: -pItem.qty_kg,
-      unitCost: 0,
-      note: 'Penjualan ' + saleId + ' (' + customerName + ')'
-    }, user);
+    for (var sa = 0; sa < pItem.stockAllocations.length; sa++) {
+      var allocation = pItem.stockAllocations[sa];
+      _rmmsUpdateStockAndLedger_({
+        refType: 'SALE',
+        refId: saleId,
+        productId: pItem.product_id,
+        warehouseId: allocation.warehouseId,
+        qtyDelta: -allocation.qty,
+        unitCost: 0,
+        note: 'Penjualan ' + saleId + ' (' + customerName + ')'
+      }, user);
+    }
   }
 
   var remaining = totalAmount - paidAmount;
@@ -2219,9 +2842,8 @@ function _rmmsCreateSale_(data, user) {
   }
 
   if (paidAmount > 0) {
-    var accId = (payMethod === 'TRANSFER' || channel !== 'OFFLINE') ? 'ACC-0002' : 'ACC-0001';
     _rmmsAdjustCashAndJournal_({
-      accountId: accId,
+      accountId: saleAccountId,
       direction: 'IN',
       date: dateStr,
       refType: channel === 'OFFLINE' ? 'SALE' : 'MARKETPLACE',
@@ -2250,7 +2872,7 @@ function _rmmsCreateSale_(data, user) {
         expense_id: _rmmsNextId_('EXPENSES', 'expense_id', 'EXP'),
         expense_date: dateStr,
         category: 'Komisi & Admin Marketplace',
-        account_id: 'ACC-0002',
+        account_id: saleAccountId,
         amount: mpFee,
         note: 'Potongan komisi ' + channel + ' (' + (mpOrderNo || saleId) + ')',
         created_by: user.username,
@@ -2265,14 +2887,19 @@ function _rmmsCreateSale_(data, user) {
 }
 
 function _rmmsSyncMarketplace_(data, user) {
+  var defaultProdId = String(data.productId || '').trim();
+  if (!defaultProdId) {
+    var berasProd = _rmmsFindProductByOutputType_(_rmmsReadAll_('PRODUCTS'), 'BERAS');
+    defaultProdId = berasProd ? String(berasProd.product_id || '').trim() : 'PRD-0003';
+  }
   return _rmmsCreateSale_({
     date: data.date || _rmmsTodayStr_(),
-    customerId: 'CST-0001',
+    customerId: '',
     customerName: data.buyerName || 'Pembeli Marketplace',
     channel: data.channel || 'SHOPEE',
     marketplaceOrderNo: data.mpOrderNo || ('MP-' + Date.now().toString().slice(-7)),
     items: [{
-      productId: data.productId || 'PRD-0003',
+      productId: defaultProdId,
       qty: Number(data.qty) || 25,
       unit: 'kg',
       price: Number(data.price) || 14300
@@ -2285,11 +2912,24 @@ function _rmmsSyncMarketplace_(data, user) {
 
 function _rmmsAdjustInventory_(data, user) {
   var productId = String(data.productId || '');
-  var warehouseId = String(data.warehouseId || data.fromWarehouseId || 'WH-0002');
+  var warehouseId = String(data.warehouseId || data.fromWarehouseId || '').trim();
   var qty = Number(data.qty) || 0;
   var dir = String(data.direction || 'IN').toUpperCase();
-  if (!productId || qty <= 0) return _rmmsErr_('Produk dan jumlah stok harus diisi.');
-
+  if (!productId || !warehouseId || qty <= 0) return _rmmsErr_('Produk, gudang, dan jumlah stok harus diisi.');
+  if (dir !== 'IN' && dir !== 'OUT') return _rmmsErr_('Arah penyesuaian stok harus IN atau OUT.');
+  var adjustProduct = _rmmsReadAll_('PRODUCTS').find(function(p) { return String(p.product_id) === productId; });
+  if (!adjustProduct || !_rmmsIsProductActive_(adjustProduct)) return _rmmsErr_('Produk tidak ditemukan atau tidak aktif.');
+  var expectedWarehouseType = _rmmsGetProductWarehouseType_(adjustProduct);
+  if (!expectedWarehouseType) return _rmmsErr_('Kategori produk belum dapat dipetakan ke jenis gudang. Periksa master PRODUCTS.');
+  try { _rmmsRequireActiveWarehouseType_(warehouseId, expectedWarehouseType, 'Gudang penyesuaian stok'); }
+  catch (warehouseError) { return _rmmsErr_(warehouseError.message); }
+  if (dir === 'OUT') {
+    var currentStock = _rmmsReadAll_('STOCKS').find(function(st) {
+      return String(st.product_id) === productId && String(st.warehouse_id) === warehouseId;
+    });
+    var currentQty = currentStock ? (Number(currentStock.qty_on_hand) || 0) : 0;
+    if (qty > currentQty) return _rmmsErr_('Pengurangan melebihi stok gudang. Stok tersedia: ' + currentQty + ' kg.');
+  }
   var delta = dir === 'IN' ? qty : -qty;
   var ref = _rmmsNextId_('STOCK_LEDGER', 'ref_id', 'ADJ');
   _rmmsUpdateStockAndLedger_({
@@ -2309,12 +2949,23 @@ function _rmmsAdjustInventory_(data, user) {
 
 function _rmmsTransferInventory_(data, user) {
   var productId = String(data.productId || '');
-  var fromWh = String(data.fromWarehouseId || 'WH-0001');
-  var toWh = String(data.toWarehouseId || 'WH-0002');
+  var fromWh = String(data.fromWarehouseId || '').trim();
+  var toWh = String(data.toWarehouseId || '').trim();
   var qty = Number(data.qty) || 0;
-  if (!productId || qty <= 0 || fromWh === toWh) {
-    return _rmmsErr_('Data transfer gudang tidak valid.');
-  }
+  if (!productId || !fromWh || !toWh || qty <= 0 || fromWh === toWh) return _rmmsErr_('Data transfer gudang tidak valid.');
+  var transferProduct = _rmmsReadAll_('PRODUCTS').find(function(p) { return String(p.product_id) === productId; });
+  if (!transferProduct || !_rmmsIsProductActive_(transferProduct)) return _rmmsErr_('Produk transfer tidak ditemukan atau tidak aktif.');
+  var transferWarehouseType = _rmmsGetProductWarehouseType_(transferProduct);
+  if (!transferWarehouseType) return _rmmsErr_('Kategori produk belum dapat dipetakan ke jenis gudang. Periksa master PRODUCTS.');
+  try {
+    _rmmsRequireActiveWarehouseType_(fromWh, transferWarehouseType, 'Gudang asal transfer');
+    _rmmsRequireActiveWarehouseType_(toWh, transferWarehouseType, 'Gudang tujuan transfer');
+  } catch (warehouseError) { return _rmmsErr_(warehouseError.message); }
+  var sourceStock = _rmmsReadAll_('STOCKS').find(function(st) {
+    return String(st.product_id) === productId && String(st.warehouse_id) === fromWh;
+  });
+  var sourceQty = sourceStock ? (Number(sourceStock.qty_on_hand) || 0) : 0;
+  if (qty > sourceQty) return _rmmsErr_('Stok gudang asal tidak mencukupi. Tersedia: ' + sourceQty + ' kg.');
   var ref = _rmmsNextId_('STOCK_LEDGER', 'ref_id', 'TRF');
   _rmmsUpdateStockAndLedger_({
     refType: 'TRANSFER_OUT',
@@ -2325,13 +2976,14 @@ function _rmmsTransferInventory_(data, user) {
     unitCost: 0,
     note: 'Transfer keluar ke ' + toWh + ': ' + (data.note || '')
   }, user);
+  var transferUnitCost = Number(sourceStock.avg_cost) || 0;
   _rmmsUpdateStockAndLedger_({
     refType: 'TRANSFER_IN',
     refId: ref,
     productId: productId,
     warehouseId: toWh,
     qtyDelta: qty,
-    unitCost: 0,
+    unitCost: transferUnitCost,
     note: 'Transfer masuk dari ' + fromWh + ': ' + (data.note || '')
   }, user);
 
@@ -2341,10 +2993,13 @@ function _rmmsTransferInventory_(data, user) {
 }
 
 function _rmmsCashManual_(data, user) {
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var dir = String(data.direction || data.mode || 'IN').toUpperCase();
   var amt = Number(data.amount) || 0;
   if (amt <= 0) return _rmmsErr_('Nominal harus lebih besar dari 0.');
+  if (dir !== 'IN' && dir !== 'OUT') return _rmmsErr_('Arah mutasi harus IN atau OUT.');
+  var cashError = _rmmsCashMovementError_(accId, amt, dir);
+  if (cashError) return _rmmsErr_(cashError);
   var ref = _rmmsNextId_('JOURNAL_ENTRIES', 'ref_id', 'MUT');
   _rmmsAdjustCashAndJournal_({
     accountId: accId,
@@ -2367,6 +3022,10 @@ function _rmmsCashTransfer_(data, user) {
   if (!fromAcc || !toAcc || fromAcc === toAcc || amt <= 0) {
     return _rmmsErr_('Akun asal, akun tujuan, dan nominal transfer harus valid.');
   }
+  var fromCashError = _rmmsCashMovementError_(fromAcc, amt, 'OUT');
+  if (fromCashError) return _rmmsErr_(fromCashError);
+  var toCashError = _rmmsCashMovementError_(toAcc, amt, 'IN');
+  if (toCashError) return _rmmsErr_(toCashError);
   var ref = _rmmsNextId_('JOURNAL_ENTRIES', 'ref_id', 'TRF');
   _rmmsAdjustCashAndJournal_({ accountId: fromAcc, direction: 'OUT', date: _rmmsTodayStr_(), refType: 'TRANSFER_OUT', refId: ref, amount: amt, note: 'Transfer ke ' + toAcc + ': ' + (data.note || '') }, user);
   _rmmsAdjustCashAndJournal_({ accountId: toAcc, direction: 'IN', date: _rmmsTodayStr_(), refType: 'TRANSFER_IN', refId: ref, amount: amt, note: 'Transfer dari ' + fromAcc + ': ' + (data.note || '') }, user);
@@ -2377,14 +3036,18 @@ function _rmmsCashTransfer_(data, user) {
 
 function _rmmsPayReceivable_(data, user) {
   var rcvId = String(data.receivableId || data.id || '');
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var amt = Number(data.amount) || 0;
   if (!rcvId || amt <= 0) return _rmmsErr_('Data pembayaran piutang tidak valid.');
 
   var list = _rmmsReadAll_('RECEIVABLES');
   var r = list.find(function(x) { return x.receivable_id === rcvId; });
   if (!r) return _rmmsErr_('Data piutang tidak ditemukan.');
+  var outstandingReceivable = Math.max(0, Number(r.balance) || ((Number(r.total_amount) || 0) - (Number(r.paid_amount) || 0)));
+  if (amt > outstandingReceivable + 0.000001) return _rmmsErr_('Nominal pembayaran melebihi sisa piutang Rp ' + outstandingReceivable + '.');
 
+  var cashError = _rmmsCashMovementError_(accId, amt, 'IN');
+  if (cashError) return _rmmsErr_(cashError);
   var newPaid = (Number(r.paid_amount) || 0) + amt;
   var newBal = Math.max(0, (Number(r.total_amount) || 0) - newPaid);
   var status = newBal === 0 ? 'LUNAS' : 'SEBAGIAN';
@@ -2431,14 +3094,18 @@ function _rmmsPayReceivable_(data, user) {
 
 function _rmmsPayPayable_(data, user) {
   var payId = String(data.payableId || data.id || '');
-  var accId = String(data.accountId || 'ACC-0002');
+  var accId = _rmmsResolveAccountByType_('BANK', data.accountId || 'ACC-0002');
   var amt = Number(data.amount) || 0;
   if (!payId || amt <= 0) return _rmmsErr_('Data pembayaran utang tidak valid.');
 
   var list = _rmmsReadAll_('PAYABLES');
   var p = list.find(function(x) { return x.payable_id === payId; });
   if (!p) return _rmmsErr_('Data utang tidak ditemukan.');
+  var outstandingPayable = Math.max(0, Number(p.balance) || ((Number(p.total_amount) || 0) - (Number(p.paid_amount) || 0)));
+  if (amt > outstandingPayable + 0.000001) return _rmmsErr_('Nominal pembayaran melebihi sisa utang Rp ' + outstandingPayable + '.');
 
+  var cashError = _rmmsCashMovementError_(accId, amt, 'OUT');
+  if (cashError) return _rmmsErr_(cashError);
   var newPaid = (Number(p.paid_amount) || 0) + amt;
   var newBal = Math.max(0, (Number(p.total_amount) || 0) - newPaid);
   var status = newBal === 0 ? 'LUNAS' : 'SEBAGIAN';
@@ -2485,10 +3152,12 @@ function _rmmsPayPayable_(data, user) {
 
 function _rmmsCreateExpense_(data, user) {
   var amt = Number(data.amount) || 0;
-  var accId = String(data.accountId || 'ACC-0001');
+  var accId = _rmmsResolveAccountByType_('CASH', data.accountId || 'ACC-0001');
   var cat = String(data.category || 'Biaya Operasional Lainnya');
   var dateStr = String(data.date || _rmmsTodayStr_()).slice(0, 10);
   if (amt <= 0) return _rmmsErr_('Nominal biaya harus lebih dari 0.');
+  var cashError = _rmmsCashMovementError_(accId, amt, 'OUT');
+  if (cashError) return _rmmsErr_(cashError);
 
   var expId = _rmmsNextId_('EXPENSES', 'expense_id', 'EXP');
   _rmmsAppendRow_('EXPENSES', {
@@ -2612,6 +3281,48 @@ function _rmmsUpdateSettings_(updatesMap, user) {
   return _rmmsOk_(null, 'Pengaturan berhasil disimpan ke Google Sheets.');
 }
 
+function _rmmsExportDatabase_(user) {
+  var tableNames = [
+    'SETTINGS', 'WAREHOUSES', 'PRODUCTS', 'STOCKS', 'STOCK_LEDGER',
+    'SUPPLIERS', 'CUSTOMERS', 'CASH_BANK', 'PURCHASES', 'PURCHASE_ITEMS',
+    'PRODUCTIONS', 'PRODUCTION_OUTPUTS', 'PRODUCTION_COSTS',
+    'SALES', 'SALES_ITEMS', 'RECEIVABLES', 'RECEIVABLE_PAYMENTS',
+    'PAYABLES', 'PAYABLE_PAYMENTS', 'EXPENSES', 'JOURNAL_ENTRIES',
+    'MARKETPLACE_SETTINGS', 'MARKETPLACE_ORDERS', 'MARKET_PRICES_DAILY',
+    'AUDIT_LOGS', 'IMPORT_HISTORY'
+  ];
+  var tables = {};
+  for (var i = 0; i < tableNames.length; i++) {
+    var name = tableNames[i];
+    tables[name] = _rmmsReadAll_(name).map(function(row) {
+      var clean = {};
+      Object.keys(row).forEach(function(key) {
+        if (key !== '_rowIndex') clean[key] = row[key];
+      });
+      return clean;
+    });
+  }
+  tables.USER_DIRECTORY = _rmmsReadAll_('USERS').map(function(row) {
+    return {
+      user_id: row.user_id,
+      username: row.username,
+      full_name: row.full_name,
+      role: row.role,
+      is_active: row.is_active,
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at
+    };
+  });
+  _rmmsLogAudit_(user, 'SYSTEM', 'EXPORT', 'Backup database lengkap diekspor (' + tableNames.length + ' tabel operasional)');
+  return _rmmsOk_({
+    exportedAt: _rmmsNowStr_(),
+    version: '3.5-FINAL',
+    tables: tables,
+    excludedTables: ['SESSIONS', 'password_hash', 'pin_hash', 'salt']
+  }, 'Data operasional berhasil disiapkan untuk backup lengkap. Data autentikasi rahasia tidak disertakan.');
+}
+
 function _rmmsResetDemoData_(user) {
   var txSheets = [
     'PURCHASES', 'PURCHASE_ITEMS', 'PRODUCTIONS', 'PRODUCTION_OUTPUTS',
@@ -2643,11 +3354,76 @@ function _rmmsResetDemoData_(user) {
 
   // Reset saldo kas/bank ke saldo awal bersih
   _rmmsReadAll_('CASH_BANK').forEach(function(a) {
-    var initBal = a.account_id === 'ACC-0001' ? 25000000 : (a.account_id === 'ACC-0002' ? 150000000 : 50000000);
+    var type = String(a.account_type || '').trim().toUpperCase();
+    var id = String(a.account_id || '').trim();
+    var initBal = (type === 'CASH' || type === 'KAS' || id === 'ACC-0001' || /^ACC-KAS/.test(id))
+      ? 25000000
+      : (id === 'ACC-0002' || /BRI/.test(String(a.bank_name || a.account_name || '').toUpperCase()) ? 150000000 : 50000000);
     _rmmsUpdateRow_('CASH_BANK', a._rowIndex, { balance: initBal, updated_at: _rmmsNowStr_() });
   });
 
   SpreadsheetApp.flush();
   _rmmsLogAudit_(user, 'SYSTEM', 'RESET_DEMO', 'Mereset seluruh data contoh transaksi & mengembalikan saldo awal');
   return _rmmsOk_(null, 'Seluruh data transaksi contoh berhasil direset.');
+}
+
+/**
+ * Menambahkan master gudang produk sampingan secara aman.
+ * Jalankan manual satu kali dari Apps Script setelah memastikan spreadsheet aktif benar.
+ * Fungsi ini TIDAK memindahkan saldo, mengubah STOCKS, atau menulis STOCK_LEDGER.
+ * Jika ID/kode gudang sudah ada, fungsi berhenti tanpa mengubah data.
+ */
+function RMMS_addWarehouseTambahanOnce() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = _rmmsGetSpreadsheet_().getSheetByName('WAREHOUSES');
+    if (!sheet) throw new Error('Sheet WAREHOUSES tidak ditemukan.');
+
+    var values = sheet.getDataRange().getValues();
+    if (!values.length) throw new Error('Header WAREHOUSES kosong.');
+    var headers = values[0].map(function(h) { return String(h || '').trim(); });
+    var required = ['warehouse_id', 'warehouse_code', 'warehouse_name', 'warehouse_type', 'status'];
+    required.forEach(function(key) {
+      if (headers.indexOf(key) === -1) throw new Error('Kolom wajib tidak ditemukan: ' + key);
+    });
+
+    var idIdx = headers.indexOf('warehouse_id');
+    var codeIdx = headers.indexOf('warehouse_code');
+    var typeIdx = headers.indexOf('warehouse_type');
+    for (var i = 1; i < values.length; i++) {
+      var existingId = String(values[i][idIdx] || '').trim().toUpperCase();
+      var existingCode = String(values[i][codeIdx] || '').trim().toUpperCase();
+      if (existingId === 'WH-TAMBAHAN' || existingCode === 'GDG-04') {
+        var existingType = String(values[i][typeIdx] || '').trim().toUpperCase();
+        if (existingId === 'WH-TAMBAHAN' && existingCode === 'GDG-04' && existingType === 'TAMBAHAN') {
+          return 'WH-TAMBAHAN sudah tersedia. Tidak ada perubahan.';
+        }
+        throw new Error('Konflik: WH-TAMBAHAN atau GDG-04 sudah digunakan dengan identitas/jenis berbeda. Tidak ada perubahan.');
+      }
+    }
+
+    var now = _rmmsNowStr_();
+    var record = {
+      warehouse_id: 'WH-TAMBAHAN',
+      warehouse_code: 'GDG-04',
+      warehouse_name: 'Gudang Produk Sampingan',
+      warehouse_type: 'TAMBAHAN',
+      location: 'Area Penyimpanan Produk Sampingan',
+      capacity_kg: '',
+      pic_name: '',
+      status: 'ACTIVE',
+      created_at: now,
+      updated_at: now,
+      is_active: true
+    };
+    var newRow = headers.map(function(h) {
+      return Object.prototype.hasOwnProperty.call(record, h) ? record[h] : '';
+    });
+    sheet.appendRow(newRow);
+    SpreadsheetApp.flush();
+    return 'Berhasil menambahkan WH-TAMBAHAN. Tidak ada saldo atau riwayat transaksi yang diubah.';
+  } finally {
+    lock.releaseLock();
+  }
 }
