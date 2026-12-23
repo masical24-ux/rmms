@@ -16,28 +16,43 @@ function _rmmsUpgradeGetSpreadsheet_() {
   return SpreadsheetApp.openById(id);
 }
 
+function _rmmsUpgradeToNumber_(val, fallback) {
+  if (val === null || val === undefined || val === '') return fallback || 0;
+  var n = Number(val);
+  return isNaN(n) ? (fallback || 0) : n;
+}
+
+function _rmmsUpgradeTodayISO_() {
+  return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd');
+}
+
+function _rmmsUpgradeError_(message) {
+  if (typeof _rmmsErr_ === 'function') return _rmmsErr_(message);
+  return { success: false, message: message || 'Terjadi kesalahan.', data: null };
+}
+
 function _rmmsNormalizeLegacyPurchase_(p) {
   p = p || {};
   var method = String(p.paymentMethod || p.payment_method || 'TUNAI').toUpperCase();
   var accountId = p.accountId || p.account_id || (method === 'TRANSFER' ? 'ACC-BANK-BRI' : 'ACC-KAS-TUNAI');
   var item = {
     product_id: p.productId || p.product_id,
-    bruto_kg: toNumber(p.bruto, p.bruto_kg || 0),
-    tara_kg: toNumber(p.tara, p.tara_kg || 0),
-    moisture_percent: toNumber(p.moisture, p.moisture_percent || 0),
-    price_per_kg: toNumber(p.pricePerKg, p.price_per_kg || 0),
-    deduction_amount: toNumber(p.qualityDeduction, p.deduction_amount || 0),
+    bruto_kg: _rmmsUpgradeToNumber_(p.bruto, p.bruto_kg || 0),
+    tara_kg: _rmmsUpgradeToNumber_(p.tara, p.tara_kg || 0),
+    moisture_percent: _rmmsUpgradeToNumber_(p.moisture, p.moisture_percent || 0),
+    price_per_kg: _rmmsUpgradeToNumber_(p.pricePerKg, p.price_per_kg || 0),
+    deduction_amount: _rmmsUpgradeToNumber_(p.qualityDeduction, p.deduction_amount || 0),
     grain_variety: p.grainVariety || p.grain_variety || ''
   };
   var out = {
-    purchase_date: p.date || p.purchase_date || todayDateISO(),
+    purchase_date: p.date || p.purchase_date || _rmmsUpgradeTodayISO_(),
     supplier_id: p.supplierId || p.supplier_id,
     warehouse_id: p.warehouseId || p.warehouse_id,
-    transport_cost: toNumber(p.transportCost, p.transport_cost || 0),
-    unloading_cost: toNumber(p.unloadingCost, p.unloading_cost || 0),
+    transport_cost: _rmmsUpgradeToNumber_(p.transportCost, p.transport_cost || 0),
+    unloading_cost: _rmmsUpgradeToNumber_(p.unloadingCost, p.unloading_cost || 0),
     payment_method: method,
     account_id: method === 'KREDIT' ? '' : accountId,
-    paid_amount: toNumber(p.paidAmount, p.paid_amount || 0),
+    paid_amount: _rmmsUpgradeToNumber_(p.paidAmount, p.paid_amount || 0),
     notes: p.note || p.notes || '',
     items: [item]
   };
@@ -89,12 +104,7 @@ function rmmsHealthCheck() {
  * idempotent bawaan, lalu memverifikasi hasil. Tidak menjalankan resetDemoData.
  */
 function rmmsSafeUpgrade() {
-  var result = setupDatabase();
-  if (!result || !result.success) return result || apiError('Setup database tidak mengembalikan hasil.');
-  if (typeof upgradeDatabaseForTahap4 === 'function') {
-    var v2 = upgradeDatabaseForTahap4();
-    if (!v2 || !v2.success) return v2 || apiError('Upgrade modul tambahan gagal.');
-  }
+  setupDatabase();
   return rmmsHealthCheck();
 }
 

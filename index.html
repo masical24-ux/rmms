@@ -53,7 +53,7 @@
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
+      background-color: #f6f7f9;
       color: #0f172a;
       min-width: 320px;
       min-height: 100dvh;
@@ -65,24 +65,88 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
 
-    /* Freeze Sidebar Hijau */
+    /* Clean Light Anti-Slop Auto-Hover Sidebar */
     #sidebar {
       position: fixed;
       top: 0;
       bottom: 0;
       left: 0;
       z-index: 50;
-      width: min(17.5rem, 84vw);
+      width: min(17rem, 84vw);
       height: 100dvh;
-      background-color: #0f3d2e;
+      background-color: #f9fafb;
+      color: #0f172a;
+      border-right: 1px solid #e5e7eb;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, transform 0.22s ease;
     }
     @media (min-width: 1024px) {
+      #sidebar {
+        width: 4.75rem;
+      }
+      #sidebar:hover,
+      #sidebar.sidebar-expanded,
+      #sidebar:focus-within {
+        width: 16.5rem;
+        box-shadow: 16px 0 38px -14px rgba(15, 23, 42, 0.16);
+      }
+      #sidebar .sidebar-label {
+        opacity: 0;
+        width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+      #sidebar:hover .sidebar-label,
+      #sidebar.sidebar-expanded .sidebar-label,
+      #sidebar:focus-within .sidebar-label {
+        opacity: 1;
+        width: auto;
+        pointer-events: auto;
+      }
+      #sidebar .sidebar-group-title {
+        height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: opacity 0.15s ease;
+      }
+      #sidebar:hover .sidebar-group-title,
+      #sidebar.sidebar-expanded .sidebar-group-title,
+      #sidebar:focus-within .sidebar-group-title {
+        height: auto;
+        padding-top: 0.75rem;
+        padding-bottom: 0.25rem;
+        opacity: 1;
+      }
+      #sidebar .sidebar-nav-btn {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      #sidebar:hover .sidebar-nav-btn,
+      #sidebar.sidebar-expanded .sidebar-nav-btn,
+      #sidebar:focus-within .sidebar-nav-btn {
+        justify-content: space-between;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #sidebar .sidebar-brand-row {
+        justify-content: center;
+      }
+      #sidebar:hover .sidebar-brand-row,
+      #sidebar.sidebar-expanded .sidebar-brand-row,
+      #sidebar:focus-within .sidebar-brand-row {
+        justify-content: space-between;
+      }
       #mainWorkspace {
-        margin-left: 17.5rem;
-        width: calc(100% - 17.5rem);
+        margin-left: 4.75rem;
+        width: calc(100% - 4.75rem);
       }
     }
 
@@ -275,86 +339,82 @@
   </div>
 
   <!-- MAIN APPLICATION SHELL -->
-  <div id="appShell" class="hidden min-h-screen bg-slate-50">
+  <div id="appShell" class="hidden min-h-screen bg-[#f6f7f9]">
     <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
 
-    <!-- FROZEN GREEN SIDEBAR -->
-    <aside id="sidebar" class="text-white transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-emerald-900 shadow-2xl">
-      <!-- Brand Header -->
-      <div class="p-4 border-b border-emerald-900/80 flex items-center justify-between shrink-0">
+    <!-- CLEAN AUTO-HOVER SIDEBAR (COLLAPSES TO LOGO + ICONS ON DESKTOP) -->
+    <aside id="sidebar" class="-translate-x-full lg:translate-x-0">
+      <!-- Brand Header (Logo Always Visible) -->
+      <div class="p-4 border-b border-slate-200/80 flex items-center sidebar-brand-row shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-md border border-emerald-400/30 shrink-0">
-            <i data-lucide="wheat" class="w-5 h-5 text-gold-400"></i>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="wheat" class="w-5 h-5 text-emerald-300"></i>
           </div>
-          <div class="min-w-0">
-            <h2 class="text-sm font-extrabold tracking-tight text-white truncate">PADI MUBAROK</h2>
-            <p class="text-[11px] text-emerald-300 font-medium truncate">Rice Mill ERP v3.5</p>
+          <div class="sidebar-label min-w-0">
+            <h2 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">PADI MUBAROK</h2>
+            <p class="text-[11px] text-slate-500 font-medium truncate">Rice Mill ERP v3.5</p>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-emerald-200 hover:bg-emerald-900">
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-200/70" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Active User Role Badge -->
-      <div class="px-4 py-3 border-b border-emerald-900/70 bg-emerald-950/50 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p id="sidebarUserName" class="text-xs font-bold text-white truncate">Pengguna RMMS</p>
-            <span id="sidebarUserRole" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gold-500/20 text-gold-300 border border-gold-400/30 mt-0.5">ROLE</span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="openPinSecurityModal()" title="Keamanan Akun &amp; PIN" class="p-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-200 transition">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Scrollable Role-Filtered Navigation Menu -->
-      <nav id="sidebarNav" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-xs font-medium"></nav>
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto px-2.5 py-3 space-y-1 text-xs font-medium"></nav>
 
-      <!-- Pinned Footer & Logout (Never Scrolls Away) -->
-      <div class="p-3 border-t border-emerald-900/80 bg-emerald-950/70 space-y-2 shrink-0">
-        <div id="backendStatusBadge" class="px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-800 flex items-center gap-2 text-[11px]">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-          <span id="backendStatusText" class="text-emerald-200 truncate">Terhubung: Google Sheets</span>
+      <!-- Pinned Footer, PIN Security & Logout -->
+      <div class="p-2.5 border-t border-slate-200/80 bg-white/70 space-y-1.5 shrink-0">
+        <div id="backendStatusBadge" title="Terhubung: Google Sheets" class="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center lg:justify-start gap-2 text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="backendStatusText" class="sidebar-label text-emerald-800 font-semibold truncate">Google Sheets Aktif</span>
         </div>
-        <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-100 border border-rose-800/60 text-xs font-bold flex items-center justify-center gap-2 transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Keluar Aplikasi</span>
+        <button type="button" onclick="openPinSecurityModal()" title="Keamanan Akun &amp; PIN 6 Digit" class="sidebar-nav-btn w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200/80 text-xs font-semibold flex items-center gap-2.5 transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-emerald-700"></i>
+            <span class="sidebar-label truncate">Keamanan &amp; PIN</span>
+          </span>
+        </button>
+        <button type="button" onclick="logout()" title="Keluar Aplikasi" class="sidebar-nav-btn w-full py-2 rounded-xl bg-rose-50/70 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-bold flex items-center gap-2.5 transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label truncate">Keluar Aplikasi</span>
+          </span>
         </button>
       </div>
     </aside>
 
     <!-- RIGHT WORKSPACE AREA -->
     <div id="mainWorkspace" class="min-h-screen flex flex-col min-w-0">
-      <!-- TOPBAR (Clean & Mobile-Optimized) -->
-      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-        <div class="flex-1 min-w-0">
-          <nav class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-500 font-medium">
-            <span class="truncate">RMMS Mubarok</span>
-            <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
-            <span id="breadcrumbModule" class="text-emerald-700 font-semibold truncate">Dashboard</span>
-          </nav>
-          <h1 id="pageTitle" class="text-[15px] sm:text-lg font-extrabold text-slate-900 truncate leading-tight">Dashboard Utama</h1>
-        </div>
-
-        <!-- Global Search, Unit Switcher & Role-Specific Top Action -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <div class="relative hidden md:block w-60">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 text-xs outline-none transition" />
+      <!-- TOPBAR (Clean Light SaaS Header) -->
+      <header class="sticky top-0 z-30 bg-[#f6f7f9]/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <!-- Global Search Pill -->
+          <div class="relative hidden md:block w-72 lg:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-slate-200/90 focus:border-emerald-700 text-xs outline-none shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition" />
           </div>
 
-          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">
+          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
 
-          <div class="flex items-center bg-slate-100 rounded-xl p-0.5 sm:p-1 border border-slate-200 text-xs">
-            <span class="hidden sm:inline px-2 text-[11px] font-semibold text-slate-500">Satuan:</span>
-            <select id="globalUnitSelect" onchange="changeGlobalUnit(this.value)" aria-label="Pilih Satuan Berat" class="bg-white rounded-lg px-1.5 sm:px-2 py-1 font-bold text-emerald-700 text-[11px] sm:text-xs outline-none cursor-pointer">
+          <div class="min-w-0 hidden sm:block">
+            <nav class="flex items-center gap-1 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+              <span class="truncate">RMMS Mubarok</span>
+              <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
+              <span id="breadcrumbModule" class="text-emerald-800 truncate">Dashboard</span>
+            </nav>
+            <h1 id="pageTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate leading-tight">Dashboard Utama</h1>
+          </div>
+        </div>
+
+        <!-- Unit Switcher, Role Action & Topbar User Profile -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center bg-white rounded-full px-2.5 py-1 border border-slate-200/90 text-xs shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span class="hidden xl:inline pr-1.5 text-[11px] font-semibold text-slate-400">Satuan:</span>
+            <select id="globalUnitSelect" onchange="changeGlobalUnit(this.value)" aria-label="Pilih Satuan Berat" class="bg-transparent font-bold text-emerald-800 text-[11px] sm:text-xs outline-none cursor-pointer">
               <option value="kg">kg</option>
               <option value="karung">Karung (50kg)</option>
               <option value="kuintal">Kuintal (100kg)</option>
@@ -363,6 +423,14 @@
           </div>
 
           <div id="topbarQuickAction"></div>
+
+          <button type="button" onclick="openPinSecurityModal()" title="Profil &amp; Keamanan Akun" class="hidden sm:flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white border border-slate-200/90 hover:border-slate-300 transition shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
+            <span class="text-left min-w-0">
+              <span id="sidebarUserName" class="block text-xs font-bold text-slate-900 truncate max-w-[130px] leading-tight">Pengguna RMMS</span>
+              <span id="sidebarUserRole" class="block text-[10px] font-semibold text-slate-500 truncate max-w-[130px] leading-tight">ROLE</span>
+            </span>
+          </button>
         </div>
       </header>
 
@@ -945,19 +1013,25 @@
     function updateUserHeaderUI() {
       if (!appState.currentUser) return;
       var role = String(appState.currentUser.role || '').toUpperCase();
-      document.getElementById('sidebarUserName').textContent = appState.currentUser.fullName || appState.currentUser.username;
+      var displayName = appState.currentUser.fullName || appState.currentUser.username || 'Pengguna';
+      document.getElementById('sidebarUserName').textContent = displayName;
       document.getElementById('sidebarUserRole').textContent = getRoleLabel(role);
+      var avatarEl = document.getElementById('topbarUserAvatar');
+      if (avatarEl) {
+        var initials = String(displayName).trim().split(/\s+/).slice(0, 2).map(function(w) { return w.charAt(0).toUpperCase(); }).join('') || 'RM';
+        avatarEl.textContent = initials;
+      }
 
       // Sesuaikan tombol aksi cepat topbar per role
       var topAction = document.getElementById('topbarQuickAction');
       if (role === 'KASIR') {
-        topAction.innerHTML = '<button onclick="openQuickSaleModal()" class="px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0"><i data-lucide="plus-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span class="sm:hidden">POS</span><span class="hidden sm:inline">Kasir POS Baru</span></button>';
+        topAction.innerHTML = '<button onclick="openQuickSaleModal()" class="px-3 sm:px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="sm:hidden">POS</span><span class="hidden sm:inline">Kasir POS</span></button>';
       } else if (role === 'OPERATOR_PRODUKSI') {
-        topAction.innerHTML = '<button onclick="openProductionModal()" class="px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0"><i data-lucide="cog" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span class="sm:hidden">Giling</span><span class="hidden sm:inline">Input Batch Giling</span></button>';
+        topAction.innerHTML = '<button onclick="openProductionModal()" class="px-3 sm:px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="sm:hidden">Giling</span><span class="hidden sm:inline">Batch Giling</span></button>';
       } else if (role === 'OWNER') {
-        topAction.innerHTML = '<button onclick="navigate(\'reports_pnl\')" class="px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400"></i><span class="sm:hidden">Laba Rugi</span><span class="hidden sm:inline">Laporan Laba Rugi</span></button>';
+        topAction.innerHTML = '<button onclick="navigate(\'reports_pnl\')" class="px-3 sm:px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span class="sm:hidden">Laba Rugi</span><span class="hidden sm:inline">Laba Rugi</span></button>';
       } else {
-        topAction.innerHTML = '<button onclick="openQuickSaleModal()" class="px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0"><i data-lucide="plus-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span class="sm:hidden">Jual</span><span class="hidden sm:inline">Penjualan Baru</span></button>';
+        topAction.innerHTML = '<button onclick="openQuickSaleModal()" class="px-3 sm:px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] sm:text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="sm:hidden">Jual</span><span class="hidden sm:inline">Penjualan</span></button>';
       }
       lucide.createIcons();
     }
@@ -1021,6 +1095,18 @@
       }
     }
 
+    (function bindDesktopSidebarHover() {
+      var sb = document.getElementById('sidebar');
+      if (!sb || sb.dataset.hoverBound === 'true') return;
+      sb.dataset.hoverBound = 'true';
+      sb.addEventListener('mouseenter', function() {
+        if (window.innerWidth >= 1024) sb.classList.add('sidebar-expanded');
+      });
+      sb.addEventListener('mouseleave', function() {
+        sb.classList.remove('sidebar-expanded');
+      });
+    })();
+
     function toggleSidebar(open) {
       var sb = document.getElementById('sidebar');
       var bd = document.getElementById('sidebarBackdrop');
@@ -1037,23 +1123,22 @@
       var nav = document.getElementById('sidebarNav');
       var lastGroup = '';
       var html = '';
-      var visibleIdx = 0;
 
       MENU_ITEMS.forEach(function(item) {
         if (!hasAccess(item.id)) return;
-        visibleIdx++;
         if (item.group !== lastGroup) {
           lastGroup = item.group;
-          html += '<div class="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-emerald-400/80 uppercase">' + item.group + '</div>';
+          html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">' + item.group + '</div>';
         }
         var isActive = appState.activeModule === item.id;
-        html += '<button onclick="navigate(\'' + item.id + '\')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left ' +
-          (isActive ? 'bg-emerald-600 text-white font-bold shadow-md' : 'text-emerald-100/85 hover:bg-emerald-900/70 hover:text-white') + '">' +
-          '<span class="flex items-center gap-2.5 min-w-0">' +
-          '<i data-lucide="' + item.icon + '" class="w-4 h-4 shrink-0 ' + (isActive ? 'text-gold-300' : 'text-emerald-400') + '"></i>' +
-          '<span class="truncate">' + visibleIdx + '. ' + item.label + '</span>' +
+        html += '<button type="button" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left ' +
+          (isActive ? 'bg-emerald-50 text-emerald-950 font-bold' : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-900') + '">' +
+          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-800"></span>' : '') +
+          '<span class="flex items-center gap-3 min-w-0">' +
+          '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-emerald-800' : 'text-slate-400') + '"></i>' +
+          '<span class="sidebar-label truncate">' + escHtml(item.label) + '</span>' +
           '</span>' +
-          (item.badge ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-gold-500 text-emerald-950">' + item.badge + '</span>' : '') +
+          (item.badge ? '<span class="sidebar-label text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-800 text-white">' + item.badge + '</span>' : '') +
           '</button>';
       });
 
@@ -1201,22 +1286,34 @@
     // ========================================================================
     // 7. DASHBOARD BERBEDA SESUAI TUGAS MASING-MASING ROLE
     // ========================================================================
-    function renderKpiCard(title, value, subtitle, icon, color) {
-      var colorMap = {
-        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
-        gold: 'bg-amber-50 text-amber-700 border-amber-200/70',
-        amber: 'bg-orange-50 text-orange-700 border-orange-200/70',
-        rose: 'bg-rose-50 text-rose-700 border-rose-200/70',
-        slate: 'bg-slate-100 text-slate-700 border-slate-200'
+    function renderKpiCard(title, value, subtitle, icon, color, opts) {
+      var isFeatured = Boolean(opts && opts.featured);
+      if (isFeatured) {
+        return '<div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white border border-emerald-900 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between min-w-0">' +
+          '<div class="flex items-start justify-between gap-2">' +
+          '<span class="text-xs font-semibold text-emerald-100/95 leading-snug">' + escHtml(title) + '</span>' +
+          '<span class="w-8 h-8 rounded-full bg-white text-emerald-950 flex items-center justify-center shrink-0 shadow-xs"><i data-lucide="' + icon + '" class="w-4 h-4"></i></span>' +
+          '</div>' +
+          '<div class="mt-3 min-w-0">' +
+          '<div class="text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums truncate">' + escHtml(value) + '</div>' +
+          '<p class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200 truncate max-w-full"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">' + escHtml(subtitle) + '</span></p>' +
+          '</div></div>';
+      }
+      var accentBadge = {
+        emerald: 'text-emerald-700 border-slate-200 bg-white',
+        gold: 'text-amber-700 border-slate-200 bg-white',
+        amber: 'text-orange-700 border-slate-200 bg-white',
+        rose: 'text-rose-700 border-slate-200 bg-white',
+        slate: 'text-slate-700 border-slate-200 bg-white'
       };
-      return '<div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between min-w-0">' +
-        '<div class="flex items-start justify-between gap-1.5 sm:gap-2">' +
-        '<span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-snug line-clamp-2">' + escHtml(title) + '</span>' +
-        '<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center shrink-0 ' + (colorMap[color] || colorMap.emerald) + '">' +
-        '<i data-lucide="' + icon + '" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div></div>' +
-        '<div class="mt-2 sm:mt-2.5 min-w-0">' +
-        '<div class="text-sm sm:text-lg font-extrabold text-slate-900 tabular-nums truncate">' + escHtml(value) + '</div>' +
-        '<p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">' + escHtml(subtitle) + '</p>' +
+      return '<div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-emerald-300/80 hover:shadow-md transition-all duration-200 flex flex-col justify-between min-w-0">' +
+        '<div class="flex items-start justify-between gap-2">' +
+        '<span class="text-xs font-semibold text-slate-600 leading-snug line-clamp-2">' + escHtml(title) + '</span>' +
+        '<span class="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 ' + (accentBadge[color] || accentBadge.slate) + '">' +
+        '<i data-lucide="' + icon + '" class="w-4 h-4"></i></span></div>' +
+        '<div class="mt-3 min-w-0">' +
+        '<div class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums truncate">' + escHtml(value) + '</div>' +
+        '<p class="text-[11px] text-slate-500 mt-2 truncate">' + escHtml(subtitle) + '</p>' +
         '</div></div>';
     }
 
@@ -1258,21 +1355,21 @@
         : 0;
 
       container.innerHTML =
-        '<div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-slate-900 rounded-2xl p-5 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">' +
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
         '<div>' +
-        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-gold-500/25 border border-gold-400/40 text-gold-300 text-[11px] font-bold">PANEL EKSEKUTIF OWNER</span><span class="text-xs text-emerald-200">' + today + '</span></div>' +
-        '<h2 class="text-lg sm:text-xl font-extrabold mt-1">Ringkasan Profitabilitas, Likuiditas &amp; Pasar Gabah</h2>' +
-        '<p class="text-xs text-emerald-100 mt-0.5">Selamat datang, ' + escHtml(appState.currentUser.fullName) + '. Pantau laba bersih, arus kas bank, valuasi aset, dan pergerakan harga gabah Provinsi Lampung.</p>' +
+        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">PANEL EKSEKUTIF OWNER</span><span class="text-xs text-slate-400 font-medium">' + today + '</span></div>' +
+        '<h2 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-1">Ringkasan Profitabilitas, Likuiditas &amp; Pasar Gabah</h2>' +
+        '<p class="text-xs text-slate-500 mt-0.5">Selamat datang, ' + escHtml(appState.currentUser.fullName) + '. Pantau laba bersih, arus kas bank, valuasi aset, dan pergerakan harga gabah Provinsi Lampung.</p>' +
         '</div>' +
-        '<div class="flex flex-wrap gap-2">' +
-        '<button onclick="navigate(\'reports_pnl\')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5 shadow"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Laporan Laba Rugi</button>' +
-        '<button onclick="navigate(\'finance\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="landmark" class="w-4 h-4 text-gold-300"></i> Kas &amp; Rekening Bank</button>' +
-        '<button onclick="navigate(\'settings\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-emerald-300"></i> Kelola Akun Tim</button>' +
+        '<div class="flex flex-wrap gap-2 shrink-0">' +
+        '<button onclick="navigate(\'reports_pnl\')" class="px-4 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Laporan Laba Rugi</button>' +
+        '<button onclick="navigate(\'finance\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="landmark" class="w-4 h-4 text-emerald-700"></i> Kas &amp; Rekening Bank</button>' +
+        '<button onclick="navigate(\'settings\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="users" class="w-4 h-4 text-slate-600"></i> Kelola Akun Tim</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">' +
-        renderKpiCard('Laba Bersih (Bulan Ini)', formatRupiah(netProfit), 'Setelah beban ops ' + formatRupiah(monthExpenses), netProfit >= 0 ? 'award' : 'alert-triangle', netProfit >= 0 ? 'gold' : 'rose') +
-        renderKpiCard('Laba Kotor & Margin', formatRupiah(grossProfit), 'Margin: ' + (monthRevenue > 0 ? ((grossProfit / monthRevenue) * 100).toFixed(1) : '0') + '% dari omzet', 'trending-up', 'emerald') +
+        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        renderKpiCard('Laba Bersih (Bulan Ini)', formatRupiah(netProfit), 'Setelah beban ops ' + formatRupiah(monthExpenses), netProfit >= 0 ? 'arrow-up-right' : 'alert-triangle', netProfit >= 0 ? 'emerald' : 'rose', { featured: true }) +
+        renderKpiCard('Laba Kotor & Margin', formatRupiah(grossProfit), 'Margin: ' + (monthRevenue > 0 ? ((grossProfit / monthRevenue) * 100).toFixed(1) : '0') + '% dari omzet', 'arrow-up-right', 'emerald') +
         renderKpiCard('Total Likuiditas Kas & Bank', formatRupiah(totalLiquidity), d.accounts.length + ' rekening kas & bank aktif', 'landmark', 'emerald') +
         renderKpiCard('Total Valuasi Aset Stok', formatRupiah(totalInventoryVal), 'Gabah, Beras, Dedak & Sekam', 'warehouse', 'slate') +
         renderKpiCard('Omzet Penjualan (Bln)', formatRupiah(monthRevenue), monthSales.length + ' transaksi offline & online', 'shopping-bag', 'emerald') +
@@ -1314,20 +1411,20 @@
         .filter(function(p) { return p.currentQty <= p.minStock; });
 
       container.innerHTML =
-        '<div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 rounded-2xl p-5 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">' +
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
         '<div>' +
-        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-gold-500/25 border border-gold-400/40 text-gold-300 text-[11px] font-bold">ADMINISTRATOR OPERASIONAL</span><span class="text-xs text-emerald-200">' + today + '</span></div>' +
-        '<h2 class="text-lg sm:text-xl font-extrabold mt-1">Pusat Kontrol Operasional Penggilingan Padi Mubarok</h2>' +
-        '<p class="text-xs text-emerald-100 mt-0.5">Kelola transaksi pembelian gabah, batch penggilingan, pencatatan pesanan marketplace, stok gudang &amp; akun pengguna.</p>' +
+        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">ADMINISTRATOR OPERASIONAL</span><span class="text-xs text-slate-400 font-medium">' + today + '</span></div>' +
+        '<h2 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-1">Pusat Kontrol Operasional Penggilingan Padi Mubarok</h2>' +
+        '<p class="text-xs text-slate-500 mt-0.5">Kelola transaksi pembelian gabah, batch penggilingan, pencatatan pesanan marketplace, stok gudang &amp; akun pengguna.</p>' +
         '</div>' +
-        '<div class="flex flex-wrap gap-2">' +
-        '<button onclick="openPurchaseModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="truck" class="w-4 h-4 text-gold-300"></i> Beli Gabah</button>' +
-        '<button onclick="openProductionModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="cog" class="w-4 h-4 text-gold-300"></i> Input Giling</button>' +
-        '<button onclick="navigate(\'marketplace\')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5 shadow"><i data-lucide="store" class="w-4 h-4"></i> Sinkron Marketplace</button>' +
+        '<div class="flex flex-wrap gap-2 shrink-0">' +
+        '<button onclick="openPurchaseModal()" class="px-4 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Beli Gabah</button>' +
+        '<button onclick="openProductionModal()" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="cog" class="w-4 h-4 text-emerald-700"></i> Input Giling</button>' +
+        '<button onclick="navigate(\'marketplace\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="store" class="w-4 h-4 text-slate-600"></i> Marketplace</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">' +
-        renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' transaksi hari ini', 'trending-up', 'emerald') +
+        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' transaksi hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Nota Pembelian Gabah (Bln)', monthPurchases.length + ' Nota', formatRupiah(monthPurchases.reduce(function(a, b) { return a + b.totalAmount; }, 0)), 'truck', 'slate') +
         renderKpiCard('Total Stok Gabah', formatWeight(stockGabah), 'GKP & GKG di Gudang', 'warehouse', 'emerald') +
         renderKpiCard('Total Stok Beras', formatWeight(stockBeras), 'Siap jual (Premium & Medium)', 'package-check', 'gold') +
@@ -1378,21 +1475,21 @@
         .filter(function(p) { return p.currentQty <= p.minStock; });
 
       container.innerHTML =
-        '<div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-emerald-800 rounded-2xl p-5 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">' +
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
         '<div>' +
-        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-gold-500/25 border border-gold-400/40 text-gold-300 text-[11px] font-bold">WORKSPACE OPERATOR PRODUKSI</span><span class="text-xs text-emerald-200">' + today + '</span></div>' +
-        '<h2 class="text-lg sm:text-xl font-extrabold mt-1">Kontrol Mesin Penggilingan, Rendemen &amp; Stok Gudang</h2>' +
-        '<p class="text-xs text-emerald-100 mt-0.5">Fokus tugas: Pencatatan batch giling gabah, pemantauan rendemen beras &amp; susut proses, serta transfer/opname gudang.</p>' +
+        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">WORKSPACE OPERATOR PRODUKSI</span><span class="text-xs text-slate-400 font-medium">' + today + '</span></div>' +
+        '<h2 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-1">Kontrol Mesin Penggilingan, Rendemen &amp; Stok Gudang</h2>' +
+        '<p class="text-xs text-slate-500 mt-0.5">Fokus tugas: Pencatatan batch giling gabah, pemantauan rendemen beras &amp; susut proses, serta transfer/opname gudang.</p>' +
         '</div>' +
-        '<div class="flex flex-wrap gap-2">' +
-        '<button onclick="openProductionModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5 shadow"><i data-lucide="cog" class="w-4 h-4"></i> Input Batch Penggilingan</button>' +
-        '<button onclick="openStockAdjustModal(\'TRANSFER\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4 text-gold-300"></i> Transfer Antar Gudang</button>' +
-        '<button onclick="openStockAdjustModal(\'ADJUST\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-emerald-300"></i> Stock Opname</button>' +
+        '<div class="flex flex-wrap gap-2 shrink-0">' +
+        '<button onclick="openProductionModal()" class="px-4 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Input Batch Penggilingan</button>' +
+        '<button onclick="openStockAdjustModal(\'TRANSFER\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-700"></i> Transfer Gudang</button>' +
+        '<button onclick="openStockAdjustModal(\'ADJUST\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="sliders" class="w-4 h-4 text-slate-600"></i> Stock Opname</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">' +
+        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        renderKpiCard('Stok Gabah Kering Giling (GKG)', formatWeight(stokGkg), 'Siap masuk mesin pecah kulit', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Stok Gabah Kering Panen (GKP)', formatWeight(stokGkp), 'Bahan baku Gudang Gabah', 'wheat', 'slate') +
-        renderKpiCard('Stok Gabah Kering Giling (GKG)', formatWeight(stokGkg), 'Siap masuk mesin pecah kulit', 'warehouse', 'emerald') +
         renderKpiCard('Stok Beras Hasil Giling', formatWeight(stokBeras), 'Gudang Beras & Hasil Jadi', 'package-check', 'emerald') +
         renderKpiCard('Stok Dedak & Sekam', formatWeight(stokDedak), 'Sekam: ' + formatWeight(stokSekam), 'layers', 'gold') +
         renderKpiCard('Total Gabah Digiling (Bln)', formatWeight(totGabahMilled), monthProds.length + ' batch penggilingan', 'cog', 'slate') +
@@ -1454,20 +1551,20 @@
       var sellableProds = d.products.filter(isSellableProduct);
 
       container.innerHTML =
-        '<div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 rounded-2xl p-5 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">' +
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
         '<div>' +
-        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-gold-500/25 border border-gold-400/40 text-gold-300 text-[11px] font-bold">MEJA KASIR &amp; PENJUALAN</span><span class="text-xs text-emerald-200">' + today + '</span></div>' +
-        '<h2 class="text-lg sm:text-xl font-extrabold mt-1">Point of Sale (POS), Cetak Struk Thermal &amp; Pesanan Online</h2>' +
-        '<p class="text-xs text-emerald-100 mt-0.5">Fokus tugas: Melayani transaksi penjualan langsung, cetak nota 58mm/80mm, proses order marketplace &amp; penerimaan piutang pelanggan.</p>' +
+        '<div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">MEJA KASIR &amp; PENJUALAN</span><span class="text-xs text-slate-400 font-medium">' + today + '</span></div>' +
+        '<h2 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-1">Point of Sale (POS), Cetak Struk Thermal &amp; Pesanan Online</h2>' +
+        '<p class="text-xs text-slate-500 mt-0.5">Fokus tugas: Melayani transaksi penjualan langsung, cetak nota 58mm/80mm, proses order marketplace &amp; penerimaan piutang pelanggan.</p>' +
         '</div>' +
-        '<div class="flex flex-wrap gap-2">' +
-        '<button onclick="openQuickSaleModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5 shadow"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Transaksi Kasir Baru</button>' +
-        '<button onclick="navigate(\'marketplace\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="store" class="w-4 h-4 text-gold-300"></i> Order Marketplace</button>' +
-        '<button onclick="navigate(\'receivables\')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-300"></i> Terima Piutang</button>' +
+        '<div class="flex flex-wrap gap-2 shrink-0">' +
+        '<button onclick="openQuickSaleModal()" class="px-4 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4"></i> Transaksi Kasir Baru</button>' +
+        '<button onclick="navigate(\'marketplace\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="store" class="w-4 h-4 text-emerald-700"></i> Order Marketplace</button>' +
+        '<button onclick="navigate(\'receivables\')" class="px-4 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="arrow-down-left" class="w-4 h-4 text-slate-600"></i> Terima Piutang</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">' +
-        renderKpiCard('Omzet Kasir Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' nota tercetak hari ini', 'trending-up', 'emerald') +
+        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        renderKpiCard('Omzet Kasir Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' nota tercetak hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Penjualan Offline vs Online', formatRupiah(todayOffline), 'Marketplace: ' + formatRupiah(todayMp), 'store', 'gold') +
         renderKpiCard('Stok Beras Premium', formatWeight(stokPrem), 'Siap jual di toko', 'package-check', 'emerald') +
         renderKpiCard('Stok Beras Medium IR64', formatWeight(stokMed), 'Siap jual di toko', 'package', 'slate') +
@@ -1706,8 +1803,8 @@
           data: {
             labels: days.map(function(dt) { return dt.slice(5); }),
             datasets: [
-              { label: 'Penjualan Offline', data: offlineSeries, backgroundColor: '#059669', borderRadius: 6 },
-              { label: 'Marketplace Online', data: mpSeries, backgroundColor: '#f59e0b', borderRadius: 6 }
+              { label: 'Penjualan Offline', data: offlineSeries, backgroundColor: '#15803d', borderRadius: 10 },
+              { label: 'Marketplace Online', data: mpSeries, backgroundColor: '#86efac', borderRadius: 10 }
             ]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
@@ -1720,7 +1817,7 @@
           type: 'doughnut',
           data: {
             labels: ['Gabah', 'Beras', 'Dedak', 'Sekam'],
-            datasets: [{ data: [stockGabah, stockBeras, stockDedak, stockSekam], backgroundColor: ['#064e3b', '#10b981', '#f59e0b', '#94a3b8'], borderWidth: 2 }]
+            datasets: [{ data: [stockGabah, stockBeras, stockDedak, stockSekam], backgroundColor: ['#14532d', '#15803d', '#4ade80', '#cbd5e1'], borderWidth: 2 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
@@ -1733,7 +1830,7 @@
           type: 'bar',
           data: {
             labels: ['Gabah Masuk', 'Beras', 'Dedak', 'Sekam', 'Susut'],
-            datasets: [{ label: 'Berat (kg)', data: [lastProd.gabahInput, lastProd.outputs.berasQty, lastProd.outputs.dedakQty, lastProd.outputs.sekamQty, lastProd.shrinkageQty], backgroundColor: ['#334155', '#059669', '#f59e0b', '#94a3b8', '#e11d48'], borderRadius: 6 }]
+            datasets: [{ label: 'Berat (kg)', data: [lastProd.gabahInput, lastProd.outputs.berasQty, lastProd.outputs.dedakQty, lastProd.outputs.sekamQty, lastProd.shrinkageQty], backgroundColor: ['#1e293b', '#15803d', '#4ade80', '#94a3b8', '#e11d48'], borderRadius: 10 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
@@ -1750,7 +1847,7 @@
           type: 'bar',
           data: {
             labels: ['Pendapatan', 'HPP', 'Biaya Ops', 'Laba Bersih'],
-            datasets: [{ data: [rev, hpp, exp, Math.max(0, rev - hpp - exp)], backgroundColor: ['#059669', '#64748b', '#f59e0b', '#0284c7'], borderRadius: 6 }]
+            datasets: [{ data: [rev, hpp, exp, Math.max(0, rev - hpp - exp)], backgroundColor: ['#15803d', '#64748b', '#94a3b8', '#14532d'], borderRadius: 10 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
@@ -1935,7 +2032,6 @@
       var canAdjust = ['OWNER', 'ADMIN', 'OPERATOR_PRODUKSI'].indexOf(role) !== -1;
       var hideCostForKasir = role === 'KASIR';
       var operationalInventory = [];
-      var unmappedInventory = [];
       d.inventory.forEach(function(inv) {
         var product = getProductById(inv.productId);
         var warehouse = d.warehouses.find(function(w) { return w.id === inv.warehouseId; });
@@ -1943,8 +2039,6 @@
         var actualWarehouseType = getWarehouseTypeForUi(warehouse);
         if (warehouse && warehouse.isActive !== false && expectedType && actualWarehouseType === expectedType) {
           operationalInventory.push(inv);
-        } else {
-          unmappedInventory.push({ inventory: inv, product: product, warehouse: warehouse, expectedType: expectedType });
         }
       });
       var totalValuation = operationalInventory.reduce(function(sum, i) { return sum + (i.qty * i.avgCost); }, 0);
@@ -1957,9 +2051,9 @@
         (hideCostForKasir ? '<p class="text-xs text-slate-500">Pemantauan ketersediaan stok siap jual di gudang.</p>' : '<p class="text-xs text-slate-500">Total Nilai Valuasi Persediaan: <strong class="text-emerald-700">' + formatRupiah(totalValuation) + '</strong></p>') +
         '</div>' +
         '<div class="flex flex-wrap gap-2">' +
-        (canAdjust ? '<button onclick="openStockAdjustModal(\'ADJUST\')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-amber-600"></i> Stock Opname</button>' : '') +
-        (canAdjust ? '<button onclick="openStockAdjustModal(\'TRANSFER\')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-600"></i> Transfer Gudang</button>' : '') +
-        '<button onclick="exportModuleExcel(\'stockLedger\')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Ekspor Kartu Stok</button>' +
+        (canAdjust ? '<button onclick="openStockAdjustModal(\'ADJUST\')" class="px-3.5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="sliders" class="w-4 h-4 text-amber-600"></i> Stock Opname</button>' : '') +
+        (canAdjust ? '<button onclick="openStockAdjustModal(\'TRANSFER\')" class="px-3.5 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-700"></i> Transfer Gudang</button>' : '') +
+        '<button onclick="exportModuleExcel(\'stockLedger\')" class="px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="download" class="w-4 h-4"></i> Ekspor Kartu Stok</button>' +
         '</div></div>' +
 
         '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">' +
@@ -1967,31 +2061,18 @@
           var prod = getProductById(inv.productId);
           var wh = d.warehouses.find(function(w) { return w.id === inv.warehouseId; });
           var isLow = inv.qty <= prod.minStock;
-          return '<div class="bg-white rounded-2xl p-4 border ' + (isLow ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200') + ' shadow-sm">' +
-            '<div class="flex items-start justify-between gap-2"><div><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">' + escHtml(prod.category) + '</span><h3 class="text-sm font-bold text-slate-900 mt-1">' + escHtml(prod.name) + '</h3><p class="text-[11px] text-slate-500">' + escHtml(wh ? wh.name : inv.warehouseId) + '</p></div>' +
+          return '<div class="bg-white rounded-2xl p-4 border ' + (isLow ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200/80') + ' shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200">' +
+            '<div class="flex items-start justify-between gap-2"><div><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + escHtml(prod.category) + '</span><h3 class="text-sm font-bold text-slate-900 mt-1.5">' + escHtml(prod.name) + '</h3><p class="text-[11px] text-slate-500">' + escHtml(wh ? wh.name : inv.warehouseId) + '</p></div>' +
             (isLow ? '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">STOK MENIPIS</span>' : '') + '</div>' +
             '<div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between">' +
-            '<div><div class="text-lg font-extrabold text-emerald-700 tabular-nums">' + formatWeight(inv.qty) + '</div><div class="text-[11px] text-slate-500">' + formatNumber(inv.qty / 50, 1) + ' Karung (50kg) &bull; Min: ' + formatWeight(prod.minStock) + '</div></div>' +
+            '<div><div class="text-lg font-extrabold text-emerald-800 tabular-nums">' + formatWeight(inv.qty) + '</div><div class="text-[11px] text-slate-500">' + formatNumber(inv.qty / 50, 1) + ' Karung (50kg) &bull; Min: ' + formatWeight(prod.minStock) + '</div></div>' +
             (hideCostForKasir
-              ? '<div class="text-right"><div class="text-xs font-bold text-slate-700">Harga Jual</div><div class="text-sm font-extrabold text-emerald-700 tabular-nums">' + formatRupiah(prod.sellPrice) + '/kg</div></div>'
+              ? '<div class="text-right"><div class="text-xs font-bold text-slate-700">Harga Jual</div><div class="text-sm font-extrabold text-emerald-800 tabular-nums">' + formatRupiah(prod.sellPrice) + '/kg</div></div>'
               : '<div class="text-right"><div class="text-xs font-bold text-slate-700">HPP: ' + formatRupiah(inv.avgCost) + '/kg</div><div class="text-[11px] font-semibold text-slate-500 tabular-nums">Valuasi: ' + formatRupiah(inv.qty * inv.avgCost) + '</div></div>') +
             '</div></div>';
         }).join('') +
         '</div>' +
-        (unmappedInventory.length
-          ? '<div class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4">' +
-            '<div class="flex items-start gap-2"><i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0"></i><div><h3 class="text-sm font-extrabold text-amber-900">Saldo Gudang Lama / Belum Terpetakan</h3><p class="text-xs text-amber-800 mt-1">Data berikut tidak dimasukkan ke ringkasan stok operasional karena gudang tidak aktif, belum dikenali, atau jenis gudangnya tidak sesuai dengan produk. Riwayatnya tetap dipertahankan.</p></div></div>' +
-            '<div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">' +
-            unmappedInventory.map(function(item) {
-              var inv = item.inventory;
-              var productName = item.product ? item.product.name : inv.productId;
-              var warehouseName = item.warehouse ? item.warehouse.name : inv.warehouseId;
-              var reason = !item.warehouse ? 'Gudang tidak terdaftar' : item.warehouse.isActive === false ? 'Gudang nonaktif' : !item.expectedType ? 'Jenis produk belum dikenali' : 'Seharusnya gudang ' + item.expectedType;
-              return '<div class="rounded-xl bg-white/80 border border-amber-200 p-3"><div class="text-xs font-bold text-slate-800">' + escHtml(productName) + '</div><div class="text-[11px] text-slate-600 mt-0.5">' + escHtml(warehouseName) + '</div><div class="flex justify-between gap-2 mt-2"><span class="text-[10px] font-semibold text-amber-800">' + escHtml(reason) + '</span><span class="text-xs font-extrabold tabular-nums text-slate-800">' + formatWeight(inv.qty) + '</span></div></div>';
-            }).join('') +
-            '</div></div>'
-          : '') +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-4">' +
+        '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden mt-4">' +
         '<div class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-900">Kartu Stok &amp; Riwayat Pergerakan Barang</h3>' +
         '<input type="text" data-focus-key="table:stockLedger" value="' + escHtml(currentQuery) + '" oninput="updateTableQuery(\'stockLedger\', this.value)" placeholder="Filter referensi / produk..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-emerald-500" /></div>' +
         '<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
