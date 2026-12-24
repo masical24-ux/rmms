@@ -238,6 +238,63 @@
       color: #bae6fd !important;
     }
 
+    /* High-Contrast BLACK Text on ALL Light/Bright Surfaces (gradients, /* opacity tints, hover light rows, light pills) */
+    #mainContent [class*="from-slate-50"]:not(.bg-emerald-950),
+    #mainContent [class*="from-emerald-50"]:not(.bg-emerald-950),
+    #mainContent [class*="from-amber-50"]:not(.bg-emerald-950),
+    #mainContent [class*="to-emerald-50"]:not(.bg-emerald-950),
+    #mainContent [class*="bg-white/"]:not(.bg-emerald-950),
+    #mainContent [class*="bg-slate-50/80"],
+    #mainContent [class*="bg-slate-50/90"],
+    #mainContent [class*="bg-amber-50/"],
+    #mainContent [class*="bg-emerald-50/"],
+    #mainContent [class*="bg-amber-200/"],
+    #mainContent [class*="hover:bg-slate-50"]:hover,
+    #appModalBody [class*="from-slate-50"]:not(.bg-emerald-950),
+    #appModalBody [class*="from-emerald-50"]:not(.bg-emerald-950),
+    #appModalBody [class*="from-amber-50"]:not(.bg-emerald-950),
+    #appModalBody [class*="bg-white/"],
+    #appModalBody [class*="bg-slate-50/80"],
+    #appModalBody [class*="bg-slate-50/90"],
+    #appModalBody [class*="bg-amber-50/"],
+    #appModalBody [class*="bg-emerald-50/"],
+    #appModalBody [class*="hover:bg-slate-50"]:hover {
+      color: #000000 !important;
+    }
+    #mainContent [class*="from-slate-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
+    #mainContent [class*="from-emerald-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
+    #mainContent [class*="from-amber-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
+    #mainContent [class*="bg-white/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
+    #mainContent [class*="bg-slate-50/80"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
+    #mainContent [class*="bg-slate-50/90"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
+    #mainContent [class*="bg-amber-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-amber-6"]),
+    #mainContent [class*="bg-emerald-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
+    #mainContent [class*="hover:bg-slate-50"]:hover *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
+    #appModalBody [class*="bg-amber-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]),
+    #appModalBody [class*="bg-emerald-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]),
+    #appModalBody [class*="bg-slate-50/80"] *:not(input):not(select):not(textarea),
+    #appModalBody [class*="bg-slate-50/90"] *:not(input):not(select):not(textarea),
+    #appModalBody [class*="bg-white/"] *:not(input):not(select):not(textarea) {
+      color: #000000 !important;
+    }
+    #mainContent [class*="bg-white/"] .bg-slate-100,
+    #mainContent [class*="hover:bg-slate-50"]:hover .bg-slate-100 {
+      background-color: #e2e8f0 !important;
+      color: #000000 !important;
+    }
+    #mainContent [class*="from-slate-50"] button.bg-white,
+    #mainContent [class*="from-emerald-50"] button.bg-white {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      color: #000000 !important;
+      border-color: rgba(15, 23, 42, 0.25) !important;
+    }
+    #mainContent .bg-\[\#DAF1DE\],
+    #mainContent .bg-\[\#DAF1DE\] *,
+    #appModalBody .bg-\[\#DAF1DE\],
+    #appModalBody .bg-\[\#DAF1DE\] * {
+      color: #000000 !important;
+    }
+
     /* CRITICAL PRINT PAPER EXEMPTION: Keep all printable A4 & Thermal white with dark crisp ink */
     #mainContent .report-a4,
     #mainContent .invoice-a4,
