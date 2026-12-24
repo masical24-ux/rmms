@@ -158,7 +158,8 @@ function rmmsApiGateway(endpoint, payload, token) {
 
     // Public / Auth endpoints
     if (ep === 'system.ping') {
-      return _rmmsOk_({ pong: true, time: _rmmsNowStr_(), version: '3.5-FINAL' }, 'Terhubung ke Google Sheets');
+      var publicBranding = _rmmsGetPublicBranding_();
+      return _rmmsOk_({ pong: true, time: _rmmsNowStr_(), version: '3.5-FINAL', branding: publicBranding }, 'Terhubung ke Google Sheets');
     }
     if (ep === 'auth.login') {
       return _rmmsHandleLogin_(data);
@@ -998,18 +999,37 @@ function _rmmsRequireRole_(user, allowedRoles) {
 // BOOTSTRAP DATA RELASIONAL DARI GOOGLE SHEETS
 // ============================================================================
 
-function _rmmsBootstrap_(user) {
+function _rmmsGetSettingsMap_() {
   var settingsRows = _rmmsReadAll_('SETTINGS');
   var settingsMap = {};
   settingsRows.forEach(function(r) {
     if (r.setting_key) settingsMap[String(r.setting_key).trim()] = r.setting_value;
   });
+  return settingsMap;
+}
+
+function _rmmsGetPublicBranding_() {
+  var settingsMap = _rmmsGetSettingsMap_();
+  return {
+    companyName: settingsMap.COMPANY_NAME || 'PENGGILINGAN PADI MUBAROK',
+    companyTagline: settingsMap.COMPANY_TAGLINE || 'Beras Berkualitas Langsung dari Penggilingan',
+    brandLogoUrl: String(settingsMap.BRAND_LOGO_URL || '').trim(),
+    loginBgUrl: String(settingsMap.LOGIN_BG_URL || '').trim(),
+    desktopBgUrl: String(settingsMap.DESKTOP_BG_URL || '').trim()
+  };
+}
+
+function _rmmsBootstrap_(user) {
+  var settingsMap = _rmmsGetSettingsMap_();
 
   var settings = {
     companyName: settingsMap.COMPANY_NAME || 'PENGGILINGAN PADI MUBAROK',
     companyTagline: settingsMap.COMPANY_TAGLINE || 'Beras Berkualitas Langsung dari Penggilingan',
     companyAddress: settingsMap.COMPANY_ADDRESS || 'Jl. Raya Pringsewu - Tambak Rejo, Lampung',
     companyPhone: settingsMap.COMPANY_PHONE || '0812-7890-4455',
+    brandLogoUrl: String(settingsMap.BRAND_LOGO_URL || '').trim(),
+    loginBgUrl: String(settingsMap.LOGIN_BG_URL || '').trim(),
+    desktopBgUrl: String(settingsMap.DESKTOP_BG_URL || '').trim(),
     thermalWidth: String(settingsMap.THERMAL_PAPER_WIDTH || '80').replace(/mm/i, ''),
     thermalFooter: settingsMap.RECEIPT_FOOTER_NOTE || 'Terima kasih telah berbelanja di Penggilingan Padi Mubarok',
     hppMethod: settingsMap.DEFAULT_COSTING_METHOD || 'RELATIVE_SALES_VALUE',
@@ -4381,6 +4401,13 @@ function _rmmsUpdateProductPricing_(data, user) {
 function _rmmsUpdateSettings_(updatesMap, user) {
   var rows = _rmmsReadAll_('SETTINGS');
   var keys = Object.keys(updatesMap || {});
+  for (var j = 0; j < keys.length; j++) {
+    var keyCheck = keys[j];
+    var valCheck = String(updatesMap[keyCheck] !== undefined && updatesMap[keyCheck] !== null ? updatesMap[keyCheck] : '');
+    if (valCheck.length > 48000) {
+      return _rmmsErr_('Ukuran data "' + keyCheck + '" melebihi batas sel Google Sheets (48.000 karakter). Gunakan gambar lebih kecil atau URL gambar.');
+    }
+  }
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
     var v = String(updatesMap[k] !== undefined && updatesMap[k] !== null ? updatesMap[k] : '');
