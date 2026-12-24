@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f6f4" id="metaThemeColor" />
   <title>PENGGILINGAN PADI MUBAROK - Management System (RMMS)</title>
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B2B26'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('RMMS_THEME_MODE');
+        var t = (savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,7 +59,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
+    :root,
+    html[data-theme="light"] {
       --rmms-deepest: #051F20;
       --rmms-forest: #0B2B26;
       --rmms-pine: #163832;
@@ -58,241 +69,346 @@
       --rmms-mint: #DAF1DE;
       --rmms-desktop-bg: none;
       --rmms-login-bg: none;
+      --bg-canvas: #f2f5f3;
+      --bg-canvas-accent: radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.10) 0%, transparent 42%), radial-gradient(circle at 88% 12%, rgba(35, 83, 71, 0.08) 0%, transparent 40%), linear-gradient(160deg, #f5f7f6 0%, #ecf2ef 100%);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --border-card: rgba(15, 23, 42, 0.09);
+      --shadow-card: 0 10px 28px -16px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --bg-subtle: #f4f7f5;
+      --bg-subtle-hover: #e8f0ec;
+      --bg-input: #ffffff;
+      --border-input: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-accent: #065f46;
+      --header-bg: rgba(255, 255, 255, 0.84);
+      --header-border: rgba(15, 23, 42, 0.08);
+      --popover-bg: rgba(255, 255, 255, 0.96);
+      --popover-border: rgba(15, 23, 42, 0.12);
+      --footer-bg: rgba(255, 255, 255, 0.88);
+      --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(240, 246, 243, 0.84) 100%);
+      --dock-border: rgba(255, 255, 255, 0.92);
+      --dock-shadow: 0 16px 38px -12px rgba(15, 23, 42, 0.22), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+      --dock-text: #475569;
+      --dock-active-text: #051F20;
+      --sidebar-bg: linear-gradient(172deg, rgba(255, 255, 255, 0.76) 0%, rgba(241, 246, 243, 0.88) 100%);
+      --sidebar-border: rgba(255, 255, 255, 0.9);
+      --sidebar-text: #334155;
+      --sidebar-active-text: #051F20;
+      --lens-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(218, 241, 222, 0.56) 55%, rgba(255, 255, 255, 0.78) 100%);
+      --lens-border: rgba(255, 255, 255, 0.95);
+      --lens-shadow: 0 6px 18px -4px rgba(11, 43, 38, 0.22), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98), inset 0 -1.5px 2px rgba(16, 185, 129, 0.24), inset 1px 0 2px rgba(56, 189, 248, 0.18);
+      --loader-bg: rgba(244, 247, 245, 0.78);
+      --dot-color: #0B2B26;
     }
+    html[data-theme="dark"] {
+      --bg-canvas: #061714;
+      --bg-canvas-accent: radial-gradient(circle at 12% 10%, rgba(142, 182, 155, 0.14) 0%, transparent 38%), radial-gradient(circle at 88% 12%, rgba(35, 83, 71, 0.36) 0%, transparent 40%), linear-gradient(160deg, #051412 0%, #091f1b 55%, #051412 100%);
+      --bg-card: rgba(13, 36, 31, 0.90);
+      --border-card: rgba(142, 182, 155, 0.20);
+      --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(218, 241, 222, 0.10);
+      --bg-subtle: rgba(7, 24, 21, 0.88);
+      --bg-subtle-hover: rgba(35, 83, 71, 0.45);
+      --bg-input: rgba(5, 21, 18, 0.92);
+      --border-input: rgba(142, 182, 155, 0.34);
+      --text-primary: #f1f5f9;
+      --text-secondary: #a3c4b0;
+      --text-accent: #6ee7b7;
+      --header-bg: rgba(8, 26, 22, 0.84);
+      --header-border: rgba(142, 182, 155, 0.18);
+      --popover-bg: rgba(11, 34, 29, 0.96);
+      --popover-border: rgba(218, 241, 222, 0.22);
+      --footer-bg: rgba(6, 22, 19, 0.86);
+      --dock-bg: linear-gradient(180deg, rgba(22, 56, 50, 0.66) 0%, rgba(5, 31, 32, 0.84) 100%);
+      --dock-border: rgba(218, 241, 222, 0.30);
+      --dock-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.7), inset 0 1.5px 1px rgba(218, 241, 222, 0.40), inset 0 -1px 1px rgba(5, 31, 32, 0.6);
+      --dock-text: #a3c4b0;
+      --dock-active-text: #ffffff;
+      --sidebar-bg: linear-gradient(172deg, rgba(22, 56, 50, 0.62) 0%, rgba(11, 43, 38, 0.72) 50%, rgba(5, 31, 32, 0.86) 100%);
+      --sidebar-border: rgba(218, 241, 222, 0.24);
+      --sidebar-text: #a3c4b0;
+      --sidebar-active-text: #ffffff;
+      --lens-bg: linear-gradient(145deg, rgba(218, 241, 222, 0.32) 0%, rgba(142, 182, 155, 0.14) 55%, rgba(218, 241, 222, 0.22) 100%);
+      --lens-border: rgba(218, 241, 222, 0.50);
+      --lens-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), inset 0 -1.5px 3px rgba(110, 231, 183, 0.30), inset 1px 0 2px rgba(56, 189, 248, 0.22);
+      --loader-bg: rgba(5, 20, 18, 0.80);
+      --dot-color: #DAF1DE;
+    }
+
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--rmms-deepest);
-      background-image:
-        var(--rmms-desktop-bg),
-        radial-gradient(circle at 12% 10%, rgba(142, 182, 155, 0.16) 0%, transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(35, 83, 71, 0.42) 0%, transparent 40%),
-        radial-gradient(circle at 50% 92%, rgba(22, 56, 50, 0.55) 0%, transparent 50%),
-        linear-gradient(155deg, #051F20 0%, #0B2B26 52%, #051F20 100%);
-      background-size: cover, auto, auto, auto, auto;
-      background-position: center, center, center, center, center;
+      background-color: var(--bg-canvas);
+      background-image: var(--rmms-desktop-bg), var(--bg-canvas-accent);
+      background-size: cover, auto;
+      background-position: center, center;
       background-attachment: fixed;
-      color: #DAF1DE;
+      color: var(--text-primary);
       min-width: 320px;
       min-height: 100dvh;
       overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.22s ease;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(5, 31, 32, 0.35); }
-    ::-webkit-scrollbar-thumb { background: rgba(142, 182, 155, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(218, 241, 222, 0.55); }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
-    /* Dark Emerald Frosted Glassmorphism System (Color Palette #051F20..#DAF1DE) */
+    /* Dual-Theme Card, Header, Popover & Hero */
     .glass-panel,
     #mainContent .bg-white.rounded-2xl,
     #mainContent .bg-white.rounded-3xl {
-      background: linear-gradient(158deg, rgba(22, 56, 50, 0.72) 0%, rgba(11, 43, 38, 0.78) 100%) !important;
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1px solid rgba(142, 182, 155, 0.24) !important;
-      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(218, 241, 222, 0.16);
-      color: #DAF1DE;
+      background: var(--bg-card) !important;
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--border-card) !important;
+      box-shadow: var(--shadow-card);
+      color: var(--text-primary);
     }
     .glass-header {
-      background: linear-gradient(180deg, rgba(11, 43, 38, 0.78) 0%, rgba(5, 31, 32, 0.72) 100%);
+      background: var(--header-bg);
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border-bottom: 1px solid rgba(142, 182, 155, 0.2);
-      box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(218, 241, 222, 0.08);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: 0 8px 26px -14px rgba(0, 0, 0, 0.16);
+      color: var(--text-primary);
     }
     .glass-popover {
-      background: linear-gradient(160deg, rgba(22, 56, 50, 0.90) 0%, rgba(5, 31, 32, 0.94) 100%);
+      background: var(--popover-bg);
       backdrop-filter: blur(26px) saturate(185%);
       -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid rgba(218, 241, 222, 0.24);
-      box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(218, 241, 222, 0.22);
-      color: #DAF1DE;
+      border: 1px solid var(--popover-border);
+      box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.32);
+      color: var(--text-primary);
     }
     .dark-glass-hero {
       background:
         radial-gradient(circle at 85% 20%, rgba(142, 182, 155, 0.24) 0%, transparent 45%),
-        linear-gradient(135deg, rgba(35, 83, 71, 0.82) 0%, rgba(11, 43, 38, 0.86) 55%, rgba(5, 31, 32, 0.92) 100%);
+        linear-gradient(135deg, #0B2B26 0%, #163832 58%, #235347 100%);
       backdrop-filter: blur(24px) saturate(170%);
       -webkit-backdrop-filter: blur(24px) saturate(170%);
-      border: 1px solid rgba(218, 241, 222, 0.22);
-      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(218, 241, 222, 0.22);
+      border: 1px solid rgba(218, 241, 222, 0.24);
+      box-shadow: 0 20px 44px -18px rgba(5, 31, 32, 0.45), inset 0 1px 1px rgba(218, 241, 222, 0.22);
+      color: #ffffff;
     }
 
-    /* Dark Glass Surface Typography, Inputs, Tables & Badges (Excludes Printable White Sheets) */
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-900,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-800,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-950,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-900,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-900,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-800,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-950,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-900 {
-      color: #DAF1DE !important;
+    /* LIGHT MODE: Sharp High-Contrast Typography & Crisp Surfaces (Zero Faint/Samar Text) */
+    html[data-theme="light"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet):not(.dark-glass-hero):not(.featured-kpi-card) .text-slate-900,
+    html[data-theme="light"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet):not(.dark-glass-hero):not(.featured-kpi-card) .text-slate-800,
+    html[data-theme="light"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet):not(.dark-glass-hero):not(.featured-kpi-card) .text-emerald-950,
+    html[data-theme="light"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet):not(.dark-glass-hero):not(.featured-kpi-card) .text-emerald-900,
+    html[data-theme="light"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-900,
+    html[data-theme="light"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-800 {
+      color: #0f172a !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-700,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-700 {
-      color: rgba(218, 241, 222, 0.9) !important;
+    html[data-theme="light"] #mainContent :not(.dark-glass-hero):not(.featured-kpi-card) .text-slate-600,
+    html[data-theme="light"] #mainContent :not(.dark-glass-hero):not(.featured-kpi-card) .text-slate-500,
+    html[data-theme="light"] #mainContent :not(.dark-glass-hero):not(.featured-kpi-card) .text-slate-400 {
+      color: #475569 !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-600,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-500,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-400,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-600,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-500,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-400 {
-      color: #8EB69B !important;
+    html[data-theme="light"] #mainContent :not(.dark-glass-hero):not(.featured-kpi-card) thead th {
+      background-color: #f1f5f3 !important;
+      color: #334155 !important;
+      border-color: #e2e8f0 !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-800,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-700,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-600,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-800,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-700,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-600 {
-      color: #DAF1DE !important;
+    html[data-theme="light"] #mainContent .bg-emerald-950,
+    html[data-theme="light"] #mainContent .bg-emerald-950 * {
+      color: #ffffff !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50\/70,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-100,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50,
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-100 {
-      background-color: rgba(5, 31, 32, 0.52) !important;
-      color: #DAF1DE !important;
+    html[data-theme="light"] #mainContent .bg-emerald-950 .text-gold-300,
+    html[data-theme="light"] #mainContent .bg-emerald-950 .text-gold-400 {
+      color: #fde68a !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-white:not(.rounded-2xl):not(.rounded-3xl),
-    #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-white {
-      background-color: rgba(35, 83, 71, 0.45) !important;
-      color: #DAF1DE !important;
+    html[data-theme="light"] #mainContent .bg-emerald-950 .text-emerald-200,
+    html[data-theme="light"] #mainContent .bg-emerald-950 .text-emerald-300 {
+      color: #a7f3d0 !important;
+    }
+    html[data-theme="light"] #mainContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html[data-theme="light"] #mainContent select,
+    html[data-theme="light"] #mainContent textarea,
+    html[data-theme="light"] #appModalBody input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html[data-theme="light"] #appModalBody select,
+    html[data-theme="light"] #appModalBody textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] .app-header-title { color: #0f172a; }
+    html[data-theme="light"] .app-header-sub { color: #475569; }
+    html[data-theme="light"] .app-header-pill { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; }
+    html[data-theme="light"] .app-header-search { background: #f4f7f5; border: 1px solid #cbd5e1; color: #0f172a; }
+    html[data-theme="light"] .app-footer { background: var(--footer-bg); border-top: 1px solid #e2e8f0; color: #475569; }
+
+    /* DARK MODE: Clean Solid/Frosted Dark Emerald Surfaces with Crisp White/Mint Text (Zero Clashing Light Boxes) */
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-900,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-800,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-950,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-900,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-900,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-800,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-950,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-900 {
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-700,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-600,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-500,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-400,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-600,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-500,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-slate-400 {
+      color: #a3c4b0 !important;
+    }
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-800,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-700,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-600,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-800,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-700,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50\/70,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50\/80,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50\/90,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-100,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) [class*="from-slate-50"],
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-50\/70,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-slate-100 {
+      background: rgba(7, 24, 21, 0.90) !important;
+      background-image: none !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-white:not(.rounded-2xl):not(.rounded-3xl),
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) [class*="bg-white/"],
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) .bg-white,
+    html[data-theme="dark"] #appModalBody :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) [class*="bg-white/"] {
+      background-color: #12312a !important;
+      color: #f1f5f9 !important;
       border-color: rgba(142, 182, 155, 0.28) !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) thead,
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) thead th {
-      background-color: rgba(5, 31, 32, 0.62) !important;
-      color: #8EB69B !important;
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) thead,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) thead th {
+      background-color: #071815 !important;
+      color: #a3c4b0 !important;
       border-color: rgba(142, 182, 155, 0.22) !important;
     }
-    #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) tbody tr:hover {
-      background-color: rgba(35, 83, 71, 0.34) !important;
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) tbody tr:hover,
+    html[data-theme="dark"] #mainContent :not(.report-a4):not(.invoice-a4):not(.thermal-sheet) [class*="hover:bg-slate-50"]:hover {
+      background-color: rgba(35, 83, 71, 0.42) !important;
     }
-    #mainContent .border-slate-100,
-    #mainContent .border-slate-200,
-    #mainContent .border-slate-300,
-    #appModalBody .border-slate-100,
-    #appModalBody .border-slate-200,
-    #appModalBody .border-slate-300 {
+    html[data-theme="dark"] #mainContent .border-slate-100,
+    html[data-theme="dark"] #mainContent .border-slate-200,
+    html[data-theme="dark"] #mainContent .border-slate-300,
+    html[data-theme="dark"] #appModalBody .border-slate-100,
+    html[data-theme="dark"] #appModalBody .border-slate-200,
+    html[data-theme="dark"] #appModalBody .border-slate-300 {
       border-color: rgba(142, 182, 155, 0.22) !important;
     }
-    #mainContent .divide-slate-100 > * + *,
-    #mainContent .divide-slate-200 > * + * {
+    html[data-theme="dark"] #mainContent .divide-slate-100 > * + *,
+    html[data-theme="dark"] #mainContent .divide-slate-200 > * + * {
       border-color: rgba(142, 182, 155, 0.16) !important;
     }
-    #mainContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    #mainContent select,
-    #mainContent textarea,
-    #appModalBody input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    #appModalBody select,
-    #appModalBody textarea {
-      background-color: rgba(5, 31, 32, 0.62) !important;
-      color: #DAF1DE !important;
-      border-color: rgba(142, 182, 155, 0.32) !important;
+    html[data-theme="dark"] #mainContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html[data-theme="dark"] #mainContent select,
+    html[data-theme="dark"] #mainContent textarea,
+    html[data-theme="dark"] #appModalBody input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html[data-theme="dark"] #appModalBody select,
+    html[data-theme="dark"] #appModalBody textarea {
+      background-color: #061815 !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(142, 182, 155, 0.34) !important;
     }
-    #mainContent select option,
-    #appModalBody select option,
-    #globalUnitSelect option {
+    html[data-theme="dark"] #mainContent select option,
+    html[data-theme="dark"] #appModalBody select option,
+    html[data-theme="dark"] #globalUnitSelect option {
       background-color: #0B2B26;
-      color: #DAF1DE;
+      color: #f1f5f9;
     }
-    #mainContent input::placeholder,
-    #appModalBody input::placeholder {
-      color: rgba(142, 182, 155, 0.7) !important;
+    html[data-theme="dark"] #mainContent input::placeholder,
+    html[data-theme="dark"] #appModalBody input::placeholder {
+      color: rgba(163, 196, 176, 0.72) !important;
     }
-    #mainContent .bg-emerald-50, #mainContent .bg-emerald-100,
-    #appModalBody .bg-emerald-50, #appModalBody .bg-emerald-100 {
-      background-color: rgba(35, 83, 71, 0.58) !important;
-      color: #DAF1DE !important;
-      border-color: rgba(142, 182, 155, 0.35) !important;
+    html[data-theme="dark"] #mainContent [class*="bg-emerald-50"],
+    html[data-theme="dark"] #mainContent .bg-emerald-100,
+    html[data-theme="dark"] #appModalBody [class*="bg-emerald-50"],
+    html[data-theme="dark"] #appModalBody .bg-emerald-100 {
+      background-color: #133c32 !important;
+      color: #d1fae5 !important;
+      border-color: rgba(110, 231, 183, 0.32) !important;
     }
-    #mainContent .bg-amber-50, #mainContent .bg-amber-100,
-    #appModalBody .bg-amber-50, #appModalBody .bg-amber-100 {
-      background-color: rgba(245, 158, 11, 0.16) !important;
+    html[data-theme="dark"] #mainContent [class*="bg-amber-50"],
+    html[data-theme="dark"] #mainContent .bg-amber-100,
+    html[data-theme="dark"] #mainContent [class*="bg-amber-200"],
+    html[data-theme="dark"] #appModalBody [class*="bg-amber-50"],
+    html[data-theme="dark"] #appModalBody .bg-amber-100 {
+      background-color: #2b210d !important;
       color: #fde68a !important;
       border-color: rgba(251, 191, 36, 0.32) !important;
     }
-    #mainContent .text-amber-950, #mainContent .text-amber-900, #mainContent .text-amber-800, #mainContent .text-amber-700,
-    #appModalBody .text-amber-900, #appModalBody .text-amber-800, #appModalBody .text-amber-700 {
+    html[data-theme="dark"] #mainContent .text-amber-950,
+    html[data-theme="dark"] #mainContent .text-amber-900,
+    html[data-theme="dark"] #mainContent .text-amber-800,
+    html[data-theme="dark"] #mainContent .text-amber-700,
+    html[data-theme="dark"] #appModalBody .text-amber-900,
+    html[data-theme="dark"] #appModalBody .text-amber-800,
+    html[data-theme="dark"] #appModalBody .text-amber-700 {
       color: #fde68a !important;
     }
-    #mainContent .bg-rose-50, #mainContent .bg-rose-100,
-    #appModalBody .bg-rose-50, #appModalBody .bg-rose-100 {
-      background-color: rgba(244, 63, 94, 0.18) !important;
+    html[data-theme="dark"] #mainContent .bg-rose-50,
+    html[data-theme="dark"] #mainContent .bg-rose-100,
+    html[data-theme="dark"] #appModalBody .bg-rose-50,
+    html[data-theme="dark"] #appModalBody .bg-rose-100 {
+      background-color: #36131d !important;
       color: #fecdd3 !important;
-      border-color: rgba(251, 113, 133, 0.32) !important;
+      border-color: rgba(251, 113, 133, 0.35) !important;
     }
-    #mainContent .text-rose-700, #mainContent .text-rose-600,
-    #appModalBody .text-rose-700, #appModalBody .text-rose-600 {
+    html[data-theme="dark"] #mainContent .text-rose-700,
+    html[data-theme="dark"] #mainContent .text-rose-600,
+    html[data-theme="dark"] #appModalBody .text-rose-700,
+    html[data-theme="dark"] #appModalBody .text-rose-600 {
       color: #fda4af !important;
     }
-    #mainContent .bg-blue-50, #mainContent .bg-blue-100,
-    #appModalBody .bg-blue-50, #appModalBody .bg-blue-100 {
-      background-color: rgba(56, 189, 248, 0.16) !important;
+    html[data-theme="dark"] #mainContent .bg-blue-50,
+    html[data-theme="dark"] #mainContent .bg-blue-100,
+    html[data-theme="dark"] #appModalBody .bg-blue-50,
+    html[data-theme="dark"] #appModalBody .bg-blue-100 {
+      background-color: #102a43 !important;
       color: #bae6fd !important;
     }
+    html[data-theme="dark"] .app-header-title { color: #ffffff; }
+    html[data-theme="dark"] .app-header-sub { color: #a3c4b0; }
+    html[data-theme="dark"] .app-header-pill { background: #12312a; border: 1px solid rgba(142, 182, 155, 0.32); color: #f1f5f9; }
+    html[data-theme="dark"] .app-header-search { background: #071815; border: 1px solid rgba(142, 182, 155, 0.30); color: #f1f5f9; }
+    html[data-theme="dark"] .app-footer { background: var(--footer-bg); border-top: 1px solid rgba(142, 182, 155, 0.18); color: #a3c4b0; }
 
-    /* High-Contrast BLACK Text on ALL Light/Bright Surfaces (gradients, /* opacity tints, hover light rows, light pills) */
-    #mainContent [class*="from-slate-50"]:not(.bg-emerald-950),
-    #mainContent [class*="from-emerald-50"]:not(.bg-emerald-950),
-    #mainContent [class*="from-amber-50"]:not(.bg-emerald-950),
-    #mainContent [class*="to-emerald-50"]:not(.bg-emerald-950),
-    #mainContent [class*="bg-white/"]:not(.bg-emerald-950),
-    #mainContent [class*="bg-slate-50/80"],
-    #mainContent [class*="bg-slate-50/90"],
-    #mainContent [class*="bg-amber-50/"],
-    #mainContent [class*="bg-emerald-50/"],
-    #mainContent [class*="bg-amber-200/"],
-    #mainContent [class*="hover:bg-slate-50"]:hover,
-    #appModalBody [class*="from-slate-50"]:not(.bg-emerald-950),
-    #appModalBody [class*="from-emerald-50"]:not(.bg-emerald-950),
-    #appModalBody [class*="from-amber-50"]:not(.bg-emerald-950),
-    #appModalBody [class*="bg-white/"],
-    #appModalBody [class*="bg-slate-50/80"],
-    #appModalBody [class*="bg-slate-50/90"],
-    #appModalBody [class*="bg-amber-50/"],
-    #appModalBody [class*="bg-emerald-50/"],
-    #appModalBody [class*="hover:bg-slate-50"]:hover {
-      color: #000000 !important;
-    }
-    #mainContent [class*="from-slate-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
-    #mainContent [class*="from-emerald-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
-    #mainContent [class*="from-amber-50"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
-    #mainContent [class*="bg-white/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
-    #mainContent [class*="bg-slate-50/80"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
-    #mainContent [class*="bg-slate-50/90"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
-    #mainContent [class*="bg-amber-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-amber-6"]),
-    #mainContent [class*="bg-emerald-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]),
-    #mainContent [class*="hover:bg-slate-50"]:hover *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]):not([class*="bg-emerald-9"]):not([class*="bg-rose-6"]):not([class*="bg-slate-8"]):not([class*="bg-amber-6"]):not([class*="bg-green-6"]),
-    #appModalBody [class*="bg-amber-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]),
-    #appModalBody [class*="bg-emerald-50/"] *:not(input):not(select):not(textarea):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-emerald-8"]),
-    #appModalBody [class*="bg-slate-50/80"] *:not(input):not(select):not(textarea),
-    #appModalBody [class*="bg-slate-50/90"] *:not(input):not(select):not(textarea),
-    #appModalBody [class*="bg-white/"] *:not(input):not(select):not(textarea) {
-      color: #000000 !important;
-    }
-    #mainContent [class*="bg-white/"] .bg-slate-100,
-    #mainContent [class*="hover:bg-slate-50"]:hover .bg-slate-100 {
-      background-color: #e2e8f0 !important;
-      color: #000000 !important;
-    }
-    #mainContent [class*="from-slate-50"] button.bg-white,
-    #mainContent [class*="from-emerald-50"] button.bg-white {
-      background-color: rgba(255, 255, 255, 0.92) !important;
-      color: #000000 !important;
-      border-color: rgba(15, 23, 42, 0.25) !important;
+    /* Solid dark button text immunity in BOTH themes */
+    #mainContent button[class*="bg-emerald-6"],
+    #mainContent button[class*="bg-emerald-7"],
+    #mainContent button[class*="bg-emerald-8"],
+    #mainContent button[class*="bg-[#0f3d2e]"],
+    #mainContent button[class*="bg-rose-6"],
+    #mainContent button[class*="bg-slate-8"],
+    #mainContent button[class*="bg-blue-7"],
+    #mainContent button[class*="bg-green-6"],
+    #appModalBody button[class*="bg-emerald-6"],
+    #appModalBody button[class*="bg-emerald-7"],
+    #appModalBody button[class*="bg-[#0f3d2e]"],
+    #appModalBody button[class*="bg-slate-8"],
+    #appModalBody button[class*="bg-blue-7"] {
+      color: #ffffff !important;
     }
     #mainContent .bg-\[\#DAF1DE\],
     #mainContent .bg-\[\#DAF1DE\] *,
     #appModalBody .bg-\[\#DAF1DE\],
     #appModalBody .bg-\[\#DAF1DE\] * {
-      color: #000000 !important;
+      color: #051F20 !important;
     }
 
     /* CRITICAL PRINT PAPER EXEMPTION: Keep all printable A4 & Thermal white with dark crisp ink */
@@ -333,6 +449,60 @@
       border-color: #cbd5e1 !important;
     }
 
+    /* Apple Liquid Glass Optical Lens & Spring Toggle Animations */
+    .liquid-glass-group {
+      position: relative;
+      isolation: isolate;
+      background: var(--dock-bg);
+      backdrop-filter: blur(24px) saturate(195%);
+      -webkit-backdrop-filter: blur(24px) saturate(195%);
+      border: 1px solid var(--dock-border);
+      box-shadow: var(--dock-shadow);
+    }
+    .liquid-lens-pill {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      background: var(--lens-bg);
+      backdrop-filter: blur(18px) saturate(220%);
+      -webkit-backdrop-filter: blur(18px) saturate(220%);
+      border: 1px solid var(--lens-border);
+      box-shadow: var(--lens-shadow);
+      transform-origin: center center;
+      will-change: transform, left, top, width, height;
+    }
+    .liquid-glass-group > button,
+    .liquid-glass-group > a {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.22s cubic-bezier(0.32, 1.38, 0.58, 1), color 0.18s ease;
+    }
+    .liquid-glass-group > button:active {
+      transform: scale(0.95);
+    }
+
+    /* Pin Brand Design Morphing 10-Dot Loader (No text) */
+    .morph-loader-backdrop {
+      background: var(--loader-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+    .morph-dots-stage {
+      position: relative;
+      width: 96px;
+      height: 96px;
+    }
+    .morph-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      margin: -4.5px 0 0 -4.5px;
+      border-radius: 9999px;
+      background: var(--dot-color);
+      box-shadow: 0 2px 8px rgba(11, 43, 38, 0.22);
+      transition: left 0.55s cubic-bezier(0.34, 1.3, 0.64, 1), top 0.55s cubic-bezier(0.34, 1.3, 0.64, 1), transform 0.45s ease, opacity 0.35s ease;
+    }
+
     /* Login Landscape & Dark Emerald Glass Card */
     .login-landscape-bg {
       background-color: #051F20;
@@ -362,7 +532,7 @@
       box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.25);
     }
 
-    /* iPhone Liquid Glass Sidebar (#051F20..#DAF1DE) */
+    /* Apple Liquid Glass Sidebar (Theme-Adaptive) */
     #sidebar {
       position: fixed;
       top: 0.75rem;
@@ -372,29 +542,34 @@
       width: min(17rem, 84vw);
       height: calc(100dvh - 1.5rem);
       border-radius: 1.65rem;
-      background: linear-gradient(172deg, rgba(22, 56, 50, 0.58) 0%, rgba(11, 43, 38, 0.68) 48%, rgba(5, 31, 32, 0.80) 100%);
+      background: var(--sidebar-bg);
       backdrop-filter: blur(30px) saturate(195%);
       -webkit-backdrop-filter: blur(30px) saturate(195%);
-      color: #DAF1DE;
-      border: 1px solid rgba(218, 241, 222, 0.26);
-      box-shadow:
-        0 26px 56px -14px rgba(0, 0, 0, 0.65),
-        inset 0 1.5px 1px rgba(218, 241, 222, 0.36),
-        inset 0 -1.5px 1px rgba(5, 31, 32, 0.55);
+      color: var(--sidebar-text);
+      border: 1px solid var(--sidebar-border);
+      box-shadow: var(--dock-shadow);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, transform 0.22s ease;
+      transition: width 0.26s cubic-bezier(0.32, 1.28, 0.58, 1), box-shadow 0.22s ease, transform 0.22s ease, background 0.28s ease;
     }
     @media (min-width: 1024px) {
       #sidebar {
         width: 4.5rem;
       }
+      #sidebar .sidebar-compact-theme-only { display: flex; }
+      #sidebar .sidebar-expanded-theme { display: none; }
+      #sidebar:hover .sidebar-compact-theme-only,
+      #sidebar.sidebar-expanded .sidebar-compact-theme-only,
+      #sidebar:focus-within .sidebar-compact-theme-only { display: none; }
+      #sidebar:hover .sidebar-expanded-theme,
+      #sidebar.sidebar-expanded .sidebar-expanded-theme,
+      #sidebar:focus-within .sidebar-expanded-theme { display: grid; }
       #sidebar:hover,
       #sidebar.sidebar-expanded,
       #sidebar:focus-within {
         width: 16.5rem;
-        box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.6);
+        box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.35);
       }
       #sidebar .sidebar-label {
         opacity: 0;
@@ -508,7 +683,7 @@
       body.print-mode-80 .thermal-80 { width: 74mm !important; padding: 2mm !important; font-size: 10.5px !important; }
     }
 
-    /* Unified iPhone Liquid Glass Mobile Bottom Navigation (Single Capsule Bar) */
+    /* Unified Apple Liquid Glass Mobile Bottom Navigation (Single Capsule Bar + Sliding Lens) */
     #mobileBottomNav { display: none; }
     @media (max-width: 1023px) {
       #mobileBottomNav {
@@ -531,14 +706,6 @@
         gap: 3px;
         padding: 5px;
         border-radius: 9999px;
-        background: linear-gradient(180deg, rgba(22, 56, 50, 0.66) 0%, rgba(5, 31, 32, 0.82) 100%);
-        backdrop-filter: blur(30px) saturate(200%);
-        -webkit-backdrop-filter: blur(30px) saturate(200%);
-        border: 1px solid rgba(218, 241, 222, 0.32);
-        box-shadow:
-          0 18px 42px -10px rgba(0, 0, 0, 0.68),
-          inset 0 1.5px 1px rgba(218, 241, 222, 0.44),
-          inset 0 -1px 1px rgba(5, 31, 32, 0.55);
       }
       #mobileBottomNav .mobile-liquid-dock button {
         display: flex;
@@ -549,20 +716,15 @@
         min-height: 48px;
         padding: 4px 2px;
         border-radius: 9999px;
-        color: rgba(142, 182, 155, 0.9);
+        color: var(--dock-text);
         font-size: 9.5px;
         font-weight: 700;
-        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #mobileBottomNav .mobile-liquid-dock button.active {
-        color: #DAF1DE;
-        background: linear-gradient(180deg, rgba(218, 241, 222, 0.26) 0%, rgba(142, 182, 155, 0.14) 100%);
-        border: 1px solid rgba(218, 241, 222, 0.42);
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+        color: var(--dock-active-text);
       }
       #mobileBottomNav .mobile-liquid-dock button.menu-trigger {
-        color: #DAF1DE;
-        border-left: 1px solid rgba(142, 182, 155, 0.18);
+        color: var(--dock-active-text);
       }
       #mainContent {
         padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -578,12 +740,9 @@
   <!-- Toast Stack -->
   <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Global Loader -->
-  <div id="globalLoader" class="fixed inset-0 z-[85] bg-slate-900/40 backdrop-blur-[2px] hidden items-center justify-center">
-    <div class="bg-white rounded-2xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center gap-3 max-w-xs w-full mx-4">
-      <div class="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
-      <p id="loaderMessage" class="text-sm font-semibold text-slate-700 text-center">Memproses data...</p>
-    </div>
+  <!-- Global Loader (Pin Brand Design 10-Dot Morphing Animation — Zero Text) -->
+  <div id="globalLoader" class="fixed inset-0 z-[85] morph-loader-backdrop hidden items-center justify-center" aria-label="Memuat">
+    <div id="morphDotsStage" class="morph-dots-stage" aria-hidden="true"></div>
   </div>
 
   <!-- Confirm Dialog -->
@@ -645,9 +804,9 @@
         Masuk cepat cukup dengan <strong class="text-[#DAF1DE]">6 digit PIN</strong> pribadi akun Anda tanpa mengetik username.
       </p>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#051F20]/65 border border-[#8EB69B]/25 mb-4 text-xs">
-        <button type="button" id="tabLoginPin" onclick="setLoginMode('pin')" class="py-2 rounded-xl font-bold bg-[#235347] text-[#DAF1DE] shadow-sm border border-[#DAF1DE]/30 transition">PIN 6 Digit</button>
-        <button type="button" id="tabLoginPassword" onclick="setLoginMode('password')" class="py-2 rounded-xl font-semibold text-[#8EB69B] hover:text-[#DAF1DE] transition">Username &amp; Sandi</button>
+      <div id="loginModeSegmented" class="liquid-glass-group grid grid-cols-2 gap-1 p-1 rounded-2xl mb-4 text-xs" style="--dock-bg: rgba(5, 31, 32, 0.58); --dock-border: rgba(142, 182, 155, 0.28); --lens-bg: linear-gradient(145deg, rgba(218, 241, 222, 0.30) 0%, rgba(142, 182, 155, 0.15) 100%); --lens-border: rgba(218, 241, 222, 0.45);">
+        <button type="button" id="tabLoginPin" onclick="setLoginMode('pin')" class="py-2 rounded-xl font-bold text-[#DAF1DE]">PIN 6 Digit</button>
+        <button type="button" id="tabLoginPassword" onclick="setLoginMode('password')" class="py-2 rounded-xl font-semibold text-[#8EB69B] hover:text-[#DAF1DE]">Username &amp; Sandi</button>
       </div>
 
       <form id="loginForm" class="space-y-3.5" autocomplete="off">
@@ -724,75 +883,98 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
-    <!-- iPhone LIQUID GLASS SIDEBAR -->
+    <!-- Apple LIQUID GLASS SIDEBAR -->
     <aside id="sidebar" class="-translate-x-[120%] lg:translate-x-0">
       <!-- Brand Header (Logo Always Visible & Customizable) -->
-      <div class="p-3.5 border-b border-[#DAF1DE]/15 flex items-center sidebar-brand-row shrink-0">
+      <div class="p-3.5 border-b border-current/10 flex items-center sidebar-brand-row shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="sidebarLogoSlot" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#DAF1DE] to-[#8EB69B] flex items-center justify-center shadow-md shadow-black/40 shrink-0 overflow-hidden">
-            <i data-lucide="wheat" class="w-5 h-5 text-[#051F20]"></i>
+          <div id="sidebarLogoSlot" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0B2B26] to-[#235347] flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <i data-lucide="wheat" class="w-5 h-5 text-[#DAF1DE]"></i>
           </div>
           <div class="sidebar-label min-w-0">
-            <h2 id="sidebarBrandName" class="text-sm font-extrabold tracking-tight text-white truncate">PADI MUBAROK</h2>
-            <p class="text-[11px] text-[#8EB69B] font-medium truncate">Rice Mill ERP v3.5</p>
+            <h2 id="sidebarBrandName" class="text-sm font-extrabold tracking-tight truncate">PADI MUBAROK</h2>
+            <p class="text-[11px] opacity-75 font-medium truncate">Rice Mill ERP v3.5</p>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-[#DAF1DE] hover:bg-white/10" aria-label="Tutup Menu">
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg hover:bg-black/10" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Scrollable Role-Filtered Navigation Menu -->
-      <nav id="sidebarNav" class="flex-1 overflow-y-auto px-2.5 py-3 space-y-1 text-xs font-medium"></nav>
+      <nav id="sidebarNav" class="relative flex-1 overflow-y-auto px-2.5 py-3 space-y-1 text-xs font-medium"></nav>
 
-      <!-- Pinned Footer: ONLY Google Sheets Status / Sync -->
-      <div class="p-2.5 border-t border-[#DAF1DE]/15 shrink-0">
-        <button type="button" onclick="refreshBootstrapData(false)" id="backendStatusBadge" title="Terhubung ke Google Sheets (Klik untuk Sinkronkan)" class="w-full px-2.5 py-2.5 rounded-xl bg-[#235347]/60 hover:bg-[#235347] border border-[#DAF1DE]/25 flex items-center justify-center lg:justify-start gap-2.5 text-[11px] transition">
+      <!-- Pinned Footer: Light/Dark Liquid Glass Toggle + Sync Data -->
+      <div class="p-2.5 border-t border-current/10 shrink-0 space-y-2">
+        <!-- Quick Icon Toggle when sidebar collapsed (desktop) -->
+        <button type="button" onclick="toggleThemeMode()" id="sidebarCompactThemeBtn" title="Ganti Light / Dark Mode" class="hidden lg:flex w-full h-10 rounded-xl liquid-glass-group items-center justify-center gap-2 text-xs font-bold sidebar-compact-theme-only">
+          <i data-lucide="sun" id="sidebarCompactThemeIcon" class="w-4 h-4"></i>
+        </button>
+        <!-- Full Liquid Glass Segmented Light/Dark Switch -->
+        <div id="sidebarThemeSegmented" class="liquid-glass-group grid grid-cols-2 p-1 rounded-2xl text-[11px] font-bold sidebar-expanded-theme">
+          <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" class="py-1.5 rounded-xl flex items-center justify-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>
+          </button>
+          <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" class="py-1.5 rounded-xl flex items-center justify-center gap-1.5">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="refreshBootstrapData(false)" id="backendStatusBadge" title="Sinkronkan Data Terbaru" class="w-full px-2.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 flex items-center justify-center lg:justify-start gap-2.5 text-[11px] transition">
           <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DAF1DE] opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#DAF1DE]"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
           </span>
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#DAF1DE] shrink-0"></i>
-          <span id="backendStatusText" class="sidebar-label text-[#DAF1DE] font-semibold truncate">Google Sheets Terhubung</span>
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="backendStatusText" class="sidebar-label font-semibold truncate">Sinkron Data</span>
         </button>
       </div>
     </aside>
 
     <!-- RIGHT WORKSPACE AREA -->
     <div id="mainWorkspace" class="min-h-screen flex flex-col min-w-0">
-      <!-- TOPBAR (Dark Emerald Frosted Glass Header + Brand Logo + Top-Right Profile/Settings/PIN/Logout Popover) -->
+      <!-- TOPBAR (Theme-Adaptive Liquid Glass Header + Theme Toggle + Top-Right Profile Popover) -->
       <header class="sticky top-0 z-30 glass-header px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 flex-1 min-w-0">
           <!-- Custom Header Brand Logo -->
-          <div id="headerLogoSlot" class="w-9 h-9 rounded-xl bg-[#163832]/85 border border-[#DAF1DE]/25 flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
-            <i data-lucide="wheat" class="w-4 h-4 text-[#DAF1DE]"></i>
+          <div id="headerLogoSlot" class="w-9 h-9 rounded-xl app-header-pill flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
+            <i data-lucide="wheat" class="w-4 h-4"></i>
           </div>
 
           <!-- Global Search Pill -->
-          <div class="relative hidden md:block w-60 lg:w-72">
-            <i data-lucide="search" class="w-4 h-4 text-[#8EB69B] absolute left-3.5 top-2.5"></i>
-            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full bg-[#051F20]/55 border border-[#8EB69B]/30 focus:bg-[#051F20]/80 focus:border-[#DAF1DE] text-[#DAF1DE] placeholder-[#8EB69B]/75 text-xs outline-none shadow-xs transition" />
+          <div class="relative hidden md:block w-56 lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 opacity-60 absolute left-3.5 top-2.5"></i>
+            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full app-header-search text-xs outline-none shadow-xs transition" />
           </div>
 
-          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full bg-[#163832]/80 hover:bg-[#235347] text-[#DAF1DE] border border-[#8EB69B]/30 shrink-0">
+          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full app-header-pill shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
 
           <div class="min-w-0">
-            <nav class="hidden sm:flex items-center gap-1 text-[10px] text-[#8EB69B] font-semibold uppercase tracking-wider">
+            <nav class="hidden sm:flex items-center gap-1 text-[10px] app-header-sub font-semibold uppercase tracking-wider">
               <span id="headerBrandText" class="truncate">RMMS Mubarok</span>
               <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
-              <span id="breadcrumbModule" class="text-[#DAF1DE] truncate">Dashboard</span>
+              <span id="breadcrumbModule" class="truncate font-bold">Dashboard</span>
             </nav>
-            <h1 id="pageTitle" class="text-xs sm:text-base font-extrabold text-white truncate leading-tight">Dashboard Utama</h1>
+            <h1 id="pageTitle" class="text-xs sm:text-base font-extrabold app-header-title truncate leading-tight">Dashboard Utama</h1>
           </div>
         </div>
 
-        <!-- Unit Switcher, Role Action & Topbar Right Profile Popover -->
+        <!-- Theme Toggle Pill, Unit Switcher, Role Action & Topbar Right Profile Popover -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="flex items-center bg-[#163832]/80 rounded-full px-2 sm:px-2.5 py-1 border border-[#8EB69B]/30 text-xs shadow-xs">
-            <span class="hidden xl:inline pr-1.5 text-[11px] font-semibold text-[#8EB69B]">Satuan:</span>
-            <select id="globalUnitSelect" onchange="changeGlobalUnit(this.value)" aria-label="Pilih Satuan Berat" class="bg-transparent font-bold text-[#DAF1DE] text-[11px] sm:text-xs outline-none cursor-pointer">
+          <!-- Compact Liquid Glass Theme Toggle in Header -->
+          <div id="headerThemeSegmented" class="liquid-glass-group hidden sm:grid grid-cols-2 p-0.5 rounded-full text-[11px] font-bold">
+            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" title="Light Mode" class="px-2.5 py-1 rounded-full flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">Light</span></button>
+            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-2.5 py-1 rounded-full flex items-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">Dark</span></button>
+          </div>
+          <button type="button" onclick="toggleThemeMode()" title="Ganti Light / Dark Mode" class="sm:hidden p-2 rounded-full app-header-pill">
+            <i data-lucide="sun" id="mobileHeaderThemeIcon" class="w-4 h-4"></i>
+          </button>
+
+          <div class="flex items-center rounded-full px-2 sm:px-2.5 py-1 app-header-pill text-xs shadow-xs">
+            <span class="hidden xl:inline pr-1.5 text-[11px] font-semibold app-header-sub">Satuan:</span>
+            <select id="globalUnitSelect" onchange="changeGlobalUnit(this.value)" aria-label="Pilih Satuan Berat" class="bg-transparent font-bold text-[11px] sm:text-xs outline-none cursor-pointer">
               <option value="kg">kg</option>
               <option value="karung">Karung (50kg)</option>
               <option value="kuintal">Kuintal (100kg)</option>
@@ -803,30 +985,30 @@
           <div id="topbarQuickAction"></div>
 
           <div class="relative" id="topbarProfileWrapper">
-            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-full bg-[#163832]/85 border border-[#8EB69B]/35 hover:border-[#DAF1DE]/65 transition shadow-xs">
-              <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-[#DAF1DE] text-[#051F20] text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
+            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-full app-header-pill transition shadow-xs">
+              <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-[#0B2B26] text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
               <span class="hidden sm:block text-left min-w-0">
-                <span id="sidebarUserName" class="block text-xs font-bold text-white truncate max-w-[120px] leading-tight">Pengguna RMMS</span>
-                <span id="sidebarUserRole" class="block text-[10px] font-semibold text-[#8EB69B] truncate max-w-[120px] leading-tight">ROLE</span>
+                <span id="sidebarUserName" class="block text-xs font-bold app-header-title truncate max-w-[120px] leading-tight">Pengguna RMMS</span>
+                <span id="sidebarUserRole" class="block text-[10px] font-semibold app-header-sub truncate max-w-[120px] leading-tight">ROLE</span>
               </span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#8EB69B] shrink-0"></i>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
             </button>
 
             <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
-              <div class="px-3 py-2 border-b border-[#8EB69B]/25">
-                <div id="profileMenuName" class="font-extrabold text-white truncate">Pengguna RMMS</div>
-                <div id="profileMenuRole" class="text-[10px] font-bold text-[#8EB69B] truncate">ROLE</div>
+              <div class="px-3 py-2 border-b border-current/15">
+                <div id="profileMenuName" class="font-extrabold truncate">Pengguna RMMS</div>
+                <div id="profileMenuRole" class="text-[10px] font-bold opacity-75 truncate">ROLE</div>
               </div>
-              <button type="button" id="profileMenuSettingsBtn" onclick="closeProfileMenu(); navigate('settings')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#235347]/70 text-[#DAF1DE] font-semibold text-left transition">
-                <i data-lucide="settings" class="w-4 h-4 text-[#8EB69B] shrink-0"></i>
+              <button type="button" id="profileMenuSettingsBtn" onclick="closeProfileMenu(); navigate('settings')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-emerald-500/15 font-semibold text-left transition">
+                <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
                 <span>Pengaturan &amp; Backup</span>
               </button>
-              <button type="button" onclick="closeProfileMenu(); openPinSecurityModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#235347]/70 text-[#DAF1DE] font-semibold text-left transition">
-                <i data-lucide="shield-check" class="w-4 h-4 text-[#8EB69B] shrink-0"></i>
+              <button type="button" onclick="closeProfileMenu(); openPinSecurityModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-emerald-500/15 font-semibold text-left transition">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
                 <span>Keamanan Akun &amp; PIN 6 Digit</span>
               </button>
-              <div class="border-t border-[#8EB69B]/20 my-1"></div>
-              <button type="button" onclick="closeProfileMenu(); logout()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-500/20 text-rose-300 font-bold text-left transition">
+              <div class="border-t border-current/10 my-1"></div>
+              <button type="button" onclick="closeProfileMenu(); logout()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-500/15 text-rose-500 font-bold text-left transition">
                 <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
                 <span>Keluar Aplikasi</span>
               </button>
@@ -838,8 +1020,8 @@
       <!-- Mobile Search Bar -->
       <div id="mobileSearchBar" class="hidden md:hidden glass-header px-3.5 py-2.5">
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-[#8EB69B] absolute left-3 top-2.5"></i>
-          <input id="mobileGlobalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari no. nota, batch giling, pelanggan..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#051F20]/70 border border-[#8EB69B]/35 focus:border-[#DAF1DE] text-[#DAF1DE] placeholder-[#8EB69B]/70 text-xs outline-none" />
+          <i data-lucide="search" class="w-4 h-4 opacity-60 absolute left-3 top-2.5"></i>
+          <input id="mobileGlobalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari no. nota, batch giling, pelanggan..." class="w-full pl-9 pr-3 py-2 rounded-xl app-header-search text-xs outline-none" />
         </div>
       </div>
 
@@ -849,13 +1031,13 @@
       <!-- DYNAMIC MODULE CONTENT -->
       <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-[1680px] w-full mx-auto space-y-6"></main>
 
-      <!-- Mobile Bottom Nav (Unified Single iPhone Liquid Glass Dock) -->
+      <!-- Mobile Bottom Nav (Unified Single Apple Liquid Glass Dock) -->
       <nav id="mobileBottomNav" aria-label="Navigasi Utama"></nav>
 
       <!-- Footer -->
-      <footer class="hidden lg:flex px-6 py-4 border-t border-[#8EB69B]/20 bg-[#051F20]/60 backdrop-blur-md text-xs text-[#8EB69B] items-center justify-between">
-        <p>&copy; 2026 <strong id="footerCompanyName" class="text-[#DAF1DE]">PENGGILINGAN PADI MUBAROK</strong> &mdash; Rice Mill Management &amp; Accounting System</p>
-        <p class="font-mono text-[11px]">Backend: Google Apps Script &amp; Google Sheets Relasional</p>
+      <footer class="hidden lg:flex px-6 py-4 app-footer backdrop-blur-md text-xs items-center justify-between">
+        <p>&copy; 2026 <strong id="footerCompanyName">PENGGILINGAN PADI MUBAROK</strong> &mdash; Rice Mill Management &amp; Accounting System</p>
+        <p class="font-mono text-[11px]">Multi-Device Enterprise ERP</p>
       </footer>
     </div>
   </div>
@@ -954,7 +1136,7 @@
     // ========================================================================
     function callBackend(endpoint, payload, silent) {
       return new Promise(function(resolve) {
-        if (!silent) showLoader('Menghubungkan ke Google Sheets...');
+        if (!silent) showLoader();
 
         // Mode lama tetap dipertahankan agar deployment Apps Script dapat menjadi jalur rollback.
         if (IS_GAS_ENV) {
@@ -1342,15 +1524,184 @@
       }, 4500);
     }
 
-    function showLoader(msg) {
-      document.getElementById('loaderMessage').textContent = msg || 'Memproses data...';
-      document.getElementById('globalLoader').classList.remove('hidden');
-      document.getElementById('globalLoader').classList.add('flex');
+    var __morphTimer = null;
+    var __morphFrame = 0;
+    var __MORPH_FORMATIONS = [
+      [[48,18],[65,24],[76,39],[76,57],[65,72],[48,78],[31,72],[20,57],[20,39],[31,24]],
+      [[48,18],[37,32],[59,32],[26,46],[48,46],[70,46],[37,62],[59,62],[37,76],[59,76]],
+      [[56,22],[42,27],[60,36],[34,42],[48,44],[26,54],[42,56],[54,54],[34,70],[48,70]],
+      [[48,22],[36,34],[60,34],[24,48],[48,48],[72,48],[36,62],[60,62],[48,74],[48,36]]
+    ];
+
+    function initMorphDotsStage() {
+      var stage = document.getElementById('morphDotsStage');
+      if (!stage) return;
+      if (stage.children.length === 0) {
+        for (var i = 0; i < 10; i++) {
+          var dot = document.createElement('span');
+          dot.className = 'morph-dot';
+          dot.style.left = '48px';
+          dot.style.top = '48px';
+          stage.appendChild(dot);
+        }
+      }
+      applyMorphFormation(__MORPH_FORMATIONS[__morphFrame % __MORPH_FORMATIONS.length]);
+    }
+
+    function applyMorphFormation(coords) {
+      var stage = document.getElementById('morphDotsStage');
+      if (!stage) return;
+      var dots = stage.children;
+      for (var i = 0; i < dots.length && i < coords.length; i++) {
+        dots[i].style.left = coords[i][0] + 'px';
+        dots[i].style.top = coords[i][1] + 'px';
+        dots[i].style.transitionDelay = (i * 24) + 'ms';
+      }
+    }
+
+    function showLoader() {
+      var el = document.getElementById('globalLoader');
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      initMorphDotsStage();
+      if (__morphTimer) clearInterval(__morphTimer);
+      __morphFrame = 0;
+      applyMorphFormation(__MORPH_FORMATIONS[0]);
+      __morphTimer = setInterval(function() {
+        __morphFrame = (__morphFrame + 1) % __MORPH_FORMATIONS.length;
+        applyMorphFormation(__MORPH_FORMATIONS[__morphFrame]);
+      }, 950);
     }
 
     function hideLoader() {
-      document.getElementById('globalLoader').classList.add('hidden');
-      document.getElementById('globalLoader').classList.remove('flex');
+      if (__morphTimer) {
+        clearInterval(__morphTimer);
+        __morphTimer = null;
+      }
+      var el = document.getElementById('globalLoader');
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // Dual Theme (Light / Dark) & Apple Liquid Glass Lens Animator
+    var THEME_STORAGE_KEY = 'RMMS_THEME_MODE';
+    window.__liquidLastRects = window.__liquidLastRects || {};
+
+    function getThemeMode() {
+      var t = document.documentElement.getAttribute('data-theme');
+      return t === 'dark' ? 'dark' : 'light';
+    }
+
+    function isDarkTheme() {
+      return getThemeMode() === 'dark';
+    }
+
+    function setThemeMode(mode) {
+      var next = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      var meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#061714' : '#f2f5f3');
+      syncThemeSwitchVisuals();
+      if (appState.currentUser && appState.activeModule === 'dashboard') {
+        renderDashboard(document.getElementById('mainContent'));
+        lucide.createIcons();
+      }
+    }
+
+    function toggleThemeMode() {
+      setThemeMode(isDarkTheme() ? 'light' : 'dark');
+    }
+
+    function syncThemeSwitchVisuals() {
+      var dark = isDarkTheme();
+      ['sidebarCompactThemeIcon', 'mobileHeaderThemeIcon'].forEach(function(id) {
+        var ic = document.getElementById(id);
+        if (ic) ic.setAttribute('data-lucide', dark ? 'moon' : 'sun');
+      });
+      ['sidebarThemeSegmented', 'headerThemeSegmented'].forEach(function(groupId) {
+        var grp = document.getElementById(groupId);
+        if (!grp) return;
+        var btns = grp.querySelectorAll('[data-theme-btn]');
+        var activeBtn = null;
+        for (var i = 0; i < btns.length; i++) {
+          var isAct = btns[i].getAttribute('data-theme-btn') === (dark ? 'dark' : 'light');
+          btns[i].style.color = isAct ? 'var(--dock-active-text)' : 'var(--dock-text)';
+          if (isAct) activeBtn = btns[i];
+        }
+        syncLiquidLens(grp, activeBtn, 'theme:' + groupId, '9999px');
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function syncLiquidLens(containerEl, activeEl, lensKey, radius) {
+      if (!containerEl || !activeEl) return;
+      var lens = containerEl.querySelector(':scope > .liquid-lens-pill');
+      if (!lens) {
+        lens = document.createElement('span');
+        lens.className = 'liquid-lens-pill';
+        containerEl.insertBefore(lens, containerEl.firstChild);
+      }
+      lens.style.borderRadius = radius || '9999px';
+      window.requestAnimationFrame(function() {
+        var cRect = containerEl.getBoundingClientRect();
+        var aRect = activeEl.getBoundingClientRect();
+        if (!cRect.width || !aRect.width) return;
+        var target = {
+          left: (aRect.left - cRect.left) + (containerEl.scrollLeft || 0),
+          top: (aRect.top - cRect.top) + (containerEl.scrollTop || 0),
+          width: aRect.width,
+          height: aRect.height
+        };
+        var prev = window.__liquidLastRects[lensKey];
+        lens.style.left = target.left + 'px';
+        lens.style.top = target.top + 'px';
+        lens.style.width = target.width + 'px';
+        lens.style.height = target.height + 'px';
+        if (prev && (Math.abs(prev.left - target.left) > 1 || Math.abs(prev.top - target.top) > 1) && typeof lens.animate === 'function') {
+          var dx = prev.left - target.left;
+          var dy = prev.top - target.top;
+          var sx = Math.max(0.85, Math.min(1.25, prev.width / Math.max(1, target.width)));
+          var sy = Math.max(0.85, Math.min(1.25, prev.height / Math.max(1, target.height)));
+          try {
+            lens.animate([
+              { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
+              { transform: 'translate3d(' + (dx * 0.25) + 'px,' + (dy * 0.25) + 'px,0) scale(1.07, 0.96)', offset: 0.45 },
+              { transform: 'translate3d(0,0,0) scale(1.02, 1.02)', offset: 0.8 },
+              { transform: 'translate3d(0,0,0) scale(1, 1)' }
+            ], { duration: 420, easing: 'cubic-bezier(0.32, 1.38, 0.58, 1)' });
+          } catch (e) {}
+        }
+        window.__liquidLastRects[lensKey] = target;
+      });
+    }
+
+    function syncAllLiquidLenses() {
+      syncThemeSwitchVisuals();
+      var loginSeg = document.getElementById('loginModeSegmented');
+      if (loginSeg) {
+        var activeLoginBtn = document.getElementById(rmmsLoginMode === 'pin' ? 'tabLoginPin' : 'tabLoginPassword');
+        syncLiquidLens(loginSeg, activeLoginBtn, 'loginMode', '0.75rem');
+      }
+      var mobDock = document.querySelector('#mobileBottomNav .mobile-liquid-dock');
+      if (mobDock) {
+        var mobAct = mobDock.querySelector('button.active');
+        if (mobAct) syncLiquidLens(mobDock, mobAct, 'mobileBottomDock', '9999px');
+      }
+      var sbNav = document.getElementById('sidebarNav');
+      if (sbNav) {
+        var sbAct = sbNav.querySelector('.sidebar-nav-btn[data-active="true"]');
+        if (sbAct) syncLiquidLens(sbNav, sbAct, 'sidebarNav', '0.75rem');
+      }
+      var dynGroups = document.querySelectorAll('#mainContent .liquid-glass-group');
+      for (var i = 0; i < dynGroups.length; i++) {
+        var g = dynGroups[i];
+        var gAct = g.querySelector('[data-liquid-active="true"]');
+        var gKey = g.getAttribute('data-liquid-key') || ('dyn:' + i);
+        if (gAct) syncLiquidLens(g, gAct, gKey, g.getAttribute('data-liquid-radius') || '0.75rem');
+      }
     }
 
     function showConfirm(title, message, onConfirm, isDanger) {
@@ -1378,7 +1729,7 @@
     function openModal(opts) {
       var modal = document.getElementById('appModal');
       var card = document.getElementById('appModalCard');
-      card.className = 'bg-white rounded-2xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl border border-slate-200 my-auto overflow-hidden flex flex-col max-h-[92vh]';
+      card.className = 'glass-popover rounded-3xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92vh]';
       document.getElementById('appModalTitle').textContent = opts.title || 'Modal';
       document.getElementById('appModalSubtitle').textContent = opts.subtitle || 'Penggilingan Padi Mubarok ERP';
       document.getElementById('appModalIcon').setAttribute('data-lucide', opts.icon || 'file-plus');
@@ -1461,14 +1812,15 @@
       }
       if (tabPin) {
         tabPin.className = pinMode
-          ? 'py-2 rounded-xl font-bold bg-[#235347] text-[#DAF1DE] shadow-sm border border-[#DAF1DE]/30 transition'
+          ? 'py-2 rounded-xl font-bold text-[#DAF1DE] transition'
           : 'py-2 rounded-xl font-semibold text-[#8EB69B] hover:text-[#DAF1DE] transition';
       }
       if (tabPw) {
         tabPw.className = !pinMode
-          ? 'py-2 rounded-xl font-bold bg-[#235347] text-[#DAF1DE] shadow-sm border border-[#DAF1DE]/30 transition'
+          ? 'py-2 rounded-xl font-bold text-[#DAF1DE] transition'
           : 'py-2 rounded-xl font-semibold text-[#8EB69B] hover:text-[#DAF1DE] transition';
       }
+      syncAllLiquidLenses();
       document.getElementById('loginSubmitLabel').textContent = pinMode ? 'Masuk dengan PIN' : 'Login dengan Sandi';
       if (toggleButton) {
         toggleButton.textContent = pinMode ? 'Pakai Username & Password' : 'Masuk Pakai PIN Saja';
@@ -1675,11 +2027,19 @@
       var sb = document.getElementById('sidebar');
       if (!sb || sb.dataset.hoverBound === 'true') return;
       sb.dataset.hoverBound = 'true';
+      var resync = function() {
+        syncAllLiquidLenses();
+        setTimeout(syncAllLiquidLenses, 270);
+      };
       sb.addEventListener('mouseenter', function() {
-        if (window.innerWidth >= 1024) sb.classList.add('sidebar-expanded');
+        if (window.innerWidth >= 1024) {
+          sb.classList.add('sidebar-expanded');
+          resync();
+        }
       });
       sb.addEventListener('mouseleave', function() {
         sb.classList.remove('sidebar-expanded');
+        resync();
       });
     })();
 
@@ -1689,6 +2049,7 @@
       if (open) {
         sb.classList.remove('-translate-x-[120%]');
         bd.classList.remove('hidden');
+        setTimeout(syncAllLiquidLenses, 180);
       } else {
         sb.classList.add('-translate-x-[120%]');
         bd.classList.add('hidden');
@@ -1704,22 +2065,23 @@
         if (!hasAccess(item.id)) return;
         if (item.group !== lastGroup) {
           lastGroup = item.group;
-          html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider text-[#8EB69B]/75 uppercase">' + item.group + '</div>';
+          html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider opacity-60 uppercase">' + item.group + '</div>';
         }
         var isActive = appState.activeModule === item.id;
-        html += '<button type="button" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left ' +
-          (isActive ? 'bg-gradient-to-r from-[#DAF1DE]/25 to-[#8EB69B]/10 text-white font-bold border border-[#DAF1DE]/35 shadow-[inset_0_1px_1px_rgba(218,241,222,0.45)]' : 'text-[#8EB69B] hover:bg-white/10 hover:text-[#DAF1DE]') + '">' +
-          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#DAF1DE] shadow-[0_0_12px_rgba(218,241,222,0.95)]"></span>' : '') +
+        html += '<button type="button" data-active="' + (isActive ? 'true' : 'false') + '" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative z-[2] w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left ' +
+          (isActive ? 'font-bold text-[var(--sidebar-active-text)]' : 'opacity-80 hover:opacity-100 hover:bg-emerald-500/10') + '">' +
+          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.75)]"></span>' : '') +
           '<span class="flex items-center gap-3 min-w-0">' +
-          '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-[#DAF1DE]' : 'text-[#8EB69B]') + '"></i>' +
+          '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-emerald-600' : '') + '"></i>' +
           '<span class="sidebar-label truncate">' + escHtml(item.label) + '</span>' +
           '</span>' +
-          (item.badge ? '<span class="sidebar-label text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#DAF1DE] text-[#051F20]">' + item.badge + '</span>' : '') +
+          (item.badge ? '<span class="sidebar-label text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-600 text-white">' + item.badge + '</span>' : '') +
           '</button>';
       });
 
       nav.innerHTML = html;
       lucide.createIcons();
+      syncAllLiquidLenses();
     }
 
     function renderMobileBottomNav() {
@@ -1751,8 +2113,8 @@
         ];
       }
 
-      // Unified Single iPhone Liquid Glass Capsule (4 quick tabs + Menu merged into one dock)
-      var dock = '<div class="mobile-liquid-dock">' +
+      // Unified Single Apple Liquid Glass Capsule (Sliding Lens + 4 tabs + Menu)
+      var dock = '<div class="mobile-liquid-dock liquid-glass-group">' +
         tabs.map(function(t) {
           var active = appState.activeModule === t.id ? 'active' : '';
           return '<button type="button" class="' + active + '" onclick="navigate(\'' + t.id + '\')"><i data-lucide="' + t.icon + '" class="w-4 h-4"></i><span class="truncate max-w-full">' + t.label + '</span></button>';
@@ -1761,6 +2123,7 @@
         '</div>';
       nav.innerHTML = dock;
       lucide.createIcons();
+      syncAllLiquidLenses();
     }
 
     function navigate(moduleId) {
@@ -1810,6 +2173,7 @@
         default: renderDashboard(main);
       }
       lucide.createIcons();
+      syncAllLiquidLenses();
     }
 
     function changeGlobalUnit(unit) {
@@ -1867,31 +2231,31 @@
     function renderKpiCard(title, value, subtitle, icon, color, opts) {
       var isFeatured = Boolean(opts && opts.featured);
       if (isFeatured) {
-        return '<div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#235347]/90 via-[#163832]/90 to-[#0B2B26]/95 text-[#DAF1DE] border border-[#DAF1DE]/35 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(218,241,222,0.3)] backdrop-blur-xl hover:border-[#DAF1DE]/60 transition-all duration-200 flex flex-col justify-between min-w-0">' +
+        return '<div class="featured-kpi-card rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#0B2B26] via-[#163832] to-[#235347] text-white border border-emerald-800/40 shadow-md hover:shadow-lg transition-all duration-200 flex flex-col justify-between min-w-0">' +
           '<div class="flex items-start justify-between gap-2">' +
-          '<span class="text-xs font-semibold text-[#DAF1DE]/90 leading-snug">' + escHtml(title) + '</span>' +
+          '<span class="text-xs font-semibold text-[#DAF1DE] leading-snug">' + escHtml(title) + '</span>' +
           '<span class="w-8 h-8 rounded-full bg-[#DAF1DE] text-[#051F20] flex items-center justify-center shrink-0 shadow-xs"><i data-lucide="' + icon + '" class="w-4 h-4"></i></span>' +
           '</div>' +
           '<div class="mt-3 min-w-0">' +
           '<div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight tabular-nums truncate">' + escHtml(value) + '</div>' +
-          '<p class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8EB69B] truncate max-w-full"><span class="w-1.5 h-1.5 rounded-full bg-[#DAF1DE] shrink-0"></span><span class="truncate">' + escHtml(subtitle) + '</span></p>' +
+          '<p class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#a7f3d0] truncate max-w-full"><span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span><span class="truncate">' + escHtml(subtitle) + '</span></p>' +
           '</div></div>';
       }
       var accentBadge = {
-        emerald: 'text-[#DAF1DE] border-[#8EB69B]/35 bg-[#235347]/70',
-        gold: 'text-amber-200 border-amber-300/35 bg-amber-400/15',
-        amber: 'text-amber-200 border-amber-300/35 bg-amber-400/15',
-        rose: 'text-rose-200 border-rose-300/35 bg-rose-500/20',
-        slate: 'text-[#DAF1DE] border-[#8EB69B]/30 bg-[#051F20]/60'
+        emerald: 'text-emerald-700 border-emerald-200 bg-emerald-50',
+        gold: 'text-amber-700 border-amber-200 bg-amber-50',
+        amber: 'text-amber-700 border-amber-200 bg-amber-50',
+        rose: 'text-rose-700 border-rose-200 bg-rose-50',
+        slate: 'text-slate-700 border-slate-200 bg-slate-50'
       };
-      return '<div class="glass-panel rounded-2xl p-4 sm:p-5 hover:border-[#DAF1DE]/45 transition-all duration-200 flex flex-col justify-between min-w-0">' +
+      return '<div class="glass-panel rounded-2xl p-4 sm:p-5 hover:border-emerald-400/50 transition-all duration-200 flex flex-col justify-between min-w-0">' +
         '<div class="flex items-start justify-between gap-2">' +
-        '<span class="text-xs font-semibold text-[#8EB69B] leading-snug line-clamp-2">' + escHtml(title) + '</span>' +
+        '<span class="text-xs font-semibold text-slate-500 leading-snug line-clamp-2">' + escHtml(title) + '</span>' +
         '<span class="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 ' + (accentBadge[color] || accentBadge.slate) + '">' +
         '<i data-lucide="' + icon + '" class="w-4 h-4"></i></span></div>' +
         '<div class="mt-3 min-w-0">' +
-        '<div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight tabular-nums truncate">' + escHtml(value) + '</div>' +
-        '<p class="text-[11px] text-[#8EB69B] mt-2 truncate">' + escHtml(subtitle) + '</p>' +
+        '<div class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums truncate">' + escHtml(value) + '</div>' +
+        '<p class="text-[11px] text-slate-500 mt-2 truncate">' + escHtml(subtitle) + '</p>' +
         '</div></div>';
     }
 
@@ -2300,9 +2664,9 @@
         // Filter & Tabel Seluruh 15 Kabupaten/Kota Penghasil Gabah Provinsi Lampung
         '<div class="p-4 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">' +
         '<input type="text" data-focus-key="market:query" value="' + escHtml(appState.marketFilter.query) + '" oninput="setMarketFilterQuery(this.value)" placeholder="Cari kabupaten/kota atau kecamatan sentra panen di Lampung..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500" />' +
-        '<div class="flex flex-wrap gap-1.5 text-xs">' +
-        '<button onclick="setMarketFilterMode(\'ALL\')" class="px-3 py-1.5 rounded-xl font-bold ' + (mode === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600') + '">Semua Wilayah (' + regions.length + ')</button>' +
-        '<button onclick="setMarketFilterMode(\'NAIK\')" class="px-3 py-1.5 rounded-xl font-bold ' + (mode === 'NAIK' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-rose-700') + '">Harga Naik Hari Ini (' + lpg.risingCount + ')</button>' +
+        '<div class="liquid-glass-group inline-flex flex-wrap gap-1 p-1 rounded-2xl text-xs" data-liquid-key="marketFilter" data-liquid-radius="0.75rem">' +
+        '<button type="button" data-liquid-active="' + (mode === 'ALL' ? 'true' : 'false') + '" onclick="setMarketFilterMode(\'ALL\')" class="px-3 py-1.5 rounded-xl font-bold ' + (mode === 'ALL' ? 'text-[var(--dock-active-text)]' : 'text-[var(--dock-text)]') + '">Semua Wilayah (' + regions.length + ')</button>' +
+        '<button type="button" data-liquid-active="' + (mode === 'NAIK' ? 'true' : 'false') + '" onclick="setMarketFilterMode(\'NAIK\')" class="px-3 py-1.5 rounded-xl font-bold ' + (mode === 'NAIK' ? 'text-[var(--dock-active-text)]' : 'text-[var(--dock-text)]') + '">Harga Naik Hari Ini (' + lpg.risingCount + ')</button>' +
         '</div></div>' +
 
         '<div class="md:hidden divide-y divide-slate-100">' +
@@ -2422,9 +2786,10 @@
         return d.sales.filter(function(s) { return s.status === 'POSTED' && s.date === dt && s.channel !== 'OFFLINE'; }).reduce(function(a, b) { return a + b.totalAmount; }, 0);
       });
 
-      var darkGrid = 'rgba(142, 182, 155, 0.14)';
-      var darkTick = '#8EB69B';
-      var darkLegend = { labels: { color: '#DAF1DE', font: { size: 11 } }, position: 'bottom' };
+      var dark = isDarkTheme();
+      var chartGrid = dark ? 'rgba(142, 182, 155, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+      var chartTick = dark ? '#a3c4b0' : '#475569';
+      var chartLegend = { labels: { color: dark ? '#f1f5f9' : '#0f172a', font: { size: 11, weight: '600' } }, position: 'bottom' };
 
       var ctx1 = document.getElementById('chartDailySales');
       if (ctx1) {
@@ -2433,17 +2798,17 @@
           data: {
             labels: days.map(function(dt) { return dt.slice(5); }),
             datasets: [
-              { label: 'Penjualan Offline', data: offlineSeries, backgroundColor: '#DAF1DE', borderRadius: 10 },
+              { label: 'Penjualan Offline', data: offlineSeries, backgroundColor: dark ? '#DAF1DE' : '#0B2B26', borderRadius: 10 },
               { label: 'Marketplace Online', data: mpSeries, backgroundColor: '#8EB69B', borderRadius: 10 }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: darkLegend },
+            plugins: { legend: chartLegend },
             scales: {
-              x: { ticks: { color: darkTick }, grid: { color: darkGrid } },
-              y: { beginAtZero: true, ticks: { color: darkTick }, grid: { color: darkGrid } }
+              x: { ticks: { color: chartTick }, grid: { color: chartGrid } },
+              y: { beginAtZero: true, ticks: { color: chartTick }, grid: { color: chartGrid } }
             }
           }
         });
@@ -2455,9 +2820,9 @@
           type: 'doughnut',
           data: {
             labels: ['Gabah', 'Beras', 'Dedak', 'Sekam'],
-            datasets: [{ data: [stockGabah, stockBeras, stockDedak, stockSekam], backgroundColor: ['#235347', '#DAF1DE', '#8EB69B', '#163832'], borderColor: '#0B2B26', borderWidth: 2 }]
+            datasets: [{ data: [stockGabah, stockBeras, stockDedak, stockSekam], backgroundColor: dark ? ['#235347', '#DAF1DE', '#8EB69B', '#163832'] : ['#0B2B26', '#163832', '#235347', '#8EB69B'], borderColor: dark ? '#0B2B26' : '#ffffff', borderWidth: 2 }]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: darkLegend } }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: chartLegend } }
         });
       }
 
@@ -2468,15 +2833,15 @@
           type: 'bar',
           data: {
             labels: ['Gabah Masuk', 'Beras', 'Dedak', 'Sekam', 'Susut'],
-            datasets: [{ label: 'Berat (kg)', data: [lastProd.gabahInput, lastProd.outputs.berasQty, lastProd.outputs.dedakQty, lastProd.outputs.sekamQty, lastProd.shrinkageQty], backgroundColor: ['#235347', '#DAF1DE', '#8EB69B', '#4b7b6c', '#fda4af'], borderRadius: 10 }]
+            datasets: [{ label: 'Berat (kg)', data: [lastProd.gabahInput, lastProd.outputs.berasQty, lastProd.outputs.dedakQty, lastProd.outputs.sekamQty, lastProd.shrinkageQty], backgroundColor: dark ? ['#235347', '#DAF1DE', '#8EB69B', '#4b7b6c', '#fda4af'] : ['#0B2B26', '#163832', '#235347', '#8EB69B', '#e11d48'], borderRadius: 10 }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: darkTick }, grid: { color: darkGrid } },
-              y: { beginAtZero: true, ticks: { color: darkTick }, grid: { color: darkGrid } }
+              x: { ticks: { color: chartTick }, grid: { color: chartGrid } },
+              y: { beginAtZero: true, ticks: { color: chartTick }, grid: { color: chartGrid } }
             }
           }
         });
@@ -2493,15 +2858,15 @@
           type: 'bar',
           data: {
             labels: ['Pendapatan', 'HPP', 'Biaya Ops', 'Laba Bersih'],
-            datasets: [{ data: [rev, hpp, exp, Math.max(0, rev - hpp - exp)], backgroundColor: ['#DAF1DE', '#8EB69B', '#fda4af', '#235347'], borderRadius: 10 }]
+            datasets: [{ data: [rev, hpp, exp, Math.max(0, rev - hpp - exp)], backgroundColor: dark ? ['#DAF1DE', '#8EB69B', '#fda4af', '#235347'] : ['#0B2B26', '#475569', '#e11d48', '#15803d'], borderRadius: 10 }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: darkTick }, grid: { color: darkGrid } },
-              y: { beginAtZero: true, ticks: { color: darkTick }, grid: { color: darkGrid } }
+              x: { ticks: { color: chartTick }, grid: { color: chartGrid } },
+              y: { beginAtZero: true, ticks: { color: chartTick }, grid: { color: chartGrid } }
             }
           }
         });
@@ -2836,8 +3201,8 @@
 
       var tabCls = function(tab) {
         return invState.activeTab === tab
-          ? 'bg-[#0f3d2e] text-white shadow-sm'
-          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+          ? 'font-bold text-[var(--dock-active-text)]'
+          : 'font-semibold text-[var(--dock-text)] hover:opacity-100';
       };
 
       var pendingOpnames = (d.opnames || []).filter(function(o) { return o.status === 'PENDING_APPROVAL'; });
@@ -2851,12 +3216,12 @@
           ? '<p class="text-xs text-slate-500">Pemantauan stok siap jual berdasarkan gudang, blok/rak, dan lot.</p>'
           : '<p class="text-xs text-slate-500">Total Valuasi Persediaan: <strong class="text-emerald-700">' + formatRupiah(operationalInventory.reduce(function(sum, i) { return sum + (i.qty * i.avgCost); }, 0)) + '</strong></p>') +
         '</div>' +
-        '<div class="flex flex-wrap gap-1.5">' +
-        '<button type="button" onclick="invState.activeTab=\'stock\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs font-bold transition ' + tabCls('stock') + '">Stok &amp; Lot</button>' +
-        (canOperate ? '<button type="button" onclick="invState.activeTab=\'inbound\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs font-bold transition ' + tabCls('inbound') + '">Timbang Masuk (' + inboundList.length + ')</button>' : '') +
-        (canOperate ? '<button type="button" onclick="invState.activeTab=\'outbound\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs font-bold transition ' + tabCls('outbound') + '">Repack &amp; Outbound</button>' : '') +
-        (canOperate ? '<button type="button" onclick="invState.activeTab=\'opname\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs font-bold transition ' + tabCls('opname') + '">Opname' + (pendingOpnames.length ? ' (' + pendingOpnames.length + ')' : '') + '</button>' : '') +
-        (canOperate ? '<button type="button" onclick="invState.activeTab=\'sanitation\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs font-bold transition ' + tabCls('sanitation') + '">Sanitasi &amp; Hama</button>' : '') +
+        '<div class="liquid-glass-group inline-flex flex-wrap gap-1 p-1 rounded-2xl" data-liquid-key="invTabs" data-liquid-radius="0.75rem">' +
+        '<button type="button" data-liquid-active="' + (invState.activeTab === 'stock' ? 'true' : 'false') + '" onclick="invState.activeTab=\'stock\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs transition ' + tabCls('stock') + '">Stok &amp; Lot</button>' +
+        (canOperate ? '<button type="button" data-liquid-active="' + (invState.activeTab === 'inbound' ? 'true' : 'false') + '" onclick="invState.activeTab=\'inbound\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs transition ' + tabCls('inbound') + '">Timbang Masuk (' + inboundList.length + ')</button>' : '') +
+        (canOperate ? '<button type="button" data-liquid-active="' + (invState.activeTab === 'outbound' ? 'true' : 'false') + '" onclick="invState.activeTab=\'outbound\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs transition ' + tabCls('outbound') + '">Repack &amp; Outbound</button>' : '') +
+        (canOperate ? '<button type="button" data-liquid-active="' + (invState.activeTab === 'opname' ? 'true' : 'false') + '" onclick="invState.activeTab=\'opname\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs transition ' + tabCls('opname') + '">Opname' + (pendingOpnames.length ? ' (' + pendingOpnames.length + ')' : '') + '</button>' : '') +
+        (canOperate ? '<button type="button" data-liquid-active="' + (invState.activeTab === 'sanitation' ? 'true' : 'false') + '" onclick="invState.activeTab=\'sanitation\'; navigate(\'inventory\')" class="touch-target px-3 py-2 rounded-xl text-xs transition ' + tabCls('sanitation') + '">Sanitasi &amp; Hama</button>' : '') +
         '</div></div>';
 
       if (invState.activeTab === 'inbound' && canOperate) {
@@ -4049,8 +4414,8 @@
 
       var tabBtnCls = function(tab) {
         return posState.activeTab === tab
-          ? 'bg-[#0f3d2e] text-white shadow-sm'
-          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+          ? 'font-bold text-[var(--dock-active-text)]'
+          : 'font-semibold text-[var(--dock-text)] hover:opacity-100';
       };
 
       var headerHtml =
@@ -4068,10 +4433,12 @@
         '</div>' +
         '<p class="text-xs text-slate-500 mt-0.5">Pelanggan diinput manual di kasir, hitung diskon/pajak, tukar poin CRM, cetak thermal, atau simpan saat offline.</p>' +
         '</div>' +
-        '<div class="flex flex-wrap gap-1.5">' +
-        '<button type="button" onclick="posState.activeTab=\'pos\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold transition ' + tabBtnCls('pos') + '">Layar POS Kasir</button>' +
-        '<button type="button" onclick="posState.activeTab=\'history\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold transition ' + tabBtnCls('history') + '">Riwayat &amp; Struk (' + d.sales.length + ')</button>' +
-        '<button type="button" onclick="posState.activeTab=\'returns\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs font-bold transition ' + tabBtnCls('returns') + '">Retur (' + (d.salesReturns || []).length + ')</button>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<div class="liquid-glass-group inline-flex flex-wrap gap-1 p-1 rounded-2xl" data-liquid-key="posTabs" data-liquid-radius="0.75rem">' +
+        '<button type="button" data-liquid-active="' + (posState.activeTab === 'pos' ? 'true' : 'false') + '" onclick="posState.activeTab=\'pos\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs transition ' + tabBtnCls('pos') + '">Layar POS Kasir</button>' +
+        '<button type="button" data-liquid-active="' + (posState.activeTab === 'history' ? 'true' : 'false') + '" onclick="posState.activeTab=\'history\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs transition ' + tabBtnCls('history') + '">Riwayat &amp; Struk (' + d.sales.length + ')</button>' +
+        '<button type="button" data-liquid-active="' + (posState.activeTab === 'returns' ? 'true' : 'false') + '" onclick="posState.activeTab=\'returns\'; navigate(\'sales\')" class="touch-target px-3.5 py-2 rounded-xl text-xs transition ' + tabBtnCls('returns') + '">Retur (' + (d.salesReturns || []).length + ')</button>' +
+        '</div>' +
         (activeShift ? '<button type="button" onclick="openCloseShiftModal(\'' + escAttrJs(activeShift.id) + '\')" class="touch-target px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold">Tutup Shift</button>' : '') +
         '</div></div>';
 
@@ -4133,10 +4500,10 @@
           '</div>' +
           '<div class="text-xs space-y-1.5">' +
           '<label class="block font-bold text-slate-600">Metode Pembayaran (Tunai / Transfer / Kredit)</label>' +
-          '<div class="grid grid-cols-4 gap-1.5" id="posPayMethodBtns">' +
+          '<div class="liquid-glass-group grid grid-cols-4 gap-1 p-1 rounded-2xl" id="posPayMethodBtns" data-liquid-key="posPayBtns" data-liquid-radius="0.75rem">' +
           ['TUNAI', 'TRANSFER', 'KREDIT', 'SEBAGIAN'].map(function(m) {
             var active = posState.paymentMethod === m;
-            return '<button type="button" onclick="setPosPaymentMethod(\'' + m + '\')" class="min-h-[40px] rounded-xl text-[11px] font-bold border transition ' + (active ? 'bg-[#0f3d2e] text-white border-[#0f3d2e]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' + m + '</button>';
+            return '<button type="button" data-liquid-active="' + (active ? 'true' : 'false') + '" onclick="setPosPaymentMethod(\'' + m + '\')" class="min-h-[38px] rounded-xl text-[11px] font-bold transition ' + (active ? 'text-[var(--dock-active-text)]' : 'text-[var(--dock-text)]') + '">' + m + '</button>';
           }).join('') +
           '</div></div>' +
           '<div id="posCashPaymentBox" class="space-y-2 text-xs"></div>' +
@@ -4306,10 +4673,12 @@
       var btns = document.querySelectorAll('#posPayMethodBtns button');
       btns.forEach(function(b) {
         var active = b.textContent.trim() === method;
-        b.className = 'min-h-[40px] rounded-xl text-[11px] font-bold border transition ' + (active ? 'bg-[#0f3d2e] text-white border-[#0f3d2e]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+        b.setAttribute('data-liquid-active', active ? 'true' : 'false');
+        b.className = 'min-h-[38px] rounded-xl text-[11px] font-bold transition ' + (active ? 'text-[var(--dock-active-text)]' : 'text-[var(--dock-text)]');
       });
       renderPosCashPaymentBox();
       updatePosTotalsDisplay();
+      syncAllLiquidLenses();
     }
 
     function renderPosCashPaymentBox() {
@@ -6135,6 +6504,9 @@
         if (cachedRaw) applyBrandingTheme(JSON.parse(cachedRaw));
       } catch (e) {}
       lucide.createIcons();
+      initMorphDotsStage();
+      syncAllLiquidLenses();
+      window.addEventListener('resize', function() { syncAllLiquidLenses(); });
       window.addEventListener('online', function() {
         if (appState.currentUser && getOfflinePosQueue().length > 0) {
           syncOfflinePosQueue(false);
@@ -6147,7 +6519,7 @@
       if (ping && ping.success) {
         if (ping.data && ping.data.branding) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-          if (lbl) lbl.textContent = 'Terhubung ke Google Sheets (Siap PIN-Only)';
+          if (lbl) lbl.textContent = 'Sistem Siap (PIN-Only)';
           applyBrandingTheme(ping.data.branding);
         } else {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
@@ -6155,7 +6527,7 @@
         }
       } else {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
-        if (lbl) lbl.textContent = IS_GAS_ENV ? 'Koneksi database belum aktif' : 'API Vercel belum terhubung';
+        if (lbl) lbl.textContent = IS_GAS_ENV ? 'Backend belum aktif' : 'API Vercel belum terhubung';
       }
 
       // Mode Vercel: validasi sesi langsung melalui cookie HttpOnly.
