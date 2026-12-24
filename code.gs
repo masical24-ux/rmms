@@ -878,35 +878,92 @@ function _rmmsPinMatchesUser_(pin, userRow) {
   return false;
 }
 
+function _rmmsEnsureUniquePin_(pin, excludeUserId, usersList) {
+  var rows = usersList || _rmmsEnsureDefaultUsers_();
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (excludeUserId && String(row.user_id) === String(excludeUserId)) continue;
+    if (_rmmsPinMatchesUser_(pin, row)) {
+      throw new Error('PIN 6 digit sudah digunakan oleh akun lain (@' + row.username + '). Gunakan PIN unik agar login PIN-only aman.');
+    }
+  }
+}
+
 function _rmmsHandlePinLogin_(data) {
   var username = String(data.username || '').trim().toLowerCase();
   var pin = String(data.pin || '').trim();
-  if (!username || !/^\d{6}$/.test(pin)) {
-    return _rmmsErr_('Username dan PIN 6 digit wajib diisi.');
+  if (!/^\d{6}$/.test(pin)) {
+    return _rmmsErr_('PIN harus berupa 6 digit angka.');
   }
+
+  var cache = null;
+  var lockKey = 'RMMS_PIN_LOCK_' + (username || 'GLOBAL');
+  var failKey = 'RMMS_PIN_FAIL_' + (username || 'GLOBAL');
+  try {
+    cache = CacheService.getScriptCache();
+    if (cache.get(lockKey)) {
+      return _rmmsErr_('Terlalu banyak percobaan PIN salah. Tunggu 5 menit lalu coba lagi atau masuk dengan kata sandi.');
+    }
+  } catch (cacheErr) {}
+
   var users = _rmmsEnsureDefaultUsers_();
-  var userRow = null;
-  for (var i = 0; i < users.length; i++) {
-    if (String(users[i].username || '').trim().toLowerCase() === username) {
-      userRow = users[i];
-      break;
+  var matches = [];
+  if (username) {
+    for (var i = 0; i < users.length; i++) {
+      if (String(users[i].username || '').trim().toLowerCase() === username) {
+        matches.push(users[i]);
+        break;
+      }
+    }
+    if (matches.length === 0) return _rmmsErr_('Username tidak ditemukan.');
+    if (!_rmmsUserIsActive_(matches[0])) {
+      return _rmmsErr_('Akun Anda berstatus NONAKTIF. Hubungi Owner atau Admin.');
+    }
+    if (!String(matches[0].pin_hash || '').trim()) {
+      return _rmmsErr_('PIN belum diaktifkan untuk akun ini. Silakan login dengan password lalu aktifkan PIN.');
+    }
+    if (!_rmmsPinMatchesUser_(pin, matches[0])) {
+      matches = [];
+    }
+  } else {
+    for (var j = 0; j < users.length; j++) {
+      if (!_rmmsUserIsActive_(users[j])) continue;
+      if (!String(users[j].pin_hash || '').trim()) continue;
+      if (_rmmsPinMatchesUser_(pin, users[j])) {
+        matches.push(users[j]);
+      }
+    }
+    if (matches.length > 1) {
+      _rmmsLogAudit_({ username: 'pin_auth', role: 'SYSTEM' }, 'AUTH', 'PIN_COLLISION', 'Terdeteksi PIN kembar pada ' + matches.length + ' akun aktif');
+      return _rmmsErr_('PIN terdeteksi ganda pada lebih dari satu akun. Masuk dengan Username & Kata Sandi lalu perbarui PIN agar unik.');
     }
   }
-  if (!userRow) return _rmmsErr_('Username tidak ditemukan.');
-  if (!_rmmsUserIsActive_(userRow)) {
-    return _rmmsErr_('Akun Anda berstatus NONAKTIF. Hubungi Owner atau Admin.');
+
+  if (matches.length === 0) {
+    try {
+      if (cache) {
+        var failCount = (Number(cache.get(failKey)) || 0) + 1;
+        cache.put(failKey, String(failCount), 300);
+        if (failCount >= 5) {
+          cache.put(lockKey, '1', 300);
+        }
+      }
+    } catch (e2) {}
+    _rmmsLogAudit_({ username: username || 'pin_guest', role: 'SYSTEM' }, 'AUTH', 'PIN_LOGIN_FAIL', 'Percobaan login PIN gagal');
+    return _rmmsErr_('PIN 6 digit tidak valid atau belum terdaftar.');
   }
-  var storedPin = String(userRow.pin_hash || '').trim();
-  if (!storedPin) {
-    return _rmmsErr_('PIN belum diaktifkan untuk akun ini. Silakan login dengan password lalu aktifkan PIN.');
-  }
-  var validPin = _rmmsPinMatchesUser_(pin, userRow);
-  if (!validPin) {
-    return _rmmsErr_('PIN 6 digit tidak sesuai.');
-  }
+
+  try {
+    if (cache) {
+      cache.remove(failKey);
+      cache.remove(lockKey);
+    }
+  } catch (e3) {}
+
+  var userRow = matches[0];
   var token = _rmmsSignSessionToken_(userRow);
   _rmmsCreateSession_(userRow, token);
-  _rmmsLogAudit_(userRow, 'AUTH', 'PIN_LOGIN', 'Login via PIN 6 digit berhasil');
+  _rmmsLogAudit_(userRow, 'AUTH', 'PIN_LOGIN', 'Login via PIN 6 digit berhasil' + (username ? '' : ' (PIN-only)'));
   return _rmmsOk_({
     user_id: userRow.user_id,
     id: userRow.user_id,
@@ -1911,6 +1968,10 @@ function _rmmsCreateUser_(data, user) {
       return _rmmsErr_('Username "' + username + '" sudah terdaftar.');
     }
   }
+  if (pin) {
+    try { _rmmsEnsureUniquePin_(pin, '', existing); }
+    catch (pinErr) { return _rmmsErr_(pinErr.message); }
+  }
 
   var newId = _rmmsNextId_('USERS', 'user_id', 'USR');
   _rmmsAppendRow_('USERS', {
@@ -2057,6 +2118,10 @@ function _rmmsSetUserPinByAdmin_(data, user) {
   if (String(target.role).toUpperCase() === 'OWNER' && user.role !== 'OWNER') {
     return _rmmsErr_('Hanya OWNER yang dapat mengubah PIN akun OWNER.');
   }
+  if (!clearPin) {
+    try { _rmmsEnsureUniquePin_(pin, target.user_id, rows); }
+    catch (pinErr) { return _rmmsErr_(pinErr.message); }
+  }
 
   _rmmsUpdateRow_('USERS', target._rowIndex, {
     pin_hash: clearPin ? '' : _rmmsHashWithSecret_(pin),
@@ -2111,6 +2176,8 @@ function _rmmsSetOwnPin_(data, user) {
   if (!_rmmsVerifyPasswordMatch_(currentPw, target.password_hash, target.username)) {
     return _rmmsErr_('Password saat ini tidak sesuai.');
   }
+  try { _rmmsEnsureUniquePin_(pin, target.user_id, rows); }
+  catch (pinErr) { return _rmmsErr_(pinErr.message); }
   _rmmsUpdateRow_('USERS', target._rowIndex, {
     pin_hash: _rmmsHashWithSecret_(pin),
     updated_at: _rmmsNowStr_()

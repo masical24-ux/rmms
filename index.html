@@ -53,7 +53,11 @@
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f6f7f9;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(16, 185, 129, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 92% 14%, rgba(245, 158, 11, 0.09) 0%, transparent 34%),
+        radial-gradient(circle at 55% 88%, rgba(6, 95, 70, 0.11) 0%, transparent 45%),
+        #eef3f1;
       color: #0f172a;
       min-width: 320px;
       min-height: 100dvh;
@@ -62,21 +66,82 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(71, 85, 105, 0.6); }
 
-    /* Clean Light Anti-Slop Auto-Hover Sidebar */
+    /* Frosted Glassmorphism System */
+    #mainContent .bg-white.rounded-2xl,
+    #mainContent .bg-white.rounded-3xl {
+      background: rgba(255, 255, 255, 0.76) !important;
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border-color: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    #mainContent .report-a4,
+    #mainContent .invoice-a4,
+    #mainContent .thermal-sheet {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .glass-popover {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Login Landscape & Frosted Card */
+    .login-landscape-bg {
+      background-color: #1c3a25;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235b7c8f'/%3E%3Cstop offset='42%25' stop-color='%239ab5b0'/%3E%3Cstop offset='72%25' stop-color='%23e8cfa6'/%3E%3Cstop offset='100%25' stop-color='%23c49d5a'/%3E%3C/linearGradient%3E%3ClinearGradient id='hill1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234c6b42'/%3E%3Cstop offset='100%25' stop-color='%23253e25'/%3E%3C/linearGradient%3E%3ClinearGradient id='hill2' x1='0' y1='0' x2='0.8' y2='1'%3E%3Cstop offset='0%25' stop-color='%237da03b'/%3E%3Cstop offset='55%25' stop-color='%234a742b'/%3E%3Cstop offset='100%25' stop-color='%231d4123'/%3E%3C/linearGradient%3E%3ClinearGradient id='hill3' x1='0' y1='0' x2='1' y2='0.7'%3E%3Cstop offset='0%25' stop-color='%2398b83a'/%3E%3Cstop offset='50%25' stop-color='%234d7b2a'/%3E%3Cstop offset='100%25' stop-color='%23163721'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='980' cy='250' r='160' fill='%23fde68a' opacity='0.28'/%3E%3Cpath d='M0,440 Q320,330 680,415 T1440,360 L1440,900 L0,900 Z' fill='url(%23hill1)' opacity='0.88'/%3E%3Cpath d='M0,510 Q410,380 860,505 T1440,470 L1440,900 L0,900 Z' fill='url(%23hill2)'/%3E%3Cpath d='M0,620 Q360,510 790,620 T1440,565 L1440,900 L0,900 Z' fill='url(%23hill3)'/%3E%3Cpath d='M0,760 Q520,670 1020,760 T1440,730 L1440,900 L0,900 Z' fill='%2314321e' opacity='0.85'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+    .login-glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(16, 40, 26, 0.42) 100%);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.46);
+      box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .login-glass-input {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+    }
+    .login-glass-input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .login-glass-input:focus {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
+    }
+
+    /* Floating Dark-Emerald Glass Sidebar */
     #sidebar {
       position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
+      top: 0.75rem;
+      bottom: 0.75rem;
+      left: 0.75rem;
       z-index: 50;
       width: min(17rem, 84vw);
-      height: 100dvh;
-      background-color: #f9fafb;
-      color: #0f172a;
-      border-right: 1px solid #e5e7eb;
+      height: calc(100dvh - 1.5rem);
+      border-radius: 1.5rem;
+      background: linear-gradient(175deg, rgba(11, 34, 24, 0.90) 0%, rgba(7, 22, 16, 0.95) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      color: #ecfdf5;
+      border: 1px solid rgba(74, 222, 128, 0.26);
+      box-shadow: 0 24px 48px -14px rgba(2, 44, 34, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -84,13 +149,13 @@
     }
     @media (min-width: 1024px) {
       #sidebar {
-        width: 4.75rem;
+        width: 4.5rem;
       }
       #sidebar:hover,
       #sidebar.sidebar-expanded,
       #sidebar:focus-within {
         width: 16.5rem;
-        box-shadow: 16px 0 38px -14px rgba(15, 23, 42, 0.16);
+        box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.6);
       }
       #sidebar .sidebar-label {
         opacity: 0;
@@ -145,8 +210,8 @@
         justify-content: space-between;
       }
       #mainWorkspace {
-        margin-left: 4.75rem;
-        width: calc(100% - 4.75rem);
+        margin-left: 5.75rem;
+        width: calc(100% - 5.75rem);
       }
     }
 
@@ -177,11 +242,13 @@
     .report-a4-table { width: 100%; border-collapse: collapse; font-size: 11px; }
     .report-a4-table th, .report-a4-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
     .report-a4-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.03em; }
-    .report-a4-table tfoot td { background: #ecfdf5; font-weight: 800; }
+      .report-a4-table tfoot td { background: #ecfdf5; font-weight: 800; }
     @media (max-width: 767px) {
       .touch-target { min-height: 44px; }
     }
     @media print {
+      .print-force-table { display: block !important; }
+      .print-hide-mobile { display: none !important; }
       body * { visibility: hidden !important; }
       #printIsolationRoot, #printIsolationRoot * { visibility: visible !important; }
       #printIsolationRoot {
@@ -202,42 +269,78 @@
       body.print-mode-80 .thermal-80 { width: 74mm !important; padding: 2mm !important; font-size: 10.5px !important; }
     }
 
-    /* Mobile Bottom Navigation */
+    /* Floating Glass Capsule Mobile Bottom Navigation */
     #mobileBottomNav { display: none; }
     @media (max-width: 1023px) {
       #mobileBottomNav {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         position: fixed;
         z-index: 35;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-        background: rgba(255, 255, 255, 0.97);
-        backdrop-filter: blur(16px);
-        border-top: 1px solid #e2e8f0;
-        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        pointer-events: none;
       }
-      #mobileBottomNav button {
+      #mobileBottomNav .mobile-glass-capsule {
+        pointer-events: auto;
+        flex: 1;
+        max-width: 420px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 5px;
+        border-radius: 9999px;
+        background: rgba(15, 42, 31, 0.74);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.36);
+        box-shadow: 0 14px 34px -10px rgba(2, 44, 34, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+      }
+      #mobileBottomNav .mobile-glass-capsule button {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
+        gap: 2px;
         min-height: 46px;
         padding: 4px 2px;
-        border-radius: 12px;
-        color: #64748b;
+        border-radius: 9999px;
+        color: rgba(236, 253, 245, 0.82);
         font-size: 10px;
         font-weight: 700;
+        transition: all 0.18s ease;
       }
-      #mobileBottomNav button.active {
-        color: #047857;
-        background: #ecfdf5;
+      #mobileBottomNav .mobile-glass-capsule button.active {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+      #mobileBottomNav .mobile-glass-circle {
+        pointer-events: auto;
+        width: 56px;
+        height: 56px;
+        border-radius: 9999px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        shrink: 0;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 700;
+        background: rgba(15, 42, 31, 0.78);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 14px 34px -10px rgba(2, 44, 34, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
       }
       #mainContent {
-        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
       }
     }
   </style>
@@ -278,8 +381,8 @@
   </div>
 
   <!-- App Modal -->
-  <div id="appModal" class="fixed inset-0 z-[70] bg-slate-900/50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div id="appModalCard" class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl border border-slate-200 my-auto overflow-hidden flex flex-col max-h-[92vh]">
+  <div id="appModal" class="fixed inset-0 z-[70] bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="appModalCard" class="bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-3xl shadow-2xl border border-white/70 my-auto overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-gradient-to-r from-emerald-800 to-emerald-700 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
@@ -299,85 +402,88 @@
     </div>
   </div>
 
-  <!-- LOGIN SCREEN (Clean Light Anti-Slop) -->
-  <div id="loginView" class="min-h-screen bg-[#f6f7f9] flex flex-col items-center justify-center p-4 sm:p-6">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] border border-slate-200/80 overflow-hidden">
-      <div class="px-6 sm:px-8 pt-7 pb-5 border-b border-slate-100 bg-white">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-[#0f3d2e] text-white flex items-center justify-center shadow-sm shrink-0">
-              <i data-lucide="wheat" class="w-6 h-6 text-emerald-200"></i>
-            </div>
-            <div>
-              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>RMMS Enterprise
-              </span>
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 mt-1">PENGGILINGAN PADI MUBAROK</h1>
-            </div>
+  <!-- LOGIN SCREEN (Glassmorphism Landscape + PIN-Only Option) -->
+  <div id="loginView" class="login-landscape-bg min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="max-w-[390px] w-full login-glass-card rounded-[28px] p-6 sm:p-8 text-white">
+      <div class="flex items-center justify-between gap-2 mb-5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0 backdrop-blur-md">
+            <i data-lucide="wheat" class="w-5 h-5 text-lime-300"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-lime-200">RMMS Enterprise</div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight truncate">Login RMMS Mubarok</h1>
           </div>
         </div>
-        <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-          Masuk untuk mengakses sistem manajemen operasional, gudang, penggilingan, dan kasir POS.
-        </p>
       </div>
-      <form id="loginForm" class="p-6 sm:p-8 space-y-4" autocomplete="off">
-        <div id="serverConnBanner" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600 flex items-center gap-2">
-          <span id="serverConnDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+      <p class="text-xs text-white/85 mb-4 leading-relaxed">
+        Selamat datang kembali, silakan masuk ke akun Penggilingan Padi Mubarok Anda.
+      </p>
+
+      <form id="loginForm" class="space-y-3.5" autocomplete="off">
+        <div id="serverConnBanner" class="px-3.5 py-2 rounded-xl bg-black/20 border border-white/25 text-[11px] font-semibold text-white/90 flex items-center gap-2">
+          <span id="serverConnDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="serverConnLabel">Memeriksa koneksi database server...</span>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Username / ID Pengguna</label>
+
+        <div id="usernameLoginField">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-white/80 mb-1">Username</label>
           <div class="relative">
-            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input id="loginUsername" type="text" value="" required autocomplete="off" autocapitalize="none" spellcheck="false" class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 outline-none transition" placeholder="Masukkan username akun Anda" />
+            <input id="loginUsername" type="text" value="" required autocomplete="off" autocapitalize="none" spellcheck="false" class="login-glass-input w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl text-sm font-semibold outline-none transition" placeholder="Username" />
+            <i data-lucide="user" class="w-4 h-4 text-white/80 absolute right-3.5 top-3.5 pointer-events-none"></i>
           </div>
         </div>
+
         <div id="passwordLoginFields">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kata Sandi</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-white/80 mb-1">Password</label>
           <div class="relative">
-            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input id="loginPassword" type="password" value="" autocomplete="new-password" class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 outline-none transition" placeholder="Masukkan password" />
+            <input id="loginPassword" type="password" value="" required autocomplete="new-password" class="login-glass-input w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl text-sm font-semibold outline-none transition" placeholder="Password" />
+            <i data-lucide="lock" class="w-4 h-4 text-white/80 absolute right-3.5 top-3.5 pointer-events-none"></i>
           </div>
         </div>
+
         <div id="pinLoginFields" class="hidden">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">PIN Login (6 digit)</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-white/80 mb-1">Masukkan 6 Digit PIN (Tanpa Username)</label>
           <div class="relative">
-            <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-sm font-bold tracking-[0.45em] text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 outline-none transition" placeholder="......" />
+            <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" class="login-glass-input w-full min-h-[50px] pl-4 pr-10 py-2.5 rounded-xl text-center text-lg font-extrabold tracking-[0.55em] outline-none transition" placeholder="......" />
+            <i data-lucide="key-round" class="w-4 h-4 text-white/80 absolute right-3.5 top-4 pointer-events-none"></i>
           </div>
+          <p class="text-[11px] text-lime-200/90 mt-1.5 text-center">Cukup masukkan 6 digit PIN pribadi Anda untuk masuk cepat.</p>
         </div>
-        <button type="submit" class="w-full min-h-[46px] py-3 rounded-xl bg-[#0f3d2e] hover:bg-emerald-950 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+
+        <button type="submit" class="w-full min-h-[48px] py-3 rounded-xl bg-gradient-to-r from-[#a3e635] via-[#22c55e] to-[#15803d] hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-950/35 transition flex items-center justify-center gap-2 mt-2">
           <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span id="loginSubmitLabel">Masuk ke Sistem RMMS</span>
+          <span id="loginSubmitLabel">Login</span>
         </button>
-        <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 font-medium">Akses cepat 6 digit?</span>
-          <button type="button" id="toggleLoginMode" class="relative z-10 min-h-[40px] px-3 cursor-pointer touch-manipulation select-none text-xs font-bold text-emerald-800 hover:text-emerald-950 rounded-xl hover:bg-emerald-50 transition" aria-controls="pinLoginFields" aria-expanded="false">Gunakan PIN 6 digit</button>
+
+        <div class="pt-2 border-t border-white/20 flex items-center justify-between gap-2 text-xs">
+          <span class="text-white/75 text-[11px]">Ganti metode masuk?</span>
+          <button type="button" id="toggleLoginMode" class="relative z-10 min-h-[38px] px-3 cursor-pointer touch-manipulation select-none font-bold text-lime-200 hover:text-white rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 transition" aria-controls="pinLoginFields" aria-expanded="false">Masuk Pakai PIN</button>
         </div>
       </form>
     </div>
-    <p class="mt-4 text-[11px] font-medium text-slate-400 text-center">Penggilingan Padi Mubarok &bull; Multi-Device ERP (HP / Tablet / Desktop)</p>
+    <p class="mt-4 text-[11px] font-semibold text-white/85 drop-shadow text-center">PENGGILINGAN PADI MUBAROK &bull; Multi-Device Glass ERP</p>
   </div>
 
   <!-- MAIN APPLICATION SHELL -->
-  <div id="appShell" class="hidden min-h-screen bg-[#f6f7f9]">
+  <div id="appShell" class="hidden min-h-screen">
     <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/45 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
-    <!-- CLEAN AUTO-HOVER SIDEBAR (COLLAPSES TO LOGO + ICONS ON DESKTOP) -->
-    <aside id="sidebar" class="-translate-x-full lg:translate-x-0">
+    <!-- FLOATING DARK-EMERALD GLASS SIDEBAR -->
+    <aside id="sidebar" class="-translate-x-[120%] lg:translate-x-0">
       <!-- Brand Header (Logo Always Visible) -->
-      <div class="p-4 border-b border-slate-200/80 flex items-center sidebar-brand-row shrink-0">
+      <div class="p-3.5 border-b border-white/10 flex items-center sidebar-brand-row shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="wheat" class="w-5 h-5 text-emerald-300"></i>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-700 flex items-center justify-center shadow-md shadow-emerald-950/50 shrink-0">
+            <i data-lucide="wheat" class="w-5 h-5 text-slate-950"></i>
           </div>
           <div class="sidebar-label min-w-0">
-            <h2 class="text-sm font-extrabold tracking-tight text-slate-900 truncate">PADI MUBAROK</h2>
-            <p class="text-[11px] text-slate-500 font-medium truncate">Rice Mill ERP v3.5</p>
+            <h2 class="text-sm font-extrabold tracking-tight text-white truncate">PADI MUBAROK</h2>
+            <p class="text-[11px] text-emerald-200/80 font-medium truncate">Rice Mill ERP v3.5</p>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-200/70" aria-label="Tutup Menu">
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-emerald-100 hover:bg-white/10" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -385,55 +491,47 @@
       <!-- Scrollable Role-Filtered Navigation Menu -->
       <nav id="sidebarNav" class="flex-1 overflow-y-auto px-2.5 py-3 space-y-1 text-xs font-medium"></nav>
 
-      <!-- Pinned Footer, PIN Security & Logout -->
-      <div class="p-2.5 border-t border-slate-200/80 bg-white/70 space-y-1.5 shrink-0">
-        <div id="backendStatusBadge" title="Terhubung: Google Sheets" class="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center lg:justify-start gap-2 text-[11px]">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="backendStatusText" class="sidebar-label text-emerald-800 font-semibold truncate">Google Sheets Aktif</span>
-        </div>
-        <button type="button" onclick="openPinSecurityModal()" title="Keamanan Akun &amp; PIN 6 Digit" class="sidebar-nav-btn w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200/80 text-xs font-semibold flex items-center gap-2.5 transition">
-          <span class="flex items-center gap-2.5 min-w-0">
-            <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-emerald-700"></i>
-            <span class="sidebar-label truncate">Keamanan &amp; PIN</span>
+      <!-- Pinned Footer: ONLY Google Sheets Status / Sync -->
+      <div class="p-2.5 border-t border-white/10 shrink-0">
+        <button type="button" onclick="refreshBootstrapData(false)" id="backendStatusBadge" title="Terhubung ke Google Sheets (Klik untuk Sinkronkan)" class="w-full px-2.5 py-2.5 rounded-xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 flex items-center justify-center lg:justify-start gap-2.5 text-[11px] transition">
+          <span class="relative flex h-2.5 w-2.5 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
           </span>
-        </button>
-        <button type="button" onclick="logout()" title="Keluar Aplikasi" class="sidebar-nav-btn w-full py-2 rounded-xl bg-rose-50/70 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-bold flex items-center gap-2.5 transition">
-          <span class="flex items-center gap-2.5 min-w-0">
-            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label truncate">Keluar Aplikasi</span>
-          </span>
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+          <span id="backendStatusText" class="sidebar-label text-emerald-100 font-semibold truncate">Google Sheets Terhubung</span>
         </button>
       </div>
     </aside>
 
     <!-- RIGHT WORKSPACE AREA -->
     <div id="mainWorkspace" class="min-h-screen flex flex-col min-w-0">
-      <!-- TOPBAR (Clean Light SaaS Header) -->
-      <header class="sticky top-0 z-30 bg-[#f6f7f9]/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 flex-1 min-w-0">
+      <!-- TOPBAR (Glassmorphism Header + Top-Right Profile/Settings/PIN/Logout Popover) -->
+      <header class="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-white/75 shadow-[0_4px_24px_-12px_rgba(15,23,42,0.08)] px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
           <!-- Global Search Pill -->
-          <div class="relative hidden md:block w-72 lg:w-80">
+          <div class="relative hidden md:block w-64 lg:w-80">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
-            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-slate-200/90 focus:border-emerald-700 text-xs outline-none shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition" />
+            <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full bg-white/80 border border-slate-200/80 focus:bg-white focus:border-emerald-700 text-xs outline-none shadow-xs transition" />
           </div>
 
-          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
 
-          <div class="min-w-0 hidden sm:block">
-            <nav class="flex items-center gap-1 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+          <div class="min-w-0">
+            <nav class="hidden sm:flex items-center gap-1 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
               <span class="truncate">RMMS Mubarok</span>
               <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
               <span id="breadcrumbModule" class="text-emerald-800 truncate">Dashboard</span>
             </nav>
-            <h1 id="pageTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate leading-tight">Dashboard Utama</h1>
+            <h1 id="pageTitle" class="text-xs sm:text-base font-extrabold text-slate-900 truncate leading-tight">Dashboard Utama</h1>
           </div>
         </div>
 
-        <!-- Unit Switcher, Role Action & Topbar User Profile -->
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="flex items-center bg-white rounded-full px-2.5 py-1 border border-slate-200/90 text-xs shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <!-- Unit Switcher, Role Action & Topbar Right Profile Popover -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center bg-white/85 rounded-full px-2 sm:px-2.5 py-1 border border-slate-200/80 text-xs shadow-xs">
             <span class="hidden xl:inline pr-1.5 text-[11px] font-semibold text-slate-400">Satuan:</span>
             <select id="globalUnitSelect" onchange="changeGlobalUnit(this.value)" aria-label="Pilih Satuan Berat" class="bg-transparent font-bold text-emerald-800 text-[11px] sm:text-xs outline-none cursor-pointer">
               <option value="kg">kg</option>
@@ -445,13 +543,36 @@
 
           <div id="topbarQuickAction"></div>
 
-          <button type="button" onclick="openPinSecurityModal()" title="Profil &amp; Keamanan Akun" class="hidden sm:flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white border border-slate-200/90 hover:border-slate-300 transition shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-            <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
-            <span class="text-left min-w-0">
-              <span id="sidebarUserName" class="block text-xs font-bold text-slate-900 truncate max-w-[130px] leading-tight">Pengguna RMMS</span>
-              <span id="sidebarUserRole" class="block text-[10px] font-semibold text-slate-500 truncate max-w-[130px] leading-tight">ROLE</span>
-            </span>
-          </button>
+          <div class="relative" id="topbarProfileWrapper">
+            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-full bg-white/90 border border-slate-200/90 hover:border-emerald-300 transition shadow-xs">
+              <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-[#0f3d2e] text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
+              <span class="hidden sm:block text-left min-w-0">
+                <span id="sidebarUserName" class="block text-xs font-bold text-slate-900 truncate max-w-[120px] leading-tight">Pengguna RMMS</span>
+                <span id="sidebarUserRole" class="block text-[10px] font-semibold text-slate-500 truncate max-w-[120px] leading-tight">ROLE</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+
+            <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
+              <div class="px-3 py-2 border-b border-slate-200/70">
+                <div id="profileMenuName" class="font-extrabold text-slate-900 truncate">Pengguna RMMS</div>
+                <div id="profileMenuRole" class="text-[10px] font-bold text-emerald-700 truncate">ROLE</div>
+              </div>
+              <button type="button" id="profileMenuSettingsBtn" onclick="closeProfileMenu(); navigate('settings')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-slate-700 font-semibold text-left transition">
+                <i data-lucide="settings" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                <span>Pengaturan &amp; Backup</span>
+              </button>
+              <button type="button" onclick="closeProfileMenu(); openPinSecurityModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-slate-700 font-semibold text-left transition">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                <span>Keamanan Akun &amp; PIN 6 Digit</span>
+              </button>
+              <div class="border-t border-slate-200/70 my-1"></div>
+              <button type="button" onclick="closeProfileMenu(); logout()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-700 font-bold text-left transition">
+                <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                <span>Keluar Aplikasi</span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -519,8 +640,7 @@
       { id: 'expenses', label: 'Biaya Operasional', icon: 'receipt', group: 'KEUANGAN', roles: ['OWNER', 'ADMIN'] },
       { id: 'reports_sales', label: 'Laporan Penjualan & Shift', icon: 'file-bar-chart', group: 'LAPORAN', roles: ['OWNER', 'ADMIN', 'KASIR'] },
       { id: 'reports_pnl', label: 'Laporan Laba Rugi', icon: 'bar-chart-3', group: 'LAPORAN', roles: ['OWNER', 'ADMIN'] },
-      { id: 'reports_prod', label: 'Laporan Produksi & Gudang', icon: 'file-spreadsheet', group: 'LAPORAN', roles: ['OWNER', 'ADMIN', 'OPERATOR_PRODUKSI'] },
-      { id: 'settings', label: 'Pengaturan & Backup', icon: 'settings', group: 'SISTEM', roles: ['OWNER', 'ADMIN'] }
+      { id: 'reports_prod', label: 'Laporan Produksi & Gudang', icon: 'file-spreadsheet', group: 'LAPORAN', roles: ['OWNER', 'ADMIN', 'OPERATOR_PRODUKSI'] }
     ];
 
     function getEmptyDataModel() {
@@ -947,25 +1067,28 @@
     function toggleLoginMode() {
       rmmsLoginMode = rmmsLoginMode === 'password' ? 'pin' : 'password';
       var pinMode = rmmsLoginMode === 'pin';
+      var usernameField = document.getElementById('usernameLoginField');
       var passwordFields = document.getElementById('passwordLoginFields');
       var pinFields = document.getElementById('pinLoginFields');
+      var usernameInput = document.getElementById('loginUsername');
       var passwordInput = document.getElementById('loginPassword');
       var pinInput = document.getElementById('loginPin');
       var toggleButton = document.getElementById('toggleLoginMode');
 
+      if (usernameField) usernameField.classList.toggle('hidden', pinMode);
       passwordFields.classList.toggle('hidden', pinMode);
       pinFields.classList.toggle('hidden', !pinMode);
+      usernameInput.required = !pinMode;
       passwordInput.required = !pinMode;
       pinInput.required = pinMode;
       passwordInput.value = '';
       pinInput.value = '';
-      document.getElementById('loginSubmitLabel').textContent = pinMode ? 'Masuk dengan PIN' : 'Masuk ke Sistem RMMS';
-      toggleButton.textContent = pinMode ? 'Kembali ke username & password' : 'Gunakan PIN 6 digit';
+      document.getElementById('loginSubmitLabel').textContent = pinMode ? 'Masuk dengan PIN' : 'Login';
+      toggleButton.textContent = pinMode ? 'Pakai Username & Password' : 'Masuk Pakai PIN';
       toggleButton.setAttribute('aria-expanded', pinMode ? 'true' : 'false');
 
-      // Fokus dipindahkan setelah field PIN terlihat agar siap langsung diketik.
       if (pinMode) window.setTimeout(function() { pinInput.focus(); }, 0);
-      else window.setTimeout(function() { passwordInput.focus(); }, 0);
+      else window.setTimeout(function() { usernameInput.focus(); }, 0);
     }
 
     // Listener langsung lebih andal daripada inline onclick pada Web App GAS/iframe.
@@ -994,13 +1117,13 @@
       var password = document.getElementById('loginPassword').value;
       var pin = document.getElementById('loginPin').value;
 
-      if (!username || (rmmsLoginMode === 'password' && !password) || (rmmsLoginMode === 'pin' && !/^\d{6}$/.test(pin))) {
-        showToast('error', rmmsLoginMode === 'pin' ? 'Username dan PIN 6 digit wajib diisi.' : 'Username dan kata sandi wajib diisi.');
+      if ((rmmsLoginMode === 'password' && (!username || !password)) || (rmmsLoginMode === 'pin' && !/^\d{6}$/.test(pin))) {
+        showToast('error', rmmsLoginMode === 'pin' ? 'Masukkan 6 digit angka PIN.' : 'Username dan kata sandi wajib diisi.');
         return;
       }
 
       var endpoint = rmmsLoginMode === 'pin' ? 'auth.pinLogin' : 'auth.login';
-      var payload = rmmsLoginMode === 'pin' ? { username: username, pin: pin } : { username: username, password: password };
+      var payload = rmmsLoginMode === 'pin' ? { pin: pin } : { username: username, password: password };
       var res = await callBackend(endpoint, payload);
 
       if (!res || !res.success || !res.data) {
@@ -1041,12 +1164,34 @@
       navigate('dashboard');
     }
 
+    function toggleProfileMenu(forceOpen) {
+      var menu = document.getElementById('topbarProfileMenu');
+      if (!menu) return;
+      var willShow = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willShow);
+    }
+
+    function closeProfileMenu() {
+      toggleProfileMenu(false);
+    }
+
+    document.addEventListener('click', function(ev) {
+      var wrap = document.getElementById('topbarProfileWrapper');
+      if (wrap && !wrap.contains(ev.target)) closeProfileMenu();
+    });
+
     function updateUserHeaderUI() {
       if (!appState.currentUser) return;
       var role = String(appState.currentUser.role || '').toUpperCase();
       var displayName = appState.currentUser.fullName || appState.currentUser.username || 'Pengguna';
       document.getElementById('sidebarUserName').textContent = displayName;
       document.getElementById('sidebarUserRole').textContent = getRoleLabel(role);
+      var pmName = document.getElementById('profileMenuName');
+      var pmRole = document.getElementById('profileMenuRole');
+      var pmSettings = document.getElementById('profileMenuSettingsBtn');
+      if (pmName) pmName.textContent = displayName;
+      if (pmRole) pmRole.textContent = getRoleLabel(role);
+      if (pmSettings) pmSettings.classList.toggle('hidden', ['OWNER', 'ADMIN'].indexOf(role) === -1);
       var avatarEl = document.getElementById('topbarUserAvatar');
       if (avatarEl) {
         var initials = String(displayName).trim().split(/\s+/).slice(0, 2).map(function(w) { return w.charAt(0).toUpperCase(); }).join('') || 'RM';
@@ -1076,9 +1221,11 @@
 
     function hasAccess(moduleId) {
       if (!appState.currentUser) return false;
+      var role = String(appState.currentUser.role || '').toUpperCase();
+      if (moduleId === 'settings') return ['OWNER', 'ADMIN'].indexOf(role) !== -1;
       var item = MENU_ITEMS.find(function(m) { return m.id === moduleId; });
       if (!item) return true;
-      return item.roles.indexOf(String(appState.currentUser.role || '').toUpperCase()) !== -1;
+      return item.roles.indexOf(role) !== -1;
     }
 
     function openPinSecurityModal() {
@@ -1142,10 +1289,10 @@
       var sb = document.getElementById('sidebar');
       var bd = document.getElementById('sidebarBackdrop');
       if (open) {
-        sb.classList.remove('-translate-x-full');
+        sb.classList.remove('-translate-x-[120%]');
         bd.classList.remove('hidden');
       } else {
-        sb.classList.add('-translate-x-full');
+        sb.classList.add('-translate-x-[120%]');
         bd.classList.add('hidden');
       }
     }
@@ -1159,17 +1306,17 @@
         if (!hasAccess(item.id)) return;
         if (item.group !== lastGroup) {
           lastGroup = item.group;
-          html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">' + item.group + '</div>';
+          html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider text-emerald-300/60 uppercase">' + item.group + '</div>';
         }
         var isActive = appState.activeModule === item.id;
         html += '<button type="button" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left ' +
-          (isActive ? 'bg-emerald-50 text-emerald-950 font-bold' : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-900') + '">' +
-          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-800"></span>' : '') +
+          (isActive ? 'bg-white/15 text-white font-bold border border-white/20 shadow-sm' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white') + '">' +
+          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-lime-300 shadow-[0_0_12px_rgba(190,242,100,0.95)]"></span>' : '') +
           '<span class="flex items-center gap-3 min-w-0">' +
-          '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-emerald-800' : 'text-slate-400') + '"></i>' +
+          '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-lime-300' : 'text-emerald-200/70') + '"></i>' +
           '<span class="sidebar-label truncate">' + escHtml(item.label) + '</span>' +
           '</span>' +
-          (item.badge ? '<span class="sidebar-label text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-800 text-white">' + item.badge + '</span>' : '') +
+          (item.badge ? '<span class="sidebar-label text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-lime-300 text-slate-950">' + item.badge + '</span>' : '') +
           '</button>';
       });
 
@@ -1206,12 +1353,14 @@
         ];
       }
 
-      var html = tabs.map(function(t) {
-        var active = appState.activeModule === t.id ? 'active' : '';
-        return '<button type="button" class="' + active + '" onclick="navigate(\'' + t.id + '\')"><i data-lucide="' + t.icon + '" class="w-4 h-4"></i><span>' + t.label + '</span></button>';
-      }).join('');
-      html += '<button type="button" onclick="toggleSidebar(true)"><i data-lucide="grid-2x2" class="w-4 h-4"></i><span>Menu</span></button>';
-      nav.innerHTML = html;
+      var capsule = '<div class="mobile-glass-capsule">' +
+        tabs.map(function(t) {
+          var active = appState.activeModule === t.id ? 'active' : '';
+          return '<button type="button" class="' + active + '" onclick="navigate(\'' + t.id + '\')"><i data-lucide="' + t.icon + '" class="w-4 h-4"></i><span>' + t.label + '</span></button>';
+        }).join('') +
+        '</div>';
+      var menuCircle = '<button type="button" class="mobile-glass-circle" onclick="toggleSidebar(true)" aria-label="Buka Menu"><i data-lucide="grid-2x2" class="w-5 h-5"></i><span>Menu</span></button>';
+      nav.innerHTML = capsule + menuCircle;
       lucide.createIcons();
     }
 
@@ -1232,10 +1381,10 @@
         OPERATOR_PRODUKSI: 'Dashboard Lantai Produksi',
         KASIR: 'Dashboard Kasir & Penjualan'
       };
-      document.getElementById('breadcrumbModule').textContent = item ? item.label : moduleId;
+      document.getElementById('breadcrumbModule').textContent = moduleId === 'settings' ? 'Pengaturan & Backup' : (item ? item.label : moduleId);
       document.getElementById('pageTitle').textContent = moduleId === 'dashboard'
         ? (roleTitlePrefix[appState.currentUser.role] || 'Dashboard Utama')
-        : (item ? item.label : moduleId);
+        : (moduleId === 'settings' ? 'Pengaturan & Backup' : (item ? item.label : moduleId));
 
       Object.keys(chartInstances).forEach(function(k) {
         try { chartInstances[k].destroy(); } catch (e) {}
@@ -1757,7 +1906,26 @@
         '<button onclick="setMarketFilterMode(\'NAIK\')" class="px-3 py-1.5 rounded-xl font-bold ' + (mode === 'NAIK' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-rose-700') + '">Harga Naik Hari Ini (' + lpg.risingCount + ')</button>' +
         '</div></div>' +
 
-        '<div class="overflow-x-auto"><table class="w-full text-xs text-left">' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (filteredRegions.map(function(r) {
+          var diffMub = r.gkp - mub.gkp;
+          var isPringsewu = r.code === 'LPG-PSW';
+          return '<div class="p-3.5 space-y-2 ' + (isPringsewu ? 'bg-emerald-50/50' : '') + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-bold text-slate-900 text-xs flex flex-wrap items-center gap-1.5">' + escHtml(r.name) + (isPringsewu ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">LOKAL</span>' : '') + '</div><p class="text-[11px] text-slate-500 mt-0.5 leading-snug">' + escHtml(r.sentra) + '</p></div>' +
+            '<div class="shrink-0">' + renderDeltaBadge(r.gkpDelta) + '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100/80 text-[11px]">' +
+            '<div><span class="text-[10px] text-slate-400 block">GKP Petani</span><strong class="text-slate-900 tabular-nums">' + formatRupiah(r.gkp) + '</strong></div>' +
+            '<div><span class="text-[10px] text-slate-400 block">GKG Giling</span><strong class="text-emerald-700 tabular-nums">' + formatRupiah(r.gkg) + '</strong></div>' +
+            '<div class="text-right"><span class="text-[10px] text-slate-400 block">vs Mubarok</span><strong class="tabular-nums ' + (diffMub > 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + (diffMub >= 0 ? '+' : '') + formatRupiah(diffMub) + '</strong></div>' +
+            '</div>' +
+            '<div class="text-[10px] text-slate-400 leading-snug">' + escHtml(r.source) + '</div>' +
+            '</div>';
+        }).join('') || '<div class="p-6 text-center text-xs text-slate-400">Tidak ada wilayah Lampung yang cocok dengan filter</div>') +
+        '</div>' +
+
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left">' +
         '<thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
         '<th class="px-4 py-3">Kabupaten / Kota Lampung</th>' +
         '<th class="px-4 py-3">Sentra Kecamatan Penghasil</th>' +
@@ -1931,7 +2099,28 @@
         '<div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 justify-between">' +
         '<input type="text" data-focus-key="table:purchases" value="' + escHtml(currentQuery) + '" oninput="updateTableQuery(\'purchases\', this.value)" placeholder="Cari nomor nota, jenis gabah, supplier..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-emerald-500" />' +
         '<div class="text-xs text-slate-500 self-center">Klik cetak 58mm / 80mm / A4 pada nota pembelian</div></div>' +
-        '<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (meta.items.map(function(p) {
+          var sup = appState.data.suppliers.find(function(s) { return s.id === p.supplierId; });
+          var supDisplay = p.supplierName || (sup ? sup.name : p.supplierId) || '-';
+          var prod = getProductById(p.productId);
+          return '<div class="p-4 space-y-2.5 text-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-slate-900">' + escHtml(p.id) + '</div><div class="text-[11px] text-slate-500">' + escHtml(p.date) + ' &bull; KA ' + p.moisture + '%</div></div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + (p.paymentMethod === 'KREDIT' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + '">' + escHtml(p.paymentMethod) + '</span>' +
+            '</div>' +
+            '<div><div class="font-bold text-slate-900">' + escHtml(supDisplay) + '</div><div class="text-[11px] text-slate-500">' + escHtml(prod.name) + (p.variety ? ' &bull; ' + escHtml(p.variety) : '') + (p.lotCode ? ' &bull; ' + escHtml(p.lotCode) : '') + '</div></div>' +
+            '<div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">' +
+            '<div><span class="text-[10px] text-slate-400 block">Berat Netto</span><strong class="text-emerald-700 tabular-nums">' + formatWeight(p.netto) + '</strong><div class="text-[10px] text-slate-400">' + formatNumber(p.bruto) + ' - ' + formatNumber(p.tara) + ' kg</div></div>' +
+            '<div class="text-right"><span class="text-[10px] text-slate-400 block">Total Perolehan</span><strong class="text-slate-900 tabular-nums">' + formatRupiah(p.totalAmount) + '</strong><div class="text-[10px] text-slate-400">' + formatRupiah(p.pricePerKg) + '/kg</div></div>' +
+            '</div>' +
+            '<div class="flex items-center justify-end gap-2 pt-1">' +
+            '<button onclick="openPurchaseReceiptModal(\'' + escAttrJs(p.id) + '\', \'80\')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[11px]">Cetak Struk</button>' +
+            (p.status === 'POSTED' ? '<button onclick="voidPurchase(\'' + escAttrJs(p.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">Batal</button>' : '<span class="text-rose-500 font-bold text-[11px]">VOID</span>') +
+            '</div></div>';
+        }).join('') || '<div class="p-6 text-center text-xs text-slate-400">Belum ada data pembelian gabah</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
         '<th onclick="toggleTableSort(\'purchases\', \'date\')" class="px-4 py-3 cursor-pointer">No. Nota &amp; Tgl</th>' +
         '<th class="px-4 py-3">Supplier / Petani</th><th class="px-4 py-3">Jenis Gabah &amp; Lot</th>' +
         '<th onclick="toggleTableSort(\'purchases\', \'netto\')" class="px-4 py-3 text-right cursor-pointer">Bruto / Tara / Netto</th>' +
@@ -2365,7 +2554,24 @@
         '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden mt-4">' +
         '<div class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-900">Kartu Stok &amp; Riwayat Pergerakan Barang</h3>' +
         '<input type="text" data-focus-key="table:stockLedger" value="' + escHtml(currentQuery) + '" oninput="updateTableQuery(\'stockLedger\', this.value)" placeholder="Filter referensi / produk / lot..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-emerald-500" /></div>' +
-        '<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (meta.items.map(function(l) {
+          var prod = getProductById(l.productId);
+          return '<div class="p-3.5 space-y-1.5 text-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-slate-900">' + escHtml(l.refId) + '</div><div class="text-[10px] text-slate-400">' + escHtml(l.timestamp) + '</div></div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + (l.type === 'IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escHtml(l.type) + '</span>' +
+            '</div>' +
+            '<div class="font-bold text-slate-800">' + escHtml(prod.name) + (l.lotCode || l.rackBlock ? ' <span class="text-[10px] font-mono text-slate-500">(' + escHtml(l.rackBlock || '') + ' ' + escHtml(l.lotCode || '') + ')</span>' : '') + '</div>' +
+            '<div class="flex items-center justify-between pt-1.5 border-t border-slate-100">' +
+            '<span class="font-bold tabular-nums ' + (l.qtyIn > 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (l.qtyIn > 0 ? '+' + formatWeight(l.qtyIn) : '-' + formatWeight(l.qtyOut)) + '</span>' +
+            '<span class="text-slate-600">Saldo: <strong class="text-slate-900 tabular-nums">' + formatWeight(l.balance) + '</strong></span>' +
+            '</div>' +
+            (l.note ? '<div class="text-[11px] text-slate-500 leading-snug">' + escHtml(l.note) + '</div>' : '') +
+            '</div>';
+        }).join('') || '<div class="p-6 text-center text-xs text-slate-400">Belum ada riwayat mutasi stok</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
         '<th onclick="toggleTableSort(\'stockLedger\', \'timestamp\')" class="px-4 py-3 cursor-pointer">Waktu &amp; Ref</th><th class="px-4 py-3">Produk &amp; Lot</th><th class="px-4 py-3 text-center">Jenis</th><th class="px-4 py-3 text-right">Masuk</th><th class="px-4 py-3 text-right">Keluar</th><th class="px-4 py-3 text-right">Saldo Akhir</th><th class="px-4 py-3">Keterangan</th>' +
         '</tr></thead><tbody class="divide-y divide-slate-100">' +
         (meta.items.map(function(l) {
@@ -2950,7 +3156,30 @@
         '<div><h2 class="text-base font-extrabold text-slate-900">Tiket Giling &amp; Rendemen Penggilingan</h2><p class="text-xs text-slate-500">Hubungkan lot gabah keluar mesin dengan hasil beras, menir, dedak, sekam &amp; susut otomatis.</p></div>' +
         '<button onclick="openProductionModal()" class="touch-target px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"><i data-lucide="plus" class="w-4 h-4"></i> Input Tiket Giling</button>' +
         '</div>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs text-left">' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (list.map(function(b) {
+          return '<div class="p-4 space-y-2.5 text-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-slate-900">' + escHtml(b.id) + '</div><div class="text-[11px] text-slate-500">' + escHtml(b.date) + (b.lotCode ? ' &bull; ' + escHtml(b.lotCode) : '') + '</div></div>' +
+            '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] shrink-0">Rendemen ' + b.yieldBeras.toFixed(1) + '%</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-100">' +
+            '<div><span class="text-[10px] text-slate-400 block">Gabah Masuk</span><strong class="text-slate-900 tabular-nums">' + formatWeight(b.gabahInput) + '</strong></div>' +
+            '<div class="text-right"><span class="text-[10px] text-slate-400 block">Hasil Beras</span><strong class="text-emerald-700 tabular-nums">' + formatWeight(b.outputs.berasQty) + '</strong></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-50/80 p-2.5 rounded-xl">' +
+            '<div><span class="text-[10px] text-slate-400 block">Menir</span><span class="font-semibold tabular-nums">' + formatWeight(b.outputs.menirQty || 0) + '</span></div>' +
+            '<div><span class="text-[10px] text-slate-400 block">Dedak / Sekam</span><span class="font-semibold tabular-nums">' + formatNumber(b.outputs.dedakQty) + ' / ' + formatNumber(b.outputs.sekamQty) + ' kg</span></div>' +
+            '<div class="text-right"><span class="text-[10px] text-slate-400 block">Susut</span><span class="font-bold text-rose-600 tabular-nums">' + b.shrinkagePct.toFixed(1) + '%</span></div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between pt-1">' +
+            '<span class="text-[11px] text-slate-500">Total Biaya: <strong class="text-slate-900 tabular-nums">' + formatRupiah(b.totalProductionCost) + '</strong></span>' +
+            '<span class="text-[11px] font-bold text-emerald-700 tabular-nums">HPP ' + formatRupiah(b.costAllocation.berasHpp) + '/kg</span>' +
+            '</div></div>';
+        }).join('') || '<div class="p-6 text-center text-xs text-slate-400">Belum ada catatan tiket penggilingan</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left">' +
         '<thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Tiket / Lot &amp; Tgl</th><th class="px-4 py-3 text-right">Gabah Masuk</th><th class="px-4 py-3 text-right">Beras (Rendemen)</th><th class="px-4 py-3 text-right">Menir</th><th class="px-4 py-3 text-right">Dedak</th><th class="px-4 py-3 text-right">Sekam</th><th class="px-4 py-3 text-right">Susut</th><th class="px-4 py-3 text-right">Total Biaya &amp; HPP</th></tr></thead>' +
         '<tbody class="divide-y divide-slate-100">' +
         (list.map(function(b) {
@@ -3190,28 +3419,37 @@
           : '<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Mode Baca (Hanya Owner/Admin dapat mengubah)</span>') +
         '</div>' +
 
-        '<div class="overflow-x-auto"><table class="w-full text-xs text-left">' +
-        '<thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr>' +
-        '<th class="px-4 py-3">Kategori</th>' +
-        '<th class="px-4 py-3">Nama Produk</th>' +
-        '<th class="px-4 py-3 text-right">HPP / Modal Rata-rata</th>' +
-        '<th class="px-4 py-3 text-right">Harga Jual / kg (Rp)</th>' +
-        '<th class="px-4 py-3 text-right">Estimasi Margin</th>' +
-        '<th class="px-4 py-3 text-right">Batas Stok Minimum (kg)</th>' +
-        '</tr></thead><tbody class="divide-y divide-slate-100">' +
+        '<div class="hidden md:grid md:grid-cols-12 gap-3 px-4 py-2.5 rounded-xl bg-slate-50/90 border border-slate-200 text-[11px] font-bold uppercase text-slate-500">' +
+        '<div class="md:col-span-4">Kategori &amp; Nama Produk</div>' +
+        '<div class="md:col-span-2 text-right">HPP Rata-rata</div>' +
+        '<div class="md:col-span-2 text-right">Harga Jual / kg</div>' +
+        '<div class="md:col-span-2 text-right">Estimasi Margin</div>' +
+        '<div class="md:col-span-2 text-right">Stok Min (kg)</div>' +
+        '</div>' +
+        '<div class="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden bg-white/70">' +
         d.products.map(function(p) {
           var marginRp = p.sellPrice - p.avgCost;
           var marginPct = p.sellPrice > 0 ? (marginRp / p.sellPrice) * 100 : 0;
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">' + escHtml(p.category) + '</span></td>' +
-            '<td class="px-4 py-3 font-bold text-slate-900">' + escHtml(p.name) + '</td>' +
-            '<td class="px-4 py-3 text-right font-mono font-semibold text-slate-600 tabular-nums">' + formatRupiah(p.avgCost) + '/kg</td>' +
-            '<td class="px-4 py-3 text-right"><input type="number" min="0" data-price-id="' + escHtml(p.id) + '" data-cost="' + p.avgCost + '" value="' + p.sellPrice + '" ' + (!canEditPricing ? 'disabled' : '') + ' oninput="previewProductMarginRow(this)" class="w-36 px-3 py-1.5 rounded-xl border border-slate-300 text-right font-bold tabular-nums focus:border-emerald-500 outline-none disabled:bg-slate-100" /></td>' +
-            '<td id="margin-preview-' + escHtml(p.id) + '" class="px-4 py-3 text-right font-bold tabular-nums ' + (marginPct < 10 ? 'text-rose-600' : 'text-emerald-700') + '">' + formatRupiah(marginRp) + ' (' + marginPct.toFixed(1) + '%)</td>' +
-            '<td class="px-4 py-3 text-right"><input type="number" min="0" data-minstock-id="' + escHtml(p.id) + '" value="' + p.minStock + '" ' + (!canEditPricing ? 'disabled' : '') + ' class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 text-right font-bold tabular-nums focus:border-emerald-500 outline-none disabled:bg-slate-100" /></td>' +
-            '</tr>';
+          return '<div class="p-3.5 md:px-4 md:py-3 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-3 items-center text-xs hover:bg-slate-50/70">' +
+            '<div class="md:col-span-4 min-w-0 flex items-center justify-between md:block gap-2">' +
+            '<div class="min-w-0"><span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">' + escHtml(p.category) + '</span>' +
+            '<div class="font-bold text-slate-900 mt-1">' + escHtml(p.name) + '</div></div>' +
+            '<div class="md:hidden text-right shrink-0"><span class="text-[10px] text-slate-400 block">HPP</span><strong class="font-mono text-slate-700 tabular-nums">' + formatRupiah(p.avgCost) + '</strong></div>' +
+            '</div>' +
+            '<div class="hidden md:block md:col-span-2 text-right font-mono font-semibold text-slate-600 tabular-nums">' + formatRupiah(p.avgCost) + '/kg</div>' +
+            '<div class="grid grid-cols-2 md:contents gap-2.5">' +
+            '<div class="md:col-span-2"><label class="block md:hidden text-[10px] font-bold text-slate-500 mb-1">Harga Jual / kg (Rp)</label>' +
+            '<input type="number" min="0" data-price-id="' + escHtml(p.id) + '" data-cost="' + p.avgCost + '" value="' + p.sellPrice + '" ' + (!canEditPricing ? 'disabled' : '') + ' oninput="previewProductMarginRow(this)" class="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold tabular-nums focus:border-emerald-500 outline-none disabled:bg-slate-100" /></div>' +
+            '<div class="md:col-span-2 md:order-last"><label class="block md:hidden text-[10px] font-bold text-slate-500 mb-1">Stok Minimum (kg)</label>' +
+            '<input type="number" min="0" data-minstock-id="' + escHtml(p.id) + '" value="' + p.minStock + '" ' + (!canEditPricing ? 'disabled' : '') + ' class="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold tabular-nums focus:border-emerald-500 outline-none disabled:bg-slate-100" /></div>' +
+            '</div>' +
+            '<div class="md:col-span-2 flex items-center justify-between md:block md:text-right pt-1 md:pt-0 border-t md:border-t-0 border-slate-100">' +
+            '<span class="md:hidden text-[10px] font-semibold text-slate-500">Estimasi Margin:</span>' +
+            '<span id="margin-preview-' + escHtml(p.id) + '" class="font-bold tabular-nums ' + (marginPct < 10 ? 'text-rose-600' : 'text-emerald-700') + '">' + formatRupiah(marginRp) + ' (' + marginPct.toFixed(1) + '%)</span>' +
+            '</div>' +
+            '</div>';
         }).join('') +
-        '</tbody></table></div></div>' +
+        '</div></div>' +
 
         '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
         '<div class="px-5 py-3.5 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Riwayat Perubahan HPP per Batch Produksi</h3></div>' +
@@ -4224,7 +4462,25 @@
             '</div>';
         }).join('') +
         '</div>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="px-5 py-3.5 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Mutasi Jurnal Kas &amp; Bank</h3></div><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Tanggal &amp; Ref</th><th class="px-4 py-3">Akun</th><th class="px-4 py-3 text-center">Arus</th><th class="px-4 py-3 text-right">Nominal</th><th class="px-4 py-3">Keterangan</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="px-4 sm:px-5 py-3.5 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Mutasi Jurnal Kas &amp; Bank</h3></div>' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (d.cashLedger.map(function(c) {
+          var acc = d.accounts.find(function(a) { return a.id === c.accountId; });
+          var isIn = c.type === 'IN';
+          return '<div class="p-4 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(c.refId) + '</div><div class="text-[11px] text-slate-400">' + escHtml(c.date) + '</div></div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + escHtml(c.type) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 text-xs">' +
+            '<span class="font-semibold text-slate-700 truncate">' + escHtml(acc ? acc.name : c.accountId) + '</span>' +
+            '<span class="shrink-0 font-extrabold tabular-nums ' + (isIn ? 'text-emerald-700' : 'text-rose-700') + '">' + (isIn ? '+' : '-') + formatRupiah(c.amount) + '</span>' +
+            '</div>' +
+            (c.note ? '<div class="text-[11px] text-slate-600 bg-slate-50/70 rounded-xl px-3 py-2 break-words">' + escHtml(c.note) + '</div>' : '') +
+            '</div>';
+        }).join('') || '<div class="px-4 py-6 text-center text-xs text-slate-400">Belum ada mutasi kas/bank</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Tanggal &amp; Ref</th><th class="px-4 py-3">Akun</th><th class="px-4 py-3 text-center">Arus</th><th class="px-4 py-3 text-right">Nominal</th><th class="px-4 py-3">Keterangan</th></tr></thead><tbody class="divide-y divide-slate-100">' +
         (d.cashLedger.map(function(c) {
           var acc = d.accounts.find(function(a) { return a.id === c.accountId; });
           return '<tr class="hover:bg-slate-50"><td class="px-4 py-2.5"><div class="font-mono font-bold">' + escHtml(c.refId) + '</div><div class="text-[10px] text-slate-400">' + escHtml(c.date) + '</div></td><td class="px-4 py-2.5 font-semibold">' + escHtml(acc ? acc.name : c.accountId) + '</td><td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' + (c.type === 'IN' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + escHtml(c.type) + '</span></td><td class="px-4 py-2.5 text-right font-bold tabular-nums ' + (c.type === 'IN' ? 'text-emerald-700' : 'text-rose-700') + '">' + (c.type === 'IN' ? '+' : '-') + formatRupiah(c.amount) + '</td><td class="px-4 py-2.5 text-slate-600">' + escHtml(c.note) + '</td></tr>';
@@ -4285,7 +4541,23 @@
       var list = appState.data.receivables;
       container.innerHTML =
         '<div><h2 class="text-base font-extrabold text-slate-900">Piutang Pelanggan</h2><p class="text-xs text-slate-500">Daftar tagihan penjualan tempo/kredit yang belum lunas.</p></div>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Invoice</th><th class="px-4 py-3">Pelanggan</th><th class="px-4 py-3">Jatuh Tempo</th><th class="px-4 py-3 text-right">Total Tagihan</th><th class="px-4 py-3 text-right">Sisa Piutang</th><th class="px-4 py-3 text-center">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (list.map(function(r) {
+          return '<div class="p-4 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(r.invoiceId) + '</div><div class="text-sm font-bold text-slate-800 mt-0.5">' + escHtml(r.customerName) + '</div><div class="text-[11px] text-slate-400">Jatuh tempo: ' + escHtml(r.dueDate) + '</div></div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (r.balance === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escHtml(r.status) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-xs bg-slate-50/70 rounded-xl p-2.5">' +
+            '<div><div class="text-[10px] text-slate-400 font-semibold uppercase">Total Tagihan</div><div class="font-bold text-slate-700 tabular-nums mt-0.5">' + formatRupiah(r.totalAmount) + '</div></div>' +
+            '<div class="text-right"><div class="text-[10px] text-slate-400 font-semibold uppercase">Sisa Piutang</div><div class="font-extrabold text-amber-700 tabular-nums mt-0.5">' + formatRupiah(r.balance) + '</div></div>' +
+            '</div>' +
+            (r.balance > 0 ? '<button onclick="openSettleDebtModal(\'RECEIVABLE\', \'' + escAttrJs(r.id) + '\', ' + r.balance + ')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Terima Pembayaran</button>' : '<div class="text-center text-[11px] font-bold text-emerald-700 py-1">LUNAS</div>') +
+            '</div>';
+        }).join('') || '<div class="px-4 py-8 text-center text-xs text-slate-400">Tidak ada data piutang</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Invoice</th><th class="px-4 py-3">Pelanggan</th><th class="px-4 py-3">Jatuh Tempo</th><th class="px-4 py-3 text-right">Total Tagihan</th><th class="px-4 py-3 text-right">Sisa Piutang</th><th class="px-4 py-3 text-center">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
         (list.map(function(r) {
           return '<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-mono font-bold">' + escHtml(r.invoiceId) + '</td><td class="px-4 py-3 font-bold">' + escHtml(r.customerName) + '</td><td class="px-4 py-3">' + escHtml(r.dueDate) + '</td><td class="px-4 py-3 text-right tabular-nums">' + formatRupiah(r.totalAmount) + '</td><td class="px-4 py-3 text-right font-bold text-amber-700 tabular-nums">' + formatRupiah(r.balance) + '</td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (r.balance === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escHtml(r.status) + '</span></td><td class="px-4 py-3 text-center">' + (r.balance > 0 ? '<button onclick="openSettleDebtModal(\'RECEIVABLE\', \'' + escAttrJs(r.id) + '\', ' + r.balance + ')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Terima Bayar</button>' : '<span class="text-emerald-700 font-bold">LUNAS</span>') + '</td></tr>';
         }).join('') || '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data piutang</td></tr>') +
@@ -4296,7 +4568,28 @@
       var list = appState.data.payables;
       container.innerHTML =
         '<div><h2 class="text-base font-extrabold text-slate-900">Utang Pembelian Gabah (Supplier)</h2><p class="text-xs text-slate-500">Tagihan pembelian gabah kredit kepada petani/pengepul.</p></div>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Nota Pembelian</th><th class="px-4 py-3">Supplier</th><th class="px-4 py-3">Jatuh Tempo</th><th class="px-4 py-3 text-right">Total Tagihan</th><th class="px-4 py-3 text-right">Sisa Utang</th><th class="px-4 py-3 text-center">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (list.map(function(p) {
+          var isVoid = String(p.status || '').toUpperCase() === 'VOID';
+          var statusClass = isVoid ? 'bg-slate-200 text-slate-700' : (p.balance === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+          var actionBlock = isVoid
+            ? '<div class="text-center text-[11px] font-bold text-slate-500 py-1">DIBATALKAN</div>'
+            : (p.balance > 0 ? '<button onclick="openSettleDebtModal(\'PAYABLE\', \'' + escAttrJs(p.id) + '\', ' + p.balance + ')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Bayar Utang</button>' : '<div class="text-center text-[11px] font-bold text-emerald-700 py-1">LUNAS</div>');
+          return '<div class="p-4 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(p.purchaseId) + '</div><div class="text-sm font-bold text-slate-800 mt-0.5">' + escHtml(p.supplierName) + '</div><div class="text-[11px] text-slate-400">Jatuh tempo: ' + escHtml(p.dueDate) + '</div></div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + statusClass + '">' + escHtml(p.status) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-xs bg-slate-50/70 rounded-xl p-2.5">' +
+            '<div><div class="text-[10px] text-slate-400 font-semibold uppercase">Total Tagihan</div><div class="font-bold text-slate-700 tabular-nums mt-0.5">' + formatRupiah(p.totalAmount) + '</div></div>' +
+            '<div class="text-right"><div class="text-[10px] text-slate-400 font-semibold uppercase">Sisa Utang</div><div class="font-extrabold text-rose-700 tabular-nums mt-0.5">' + formatRupiah(p.balance) + '</div></div>' +
+            '</div>' +
+            actionBlock +
+            '</div>';
+        }).join('') || '<div class="px-4 py-8 text-center text-xs text-slate-400">Tidak ada data utang supplier</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">Nota Pembelian</th><th class="px-4 py-3">Supplier</th><th class="px-4 py-3">Jatuh Tempo</th><th class="px-4 py-3 text-right">Total Tagihan</th><th class="px-4 py-3 text-right">Sisa Utang</th><th class="px-4 py-3 text-center">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
         (list.map(function(p) {
           var isVoid = String(p.status || '').toUpperCase() === 'VOID';
           var statusClass = isVoid ? 'bg-slate-200 text-slate-700' : (p.balance === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
@@ -4352,9 +4645,26 @@
       container.innerHTML =
         '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
         '<div><h2 class="text-base font-extrabold text-slate-900">Biaya Operasional Penggilingan</h2><p class="text-xs text-slate-500">Pencatatan biaya transportasi, listrik, gaji, kemasan &amp; operasional.</p></div>' +
-        '<button onclick="openAddExpenseModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Catat Biaya Baru</button>' +
+        '<button onclick="openAddExpenseModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Catat Biaya Baru</button>' +
         '</div>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">ID &amp; Tanggal</th><th class="px-4 py-3">Kategori Biaya</th><th class="px-4 py-3">Sumber Dana</th><th class="px-4 py-3 text-right">Nominal</th><th class="px-4 py-3">Keterangan</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+        '<div class="md:hidden divide-y divide-slate-100">' +
+        (d.expenses.map(function(e) {
+          var acc = d.accounts.find(function(a) { return a.id === e.accountId; });
+          return '<div class="p-4 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(e.id) + '</div><div class="text-[11px] text-slate-400">' + escHtml(e.date) + '</div></div>' +
+            '<span class="shrink-0 font-extrabold text-sm text-rose-700 tabular-nums">' + formatRupiah(e.amount) + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<span class="font-bold text-slate-800">' + escHtml(e.category) + '</span>' +
+            '<span class="text-[11px] text-slate-500 font-semibold">' + escHtml(acc ? acc.name : e.accountId) + '</span>' +
+            '</div>' +
+            (e.note ? '<div class="text-[11px] text-slate-600 bg-slate-50/70 rounded-xl px-3 py-2 break-words">' + escHtml(e.note) + '</div>' : '') +
+            '</div>';
+        }).join('') || '<div class="px-4 py-8 text-center text-xs text-slate-400">Belum ada biaya operasional tercatat</div>') +
+        '</div>' +
+        '<div class="hidden md:block overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200"><tr><th class="px-4 py-3">ID &amp; Tanggal</th><th class="px-4 py-3">Kategori Biaya</th><th class="px-4 py-3">Sumber Dana</th><th class="px-4 py-3 text-right">Nominal</th><th class="px-4 py-3">Keterangan</th></tr></thead><tbody class="divide-y divide-slate-100">' +
         (d.expenses.map(function(e) {
           var acc = d.accounts.find(function(a) { return a.id === e.accountId; });
           return '<tr class="hover:bg-slate-50"><td class="px-4 py-3"><div class="font-mono font-bold">' + escHtml(e.id) + '</div><div class="text-[10px] text-slate-400">' + escHtml(e.date) + '</div></td><td class="px-4 py-3 font-bold">' + escHtml(e.category) + '</td><td class="px-4 py-3">' + escHtml(acc ? acc.name : e.accountId) + '</td><td class="px-4 py-3 text-right font-bold text-rose-700 tabular-nums">' + formatRupiah(e.amount) + '</td><td class="px-4 py-3 text-slate-600">' + escHtml(e.note) + '</td></tr>';
@@ -4486,19 +4796,44 @@
         '</div>' +
 
         '<div><h4 class="font-extrabold text-slate-900 uppercase text-[11px] mb-2">1. Produk Terlaris Periode Ini</h4>' +
-        '<table class="report-a4-table"><thead><tr><th>Produk</th><th class="text-right">Total Terjual (kg)</th><th class="text-right">Total Omzet</th><th class="text-right">Kontribusi</th></tr></thead><tbody>' +
+        '<div class="md:hidden print-hide-mobile space-y-2 mb-3">' +
+        (topProds.map(function(tp) {
+          var pct = totalSales > 0 ? ((tp.omzet / totalSales) * 100).toFixed(1) : '0.0';
+          return '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">' +
+            '<div class="flex items-start justify-between gap-2"><div class="font-bold text-slate-900 text-xs">' + escHtml(tp.name) + '</div><span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">' + pct + '%</span></div>' +
+            '<div class="flex items-center justify-between text-[11px] text-slate-600"><span>Terjual: <strong class="tabular-nums text-slate-800">' + formatNumber(tp.qty) + ' kg</strong></span><span class="font-extrabold text-emerald-700 tabular-nums">' + formatRupiah(tp.omzet) + '</span></div>' +
+            '</div>';
+        }).join('') || '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-400">Belum ada data penjualan pada periode ini</div>') +
+        '</div>' +
+        '<div class="hidden md:block print-force-table overflow-x-auto"><table class="report-a4-table"><thead><tr><th>Produk</th><th class="text-right">Total Terjual (kg)</th><th class="text-right">Total Omzet</th><th class="text-right">Kontribusi</th></tr></thead><tbody>' +
         (topProds.map(function(tp) {
           var pct = totalSales > 0 ? ((tp.omzet / totalSales) * 100).toFixed(1) : '0.0';
           return '<tr><td class="font-semibold">' + escHtml(tp.name) + '</td><td class="text-right tabular-nums">' + formatNumber(tp.qty) + ' kg</td><td class="text-right font-bold tabular-nums">' + formatRupiah(tp.omzet) + '</td><td class="text-right tabular-nums">' + pct + '%</td></tr>';
         }).join('') || '<tr><td colspan="4" class="text-center text-slate-400">Belum ada data penjualan pada periode ini</td></tr>') +
-        '</tbody><tfoot><tr><td>TOTAL</td><td class="text-right tabular-nums">' + formatNumber(topProds.reduce(function(a, b) { return a + b.qty; }, 0)) + ' kg</td><td class="text-right tabular-nums">' + formatRupiah(totalSales) + '</td><td class="text-right">100%</td></tr></tfoot></table></div>' +
+        '</tbody><tfoot><tr><td>TOTAL</td><td class="text-right tabular-nums">' + formatNumber(topProds.reduce(function(a, b) { return a + b.qty; }, 0)) + ' kg</td><td class="text-right tabular-nums">' + formatRupiah(totalSales) + '</td><td class="text-right">100%</td></tr></tfoot></table></div></div>' +
 
         '<div><h4 class="font-extrabold text-slate-900 uppercase text-[11px] mb-2">2. Rekap Shift Kasir</h4>' +
-        '<table class="report-a4-table"><thead><tr><th>Shift &amp; Kasir</th><th>Waktu Buka - Tutup</th><th class="text-right">Modal Awal</th><th class="text-right">Kas Sistem</th><th class="text-right">Kas Fisik</th><th class="text-right">Selisih</th><th class="text-center print:hidden">Cetak</th></tr></thead><tbody>' +
+        '<div class="md:hidden print-hide-mobile space-y-2.5">' +
+        ((d.shifts || []).slice(0, 15).map(function(sh) {
+          return '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(sh.id) + '</div><div class="text-xs font-semibold text-slate-700">' + escHtml(sh.cashierName || sh.cashierUsername) + '</div></div>' +
+            '<button type="button" onclick="printShiftReport(\'' + escAttrJs(sh.id) + '\')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[10px]">Cetak A4</button>' +
+            '</div>' +
+            '<div class="text-[11px] text-slate-500">Buka: ' + escHtml(sh.openedAt) + ' &bull; Tutup: ' + escHtml(sh.closedAt || 'MASIH AKTIF') + '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-[11px] bg-white/80 rounded-lg p-2 border border-slate-200/70">' +
+            '<div><span class="text-slate-400">Modal Awal:</span> <strong class="tabular-nums block">' + formatRupiah(sh.openingCash) + '</strong></div>' +
+            '<div><span class="text-slate-400">Kas Sistem:</span> <strong class="tabular-nums block">' + formatRupiah(sh.expectedCash) + '</strong></div>' +
+            '<div><span class="text-slate-400">Kas Fisik:</span> <strong class="tabular-nums block">' + formatRupiah(sh.actualCash) + '</strong></div>' +
+            '<div><span class="text-slate-400">Selisih:</span> <strong class="tabular-nums block ' + (sh.variance < 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + formatRupiah(sh.variance) + '</strong></div>' +
+            '</div></div>';
+        }).join('') || '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-400">Belum ada catatan shift kasir</div>') +
+        '</div>' +
+        '<div class="hidden md:block print-force-table overflow-x-auto"><table class="report-a4-table"><thead><tr><th>Shift &amp; Kasir</th><th>Waktu Buka - Tutup</th><th class="text-right">Modal Awal</th><th class="text-right">Kas Sistem</th><th class="text-right">Kas Fisik</th><th class="text-right">Selisih</th><th class="text-center print:hidden">Cetak</th></tr></thead><tbody>' +
         ((d.shifts || []).slice(0, 15).map(function(sh) {
           return '<tr><td><strong>' + escHtml(sh.id) + '</strong> (' + escHtml(sh.cashierName || sh.cashierUsername) + ')</td><td>' + escHtml(sh.openedAt) + '<br>' + escHtml(sh.closedAt || 'MASIH AKTIF') + '</td><td class="text-right tabular-nums">' + formatRupiah(sh.openingCash) + '</td><td class="text-right tabular-nums">' + formatRupiah(sh.expectedCash) + '</td><td class="text-right tabular-nums">' + formatRupiah(sh.actualCash) + '</td><td class="text-right font-bold tabular-nums ' + (sh.variance < 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + formatRupiah(sh.variance) + '</td><td class="text-center print:hidden"><button type="button" onclick="printShiftReport(\'' + escAttrJs(sh.id) + '\')" class="px-2 py-1 rounded bg-slate-800 text-white font-bold text-[10px]">A4</button></td></tr>';
         }).join('') || '<tr><td colspan="7" class="text-center text-slate-400">Belum ada catatan shift kasir</td></tr>') +
-        '</tbody></table></div>' +
+        '</tbody></table></div></div>' +
         buildReportA4Signatures('Kasir', 'Owner / Manager') + '</div>';
     }
 
@@ -4577,11 +4912,33 @@
         '</div>' +
         '<div id="printableReportArea" class="report-a4 space-y-5 text-xs">' +
         buildReportA4Header('LAPORAN REKAPITULASI PRODUKSI PENGGILINGAN PADI', 'Efisiensi Konversi Gabah, Menir, Dedak, Sekam & Rendemen', 'Dicetak: ' + getTodayStr()) +
-        '<table class="report-a4-table"><thead><tr><th>Batch &amp; Tanggal</th><th class="text-right">Gabah Masuk</th><th class="text-right">Beras</th><th class="text-right">Menir</th><th class="text-right">Dedak</th><th class="text-right">Sekam</th><th class="text-right">Rendemen</th></tr></thead><tbody>' +
+        '<div class="md:hidden print-hide-mobile space-y-2.5">' +
+        '<div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 grid grid-cols-2 gap-2 text-[11px]">' +
+        '<div><span class="text-slate-500">Total Batch:</span> <strong class="block text-slate-900">' + d.productions.length + ' Batch</strong></div>' +
+        '<div><span class="text-slate-500">Rata2 Rendemen:</span> <strong class="block text-emerald-700 tabular-nums">' + avgYield + '%</strong></div>' +
+        '<div><span class="text-slate-500">Total Gabah:</span> <strong class="block tabular-nums">' + formatWeight(totIn) + '</strong></div>' +
+        '<div><span class="text-slate-500">Total Beras:</span> <strong class="block text-emerald-800 tabular-nums">' + formatWeight(totBeras) + '</strong></div>' +
+        '</div>' +
+        (d.productions.map(function(b) {
+          return '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-xs text-slate-900 break-all">' + escHtml(b.id) + '</div><div class="text-[11px] text-slate-400">' + escHtml(b.date) + '</div></div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] tabular-nums">' + b.yieldBeras.toFixed(2) + '%</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] bg-white/80 rounded-lg p-2 border border-slate-200/70">' +
+            '<div><span class="text-slate-400">Gabah:</span> <strong class="tabular-nums block">' + formatWeight(b.gabahInput) + '</strong></div>' +
+            '<div><span class="text-slate-400">Beras:</span> <strong class="tabular-nums text-emerald-700 block">' + formatWeight(b.outputs.berasQty) + '</strong></div>' +
+            '<div><span class="text-slate-400">Menir:</span> <strong class="tabular-nums block">' + formatWeight(b.outputs.menirQty || 0) + '</strong></div>' +
+            '<div><span class="text-slate-400">Dedak:</span> <strong class="tabular-nums block">' + formatWeight(b.outputs.dedakQty) + '</strong></div>' +
+            '<div><span class="text-slate-400">Sekam:</span> <strong class="tabular-nums block">' + formatWeight(b.outputs.sekamQty) + '</strong></div>' +
+            '</div></div>';
+        }).join('') || '<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-400">Belum ada data produksi</div>') +
+        '</div>' +
+        '<div class="hidden md:block print-force-table overflow-x-auto"><table class="report-a4-table"><thead><tr><th>Batch &amp; Tanggal</th><th class="text-right">Gabah Masuk</th><th class="text-right">Beras</th><th class="text-right">Menir</th><th class="text-right">Dedak</th><th class="text-right">Sekam</th><th class="text-right">Rendemen</th></tr></thead><tbody>' +
         (d.productions.map(function(b) {
           return '<tr><td class="font-mono font-bold">' + escHtml(b.id) + ' (' + escHtml(b.date) + ')</td><td class="text-right tabular-nums">' + formatWeight(b.gabahInput) + '</td><td class="text-right tabular-nums font-bold text-emerald-700">' + formatWeight(b.outputs.berasQty) + '</td><td class="text-right tabular-nums">' + formatWeight(b.outputs.menirQty || 0) + '</td><td class="text-right tabular-nums">' + formatWeight(b.outputs.dedakQty) + '</td><td class="text-right tabular-nums">' + formatWeight(b.outputs.sekamQty) + '</td><td class="text-right font-bold tabular-nums">' + b.yieldBeras.toFixed(2) + '%</td></tr>';
         }).join('') || '<tr><td colspan="7" class="text-center text-slate-400">Belum ada data produksi</td></tr>') +
-        '</tbody><tfoot><tr><td>TOTAL (' + d.productions.length + ' Batch)</td><td class="text-right tabular-nums">' + formatWeight(totIn) + '</td><td class="text-right tabular-nums">' + formatWeight(totBeras) + '</td><td class="text-right tabular-nums">' + formatWeight(totMenir) + '</td><td class="text-right tabular-nums">' + formatWeight(totDedak) + '</td><td class="text-right tabular-nums">' + formatWeight(totSekam) + '</td><td class="text-right tabular-nums">' + avgYield + '%</td></tr></tfoot></table>' +
+        '</tbody><tfoot><tr><td>TOTAL (' + d.productions.length + ' Batch)</td><td class="text-right tabular-nums">' + formatWeight(totIn) + '</td><td class="text-right tabular-nums">' + formatWeight(totBeras) + '</td><td class="text-right tabular-nums">' + formatWeight(totMenir) + '</td><td class="text-right tabular-nums">' + formatWeight(totDedak) + '</td><td class="text-right tabular-nums">' + formatWeight(totSekam) + '</td><td class="text-right tabular-nums">' + avgYield + '%</td></tr></tfoot></table></div>' +
         buildReportA4Signatures('Operator Produksi', 'Owner') + '</div>';
     }
 
