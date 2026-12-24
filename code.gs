@@ -927,12 +927,17 @@ function _rmmsHandlePinLogin_(data) {
       matches = [];
     }
   } else {
+    var activeWithPinCount = 0;
     for (var j = 0; j < users.length; j++) {
       if (!_rmmsUserIsActive_(users[j])) continue;
       if (!String(users[j].pin_hash || '').trim()) continue;
+      activeWithPinCount++;
       if (_rmmsPinMatchesUser_(pin, users[j])) {
         matches.push(users[j]);
       }
+    }
+    if (activeWithPinCount === 0) {
+      return _rmmsErr_('Belum ada akun yang mengaktifkan PIN 6 digit. Masuk lewat tab "Username & Sandi" lalu atur PIN unik tiap akun di Pengaturan.');
     }
     if (matches.length > 1) {
       _rmmsLogAudit_({ username: 'pin_auth', role: 'SYSTEM' }, 'AUTH', 'PIN_COLLISION', 'Terdeteksi PIN kembar pada ' + matches.length + ' akun aktif');

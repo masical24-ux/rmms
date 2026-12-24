@@ -1465,7 +1465,11 @@
       if (!res || !res.success || !res.data) {
         document.getElementById('loginPassword').value = '';
         syncPinDotDisplay('');
-        showToast('error', (res && res.message) || 'Login gagal.');
+        var errMsg = (res && res.message) || 'Login gagal.';
+        if (rmmsLoginMode === 'pin' && errMsg.indexOf('Username dan PIN') !== -1) {
+          errMsg = 'Backend Google Apps Script (code.gs) masih versi lama & masih mewajibkan username! Buka script.google.com, tempel code.gs terbaru lalu Deploy > Manage deployments > Edit > New version > Deploy.';
+        }
+        showToast('error', errMsg);
         return;
       }
 
@@ -6084,10 +6088,13 @@
 
       var ping = await callBackend('system.ping', {}, true);
       if (ping && ping.success) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-        if (lbl) lbl.textContent = 'Terhubung ke Google Sheets Database';
         if (ping.data && ping.data.branding) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          if (lbl) lbl.textContent = 'Terhubung ke Google Sheets (Siap PIN-Only)';
           applyBrandingTheme(ping.data.branding);
+        } else {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          if (lbl) lbl.textContent = 'Apps Script (code.gs) masih versi lama — perlu Deploy New Version';
         }
       } else {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
