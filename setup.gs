@@ -56,8 +56,9 @@ function setupDatabase() {
   // 3. Seed Warehouses
   if (_rmmsReadAll_('WAREHOUSES').length === 0) {
     var nowWh = _rmmsNowStr_();
-    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0001', warehouse_code: 'GDG-GBH', warehouse_name: 'Gudang Gabah Utama', location: 'Area Timbangan & Pengeringan', is_active: 'TRUE', created_at: nowWh });
-    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0002', warehouse_code: 'GDG-BRS', warehouse_name: 'Gudang Beras & Hasil Jadi', location: 'Area Kemasan & Toko', is_active: 'TRUE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0001', warehouse_code: 'GDG-GBH', warehouse_name: 'Gudang Gabah Utama', warehouse_type: 'GABAH', location: 'Area Timbangan & Pengeringan', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-0002', warehouse_code: 'GDG-BRS', warehouse_name: 'Gudang Beras & Hasil Jadi', warehouse_type: 'BERAS', location: 'Area Kemasan & Toko', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
+    _rmmsAppendRow_('WAREHOUSES', { warehouse_id: 'WH-TAMBAHAN', warehouse_code: 'GDG-04', warehouse_name: 'Gudang Produk Sampingan', warehouse_type: 'TAMBAHAN', location: 'Area Penyimpanan Produk Sampingan', is_active: 'TRUE', status: 'ACTIVE', created_at: nowWh });
   }
 
   // 4. Seed Products
@@ -69,7 +70,9 @@ function setupDatabase() {
       { product_id: 'PRD-0003', sku: 'BRS-PRM', product_name: 'Beras Mubarok Premium', category: 'BERAS', unit: 'kg', sell_price: 13800, avg_cost: 11250, min_stock: 2000, is_active: 'TRUE', created_at: nowPrd },
       { product_id: 'PRD-0004', sku: 'BRS-MED', product_name: 'Beras Mubarok Medium IR64', category: 'BERAS', unit: 'kg', sell_price: 12400, avg_cost: 10300, min_stock: 1500, is_active: 'TRUE', created_at: nowPrd },
       { product_id: 'PRD-0005', sku: 'DDK-HLS', product_name: 'Dedak Halus / Bekatul Pakan', category: 'DEDAK', unit: 'kg', sell_price: 3200, avg_cost: 2450, min_stock: 800, is_active: 'TRUE', created_at: nowPrd },
-      { product_id: 'PRD-0006', sku: 'SKM-PD', product_name: 'Sekam Padi Kering', category: 'SEKAM', unit: 'kg', sell_price: 900, avg_cost: 650, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd }
+      { product_id: 'PRD-0006', sku: 'SKM-PD', product_name: 'Sekam Padi Kering', category: 'SEKAM', unit: 'kg', sell_price: 900, avg_cost: 650, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd },
+      { product_id: 'PRD-0007', sku: 'BRS-PK', product_name: 'Beras Pecah Kulit (PK)', category: 'PECAH_KULIT', unit: 'kg', sell_price: 11200, avg_cost: 9800, min_stock: 1000, is_active: 'TRUE', created_at: nowPrd },
+      { product_id: 'PRD-0008', sku: 'BRS-MNR', product_name: 'Menir Beras', category: 'MENIR', unit: 'kg', sell_price: 7500, avg_cost: 6200, min_stock: 500, is_active: 'TRUE', created_at: nowPrd }
     ];
     defaultProducts.forEach(function(row) { _rmmsAppendRow_('PRODUCTS', row); });
   }
@@ -82,8 +85,8 @@ function setupDatabase() {
       { stock_id: 'STK-0002', product_id: 'PRD-0002', warehouse_id: 'WH-0001', qty_on_hand: 12400, avg_cost: 7400, updated_at: nowStk },
       { stock_id: 'STK-0003', product_id: 'PRD-0003', warehouse_id: 'WH-0002', qty_on_hand: 6850, avg_cost: 11250, updated_at: nowStk },
       { stock_id: 'STK-0004', product_id: 'PRD-0004', warehouse_id: 'WH-0002', qty_on_hand: 4200, avg_cost: 10300, updated_at: nowStk },
-      { stock_id: 'STK-0005', product_id: 'PRD-0005', warehouse_id: 'WH-0002', qty_on_hand: 1450, avg_cost: 2450, updated_at: nowStk },
-      { stock_id: 'STK-0006', product_id: 'PRD-0006', warehouse_id: 'WH-0002', qty_on_hand: 2100, avg_cost: 650, updated_at: nowStk }
+      { stock_id: 'STK-0005', product_id: 'PRD-0005', warehouse_id: 'WH-TAMBAHAN', qty_on_hand: 1450, avg_cost: 2450, updated_at: nowStk },
+      { stock_id: 'STK-0006', product_id: 'PRD-0006', warehouse_id: 'WH-TAMBAHAN', qty_on_hand: 2100, avg_cost: 650, updated_at: nowStk }
     ];
     defaultStocks.forEach(function(row) { _rmmsAppendRow_('STOCKS', row); });
   }
