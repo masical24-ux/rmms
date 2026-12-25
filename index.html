@@ -136,7 +136,12 @@
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: clip;
+    }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--bg-canvas);
@@ -145,10 +150,45 @@
       background-position: center, center;
       background-attachment: fixed;
       color: var(--text-primary);
-      min-width: 320px;
+      min-width: 0;
+      max-width: 100%;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       transition: background-color 0.28s ease, color 0.22s ease;
+    }
+    #appShell, #mainWorkspace, #mainContent {
+      max-width: 100%;
+    }
+    header.glass-header {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 640px) {
+      header.glass-header {
+        padding-top: max(0.625rem, env(safe-area-inset-top));
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+    #toastContainer {
+      top: calc(0.75rem + env(safe-area-inset-top));
+      right: calc(0.75rem + env(safe-area-inset-right));
+    }
+    @media (max-width: 639px) {
+      #toastContainer {
+        left: calc(0.75rem + env(safe-area-inset-left));
+        right: calc(0.75rem + env(safe-area-inset-right));
+        max-width: none;
+      }
+    }
+    #loginView {
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    @media (min-width: 640px) {
+      #loginView {
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+      }
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -545,12 +585,12 @@
     /* Apple Liquid Glass Sidebar (Theme-Adaptive) */
     #sidebar {
       position: fixed;
-      top: 0.75rem;
-      bottom: 0.75rem;
-      left: 0.75rem;
+      top: calc(0.75rem + env(safe-area-inset-top));
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      left: calc(0.75rem + env(safe-area-inset-left));
       z-index: 50;
-      width: min(17rem, 84vw);
-      height: calc(100dvh - 1.5rem);
+      width: min(17rem, calc(100vw - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       border-radius: 1.65rem;
       background: var(--sidebar-bg);
       backdrop-filter: blur(30px) saturate(195%);
@@ -581,14 +621,10 @@
         opacity: 0;
         cursor: pointer;
       }
-      #sidebar:hover .sidebar-unit-short,
-      #sidebar.sidebar-expanded .sidebar-unit-short,
-      #sidebar:focus-within .sidebar-unit-short {
+      #sidebar.sidebar-expanded .sidebar-unit-short {
         display: none;
       }
-      #sidebar:hover .sidebar-unit-select,
-      #sidebar.sidebar-expanded .sidebar-unit-select,
-      #sidebar:focus-within .sidebar-unit-select {
+      #sidebar.sidebar-expanded .sidebar-unit-select {
         position: static;
         width: auto;
         height: auto;
@@ -596,9 +632,7 @@
         flex: 1;
         min-width: 0;
       }
-      #sidebar:hover,
-      #sidebar.sidebar-expanded,
-      #sidebar:focus-within {
+      #sidebar.sidebar-expanded {
         width: 16.5rem;
         box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.35);
       }
@@ -610,9 +644,7 @@
         pointer-events: none;
         transition: opacity 0.15s ease;
       }
-      #sidebar:hover .sidebar-label,
-      #sidebar.sidebar-expanded .sidebar-label,
-      #sidebar:focus-within .sidebar-label {
+      #sidebar.sidebar-expanded .sidebar-label {
         opacity: 1;
         width: auto;
         pointer-events: auto;
@@ -626,9 +658,7 @@
         overflow: hidden;
         transition: opacity 0.15s ease;
       }
-      #sidebar:hover .sidebar-group-title,
-      #sidebar.sidebar-expanded .sidebar-group-title,
-      #sidebar:focus-within .sidebar-group-title {
+      #sidebar.sidebar-expanded .sidebar-group-title {
         height: auto;
         padding-top: 0.75rem;
         padding-bottom: 0.25rem;
@@ -639,9 +669,7 @@
         padding-left: 0;
         padding-right: 0;
       }
-      #sidebar:hover .sidebar-nav-btn,
-      #sidebar.sidebar-expanded .sidebar-nav-btn,
-      #sidebar:focus-within .sidebar-nav-btn {
+      #sidebar.sidebar-expanded .sidebar-nav-btn {
         justify-content: space-between;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
@@ -649,14 +677,55 @@
       #sidebar .sidebar-brand-row {
         justify-content: center;
       }
-      #sidebar:hover .sidebar-brand-row,
-      #sidebar.sidebar-expanded .sidebar-brand-row,
-      #sidebar:focus-within .sidebar-brand-row {
+      #sidebar.sidebar-expanded .sidebar-brand-row {
         justify-content: space-between;
       }
       #mainWorkspace {
-        margin-left: 5.75rem;
-        width: calc(100% - 5.75rem);
+        margin-left: calc(5.75rem + env(safe-area-inset-left));
+        width: calc(100% - 5.75rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+      }
+    }
+    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+      #sidebar:hover .sidebar-unit-short,
+      #sidebar:focus-within .sidebar-unit-short {
+        display: none;
+      }
+      #sidebar:hover .sidebar-unit-select,
+      #sidebar:focus-within .sidebar-unit-select {
+        position: static;
+        width: auto;
+        height: auto;
+        opacity: 1;
+        flex: 1;
+        min-width: 0;
+      }
+      #sidebar:hover,
+      #sidebar:focus-within {
+        width: 16.5rem;
+        box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.35);
+      }
+      #sidebar:hover .sidebar-label,
+      #sidebar:focus-within .sidebar-label {
+        opacity: 1;
+        width: auto;
+        pointer-events: auto;
+      }
+      #sidebar:hover .sidebar-group-title,
+      #sidebar:focus-within .sidebar-group-title {
+        height: auto;
+        padding-top: 0.75rem;
+        padding-bottom: 0.25rem;
+        opacity: 1;
+      }
+      #sidebar:hover .sidebar-nav-btn,
+      #sidebar:focus-within .sidebar-nav-btn {
+        justify-content: space-between;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #sidebar:hover .sidebar-brand-row,
+      #sidebar:focus-within .sidebar-brand-row {
+        justify-content: space-between;
       }
     }
 
@@ -723,8 +792,8 @@
         justify-content: center;
         position: fixed;
         z-index: 35;
-        left: 10px;
-        right: 10px;
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
         bottom: calc(10px + env(safe-area-inset-bottom));
         pointer-events: none;
       }
@@ -758,7 +827,25 @@
         color: var(--dock-active-text);
       }
       #mainContent {
+        padding-left: max(0.875rem, env(safe-area-inset-left));
+        padding-right: max(0.875rem, env(safe-area-inset-right));
         padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #mobileBottomNav .mobile-liquid-dock {
+        max-width: 580px;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      #mobileBottomNav .mobile-liquid-dock button {
+        min-height: 52px;
+        font-size: 11px;
+      }
+      #mainContent {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+        padding-bottom: calc(108px + env(safe-area-inset-bottom));
       }
     }
   </style>
@@ -769,7 +856,7 @@
   <div id="printIsolationRoot" class="hidden print:block"></div>
 
   <!-- Toast Stack -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- Global Loader (Pin Brand Design 10-Dot Morphing Animation — Zero Text) -->
   <div id="globalLoader" class="fixed inset-0 z-[85] morph-loader-backdrop hidden items-center justify-center" aria-label="Memuat">
@@ -797,7 +884,7 @@
 
   <!-- App Modal -->
   <div id="appModal" class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div id="appModalCard" class="glass-popover rounded-3xl w-full max-w-3xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92vh]">
+    <div id="appModalCard" class="glass-popover rounded-3xl w-full max-w-3xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]">
       <div class="px-5 py-4 bg-gradient-to-r from-[#051F20] via-[#0B2B26] to-[#235347] border-b border-[#8EB69B]/25 text-[#DAF1DE] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-[#DAF1DE]/15 border border-[#DAF1DE]/25 flex items-center justify-center">
@@ -818,7 +905,7 @@
   </div>
 
   <!-- LOGIN SCREEN (Dark Emerald Glassmorphism + PIN-Only Default) -->
-  <div id="loginView" class="login-landscape-bg min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+  <div id="loginView" class="login-landscape-bg min-h-dvh flex flex-col items-center justify-center">
     <div class="max-w-[400px] w-full login-glass-card rounded-[28px] p-6 sm:p-8 text-[#DAF1DE]">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-3 min-w-0">
@@ -965,10 +1052,10 @@
     <!-- RIGHT WORKSPACE AREA -->
     <div id="mainWorkspace" class="min-h-screen flex flex-col min-w-0">
       <!-- TOPBAR (Theme-Adaptive Liquid Glass Header + Theme Toggle + Top-Right Profile Popover) -->
-      <header class="sticky top-0 z-30 glass-header px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+      <header class="sticky top-0 z-30 glass-header px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
           <!-- Custom Header Brand Logo -->
-          <div id="headerLogoSlot" class="w-9 h-9 rounded-xl app-header-pill flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
+          <div id="headerLogoSlot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl app-header-pill flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
             <i data-lucide="wheat" class="w-4 h-4"></i>
           </div>
 
@@ -978,31 +1065,31 @@
             <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full app-header-search text-xs outline-none shadow-xs transition" />
           </div>
 
-          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full app-header-pill shrink-0">
+          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-1.5 sm:p-2 rounded-full app-header-pill shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
 
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <nav class="hidden sm:flex items-center gap-1 text-[10px] app-header-sub font-semibold uppercase tracking-wider">
               <span id="headerBrandText" class="truncate">RMMS Mubarok</span>
               <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
               <span id="breadcrumbModule" class="truncate font-bold">Dashboard</span>
             </nav>
-            <h1 id="pageTitle" class="text-xs sm:text-base font-extrabold app-header-title truncate leading-tight">Dashboard Utama</h1>
+            <h1 id="pageTitle" class="text-[13px] sm:text-base font-extrabold app-header-title truncate leading-tight">Dashboard Utama</h1>
           </div>
         </div>
 
         <!-- Single Theme Toggle Pill Beside Topbar Right Profile Popover -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
           <!-- Single Unified Liquid Glass Light/Dark Toggle -->
           <div id="headerThemeSegmented" class="liquid-glass-group grid grid-cols-2 p-0.5 rounded-full text-[11px] font-bold shrink-0">
-            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" title="Light Mode" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Light</span></button>
-            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Dark</span></button>
+            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" title="Light Mode" class="px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Light</span></button>
+            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Dark</span></button>
           </div>
 
           <div class="relative" id="topbarProfileWrapper">
-            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-full app-header-pill transition shadow-xs">
-              <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-[#0B2B26] text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
+            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-1.5 sm:gap-2 pl-1 pr-1.5 sm:pr-3 py-1 rounded-full app-header-pill transition shadow-xs">
+              <span id="topbarUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0B2B26] text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
               <span class="hidden sm:block text-left min-w-0">
                 <span id="sidebarUserName" class="block text-xs font-bold app-header-title truncate max-w-[120px] leading-tight">Pengguna RMMS</span>
                 <span id="sidebarUserRole" class="block text-[10px] font-semibold app-header-sub truncate max-w-[120px] leading-tight">ROLE</span>
@@ -1010,7 +1097,7 @@
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
             </button>
 
-            <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
+            <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
               <div class="px-3 py-2 border-b border-current/15">
                 <div id="profileMenuName" class="font-extrabold truncate">Pengguna RMMS</div>
                 <div id="profileMenuRole" class="text-[10px] font-bold opacity-75 truncate">ROLE</div>
@@ -1045,7 +1132,7 @@
       <div id="globalSearchResults" class="hidden mx-4 sm:mx-6 mt-2 glass-popover rounded-2xl p-4 z-20"></div>
 
       <!-- DYNAMIC MODULE CONTENT -->
-      <main id="mainContent" class="flex-1 p-4 pb-24 sm:p-6 lg:pb-8 max-w-[1680px] w-full mx-auto space-y-6"></main>
+      <main id="mainContent" class="flex-1 p-3.5 pb-24 sm:p-6 lg:pb-8 max-w-[1680px] w-full mx-auto space-y-5 sm:space-y-6 min-w-0"></main>
 
       <!-- Mobile Bottom Nav (Unified Single Apple Liquid Glass Dock) -->
       <nav id="mobileBottomNav" aria-label="Navigasi Utama"></nav>
@@ -1808,7 +1895,7 @@
     function openModal(opts) {
       var modal = document.getElementById('appModal');
       var card = document.getElementById('appModalCard');
-      card.className = 'glass-popover rounded-3xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92vh]';
+      card.className = 'glass-popover rounded-3xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]';
       document.getElementById('appModalTitle').textContent = opts.title || 'Modal';
       document.getElementById('appModalSubtitle').textContent = opts.subtitle || 'Penggilingan Padi Mubarok ERP';
       document.getElementById('appModalIcon').setAttribute('data-lucide', opts.icon || 'file-plus');
@@ -2116,15 +2203,35 @@
         syncAllLiquidLenses();
         setTimeout(syncAllLiquidLenses, 270);
       };
+      var hasFineHover = function() {
+        return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      };
       sb.addEventListener('mouseenter', function() {
-        if (window.innerWidth >= 1024) {
+        if (window.innerWidth >= 1024 && hasFineHover()) {
           sb.classList.add('sidebar-expanded');
           resync();
         }
       });
       sb.addEventListener('mouseleave', function() {
-        sb.classList.remove('sidebar-expanded');
-        resync();
+        if (hasFineHover()) {
+          sb.classList.remove('sidebar-expanded');
+          resync();
+        }
+      });
+      var brandRow = sb.querySelector('.sidebar-brand-row');
+      if (brandRow) {
+        brandRow.addEventListener('click', function(ev) {
+          if (window.innerWidth >= 1024 && !hasFineHover() && !ev.target.closest('button')) {
+            sb.classList.toggle('sidebar-expanded');
+            resync();
+          }
+        });
+      }
+      document.addEventListener('click', function(ev) {
+        if (window.innerWidth >= 1024 && sb.classList.contains('sidebar-expanded') && !sb.contains(ev.target)) {
+          sb.classList.remove('sidebar-expanded');
+          resync();
+        }
       });
     })();
 
@@ -2137,6 +2244,7 @@
         setTimeout(syncAllLiquidLenses, 180);
       } else {
         sb.classList.add('-translate-x-[120%]');
+        sb.classList.remove('sidebar-expanded');
         bd.classList.add('hidden');
       }
     }
@@ -2403,7 +2511,7 @@
         '<button onclick="navigate(\'settings\')" class="px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="users" class="w-4 h-4 text-[#8EB69B]"></i> <span class="truncate">Akun Tim</span></button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Laba Bersih (Bulan Ini)', formatRupiah(netProfit), 'Setelah beban ops ' + formatRupiah(monthExpenses), netProfit >= 0 ? 'arrow-up-right' : 'alert-triangle', netProfit >= 0 ? 'emerald' : 'rose', { featured: true }) +
         renderKpiCard('Laba Kotor & Margin', formatRupiah(grossProfit), 'Margin: ' + (monthRevenue > 0 ? ((grossProfit / monthRevenue) * 100).toFixed(1) : '0') + '% dari omzet', 'arrow-up-right', 'emerald') +
         renderKpiCard('Total Likuiditas Kas & Bank', formatRupiah(totalLiquidity), d.accounts.length + ' rekening kas & bank aktif', 'landmark', 'emerald') +
@@ -2459,7 +2567,7 @@
         '<button onclick="navigate(\'marketplace\')" class="px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="store" class="w-4 h-4 text-[#8EB69B]"></i> Marketplace</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' transaksi hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Nota Pembelian Gabah (Bln)', monthPurchases.length + ' Nota', formatRupiah(monthPurchases.reduce(function(a, b) { return a + b.totalAmount; }, 0)), 'truck', 'slate') +
         renderKpiCard('Total Stok Gabah', formatWeight(stockGabah), 'GKP & GKG di Gudang', 'warehouse', 'emerald') +
@@ -2541,7 +2649,7 @@
         '<button onclick="openSanitationModal()" class="touch-target px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="shield-check" class="w-4 h-4 text-[#8EB69B]"></i> Sanitasi</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Stok Gabah Kering Giling (GKG)', formatWeight(stokGkg), 'Siap masuk mesin giling', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Stok Gabah Kering Panen (GKP)', formatWeight(stokGkp), 'Bahan baku Gudang Gabah', 'wheat', 'slate') +
         renderKpiCard('Stok Beras (PK / Sosoh / Menir)', formatWeight(stokBeras), 'Multi-lokasi &amp; lot aktif', 'package-check', 'emerald') +
@@ -2656,7 +2764,7 @@
         '<button onclick="navigate(\'reports_sales\')" class="touch-target px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="file-bar-chart" class="w-4 h-4 text-[#8EB69B]"></i> Laporan</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' struk tercetak hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Tunai vs Transfer/MP', formatRupiah(todayCash), 'Non-Tunai: ' + formatRupiah(todayNonCash), 'wallet', 'emerald') +
         renderKpiCard('Stok Beras Siap Jual', formatWeight(stokPrem + stokMed), 'Prem: ' + formatWeight(stokPrem) + ' | Med: ' + formatWeight(stokMed), 'package-check', 'slate') +
