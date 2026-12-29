@@ -133,7 +133,6 @@ function rmmsApiGateway(endpoint, payload, token) {
   RMMS_REQUEST_SHEET_CACHE_ = {};
   try {
     var writeOps = [
-      'auth.login', 'auth.pinLogin', 'auth.logout',
       'purchase.create', 'purchase.void', 'production.create',
       'sale.create', 'sale.return', 'shift.open', 'shift.close',
       'warehouse.inbound', 'warehouse.repack', 'warehouse.outbound',
@@ -529,6 +528,34 @@ function _rmmsReadAll_(sheetName) {
   return rows.map(function(row) { return Object.assign({}, row); });
 }
 
+function _rmmsInvalidateDataCache_(sheetName) {
+  var s = String(sheetName || '').trim().toUpperCase();
+  if (s === 'SESSIONS' || s === 'AUDIT_LOGS') return;
+  try {
+    var cache = CacheService.getScriptCache();
+    cache.put('RMMS_BS_VER', String(Date.now()), 3600);
+    if (!s || s === 'SETTINGS') cache.remove('RMMS_PUBLIC_BRANDING_V1');
+  } catch (e) {}
+}
+
+function _rmmsGetCacheSafe_(key) {
+  try {
+    var raw = CacheService.getScriptCache().get(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function _rmmsPutCacheSafe_(key, obj, ttlSec) {
+  try {
+    var json = JSON.stringify(obj);
+    if (json && json.length <= 90000) {
+      CacheService.getScriptCache().put(key, json, ttlSec || 60);
+    }
+  } catch (e) {}
+}
+
 function _rmmsAppendRow_(sheetName, recordObj) {
   var sheet = _rmmsEnsureSheet_(sheetName);
   var lastCol = sheet.getLastColumn();
@@ -539,6 +566,7 @@ function _rmmsAppendRow_(sheetName, recordObj) {
   });
   sheet.appendRow(row);
   delete RMMS_REQUEST_READ_CACHE_[String(sheetName || '').trim()];
+  _rmmsInvalidateDataCache_(sheetName);
 }
 
 function _rmmsUpdateRow_(sheetName, rowIndex, recordObj) {
@@ -554,6 +582,7 @@ function _rmmsUpdateRow_(sheetName, rowIndex, recordObj) {
   });
   sheet.getRange(rowIndex, 1, 1, lastCol).setValues([updated]);
   delete RMMS_REQUEST_READ_CACHE_[String(sheetName || '').trim()];
+  _rmmsInvalidateDataCache_(sheetName);
 }
 
 function _rmmsNextId_(sheetName, idField, prefix) {
@@ -745,29 +774,16 @@ function _rmmsSignSessionToken_(userObj) {
 }
 
 function _rmmsCreateSession_(userObj, token) {
+  var nowMs = Date.now();
   var nowStr = _rmmsNowStr_();
-  try {
-    var existingSessions = _rmmsReadAll_('SESSIONS');
-    var expiredRowIndexes = existingSessions
-      .filter(function(row) { return !row.expires_at || String(row.expires_at) <= nowStr; })
-      .map(function(row) { return row._rowIndex; })
-      .sort(function(a, b) { return b - a; });
-    if (expiredRowIndexes.length > 0) {
-      var sessionSheet = _rmmsEnsureSheet_('SESSIONS');
-      for (var i = 0; i < expiredRowIndexes.length; i++) {
-        sessionSheet.deleteRow(expiredRowIndexes[i]);
-      }
-      delete RMMS_REQUEST_READ_CACHE_['SESSIONS'];
-    }
-  } catch (cleanupErr) {}
-
+  var sesId = 'SES-' + nowMs.toString(36).toUpperCase() + '-' + String(Math.floor(Math.random() * 900) + 100);
   _rmmsAppendRow_('SESSIONS', {
-    session_id: _rmmsNextId_('SESSIONS', 'session_id', 'SES'),
+    session_id: sesId,
     user_id: userObj.user_id,
     username: userObj.username,
     role: userObj.role,
     token: token,
-    expires_at: Utilities.formatDate(new Date(Date.now() + RMMS_TOKEN_TTL_MS), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'),
+    expires_at: Utilities.formatDate(new Date(nowMs + RMMS_TOKEN_TTL_MS), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'),
     created_at: nowStr
   });
   SpreadsheetApp.flush();
@@ -949,7 +965,7 @@ function _rmmsHandleLogin_(data) {
 
   _rmmsLogAudit_(userRow, 'AUTH', 'LOGIN', 'Login berhasil sebagai ' + userRow.role);
 
-  return _rmmsOk_({
+  var loginResp = {
     user_id: userRow.user_id,
     id: userRow.user_id,
     username: userRow.username,
@@ -957,7 +973,18 @@ function _rmmsHandleLogin_(data) {
     fullName: userRow.full_name,
     role: String(userRow.role || '').toUpperCase(),
     token: token
-  }, 'Login berhasil.');
+  };
+  if (data.includeBootstrap) {
+    try {
+      var boot = _rmmsBootstrap_({
+        user_id: userRow.user_id,
+        username: userRow.username,
+        role: String(userRow.role || '').toUpperCase()
+      });
+      if (boot && boot.success && boot.data) loginResp.bootstrap = boot.data;
+    } catch (bootErr) {}
+  }
+  return _rmmsOk_(loginResp, 'Login berhasil.');
 }
 
 function _rmmsPinMatchesUser_(pin, userRow) {
@@ -1047,7 +1074,7 @@ function _rmmsHandlePinLogin_(data) {
   var token = _rmmsSignSessionToken_(userRow);
   _rmmsCreateSession_(userRow, token);
   _rmmsLogAudit_(userRow, 'AUTH', 'PIN_LOGIN', 'Login via PIN 6 digit berhasil' + (username ? '' : ' (PIN-only)'));
-  return _rmmsOk_({
+  var pinResp = {
     user_id: userRow.user_id,
     id: userRow.user_id,
     username: userRow.username,
@@ -1055,7 +1082,18 @@ function _rmmsHandlePinLogin_(data) {
     fullName: userRow.full_name,
     role: String(userRow.role || '').toUpperCase(),
     token: token
-  }, 'Login PIN berhasil.');
+  };
+  if (data.includeBootstrap) {
+    try {
+      var boot = _rmmsBootstrap_({
+        user_id: userRow.user_id,
+        username: userRow.username,
+        role: String(userRow.role || '').toUpperCase()
+      });
+      if (boot && boot.success && boot.data) pinResp.bootstrap = boot.data;
+    } catch (bootErr) {}
+  }
+  return _rmmsOk_(pinResp, 'Login PIN berhasil.');
 }
 
 function _rmmsHandleLogout_(token) {
@@ -1091,17 +1129,33 @@ function _rmmsGetSettingsMap_() {
 }
 
 function _rmmsGetPublicBranding_() {
+  var cached = _rmmsGetCacheSafe_('RMMS_PUBLIC_BRANDING_V1');
+  if (cached) return cached;
   var settingsMap = _rmmsGetSettingsMap_();
-  return {
+  var branding = {
     companyName: settingsMap.COMPANY_NAME || 'PENGGILINGAN PADI MUBAROK',
     companyTagline: settingsMap.COMPANY_TAGLINE || 'Beras Berkualitas Langsung dari Penggilingan',
     brandLogoUrl: String(settingsMap.BRAND_LOGO_URL || '').trim(),
     loginBgUrl: String(settingsMap.LOGIN_BG_URL || '').trim(),
     desktopBgUrl: String(settingsMap.DESKTOP_BG_URL || '').trim()
   };
+  _rmmsPutCacheSafe_('RMMS_PUBLIC_BRANDING_V1', branding, 120);
+  return branding;
 }
 
 function _rmmsBootstrap_(user) {
+  var roleUpper = String((user && user.role) || '').toUpperCase();
+  var bsScope = roleUpper === 'OWNER' ? 'OWNER' : (roleUpper === 'ADMIN' ? 'ADMIN' : 'OPS');
+  var bsVer = '1';
+  try {
+    bsVer = CacheService.getScriptCache().get('RMMS_BS_VER') || '1';
+  } catch (e) {}
+  var bsCacheKey = 'RMMS_BS_V1_' + bsVer + '_' + bsScope;
+  var cachedBs = _rmmsGetCacheSafe_(bsCacheKey);
+  if (cachedBs) {
+    return _rmmsOk_(cachedBs, 'Data RMMS dimuat cepat dari cache server.');
+  }
+
   var settingsMap = _rmmsGetSettingsMap_();
 
   var settings = {
@@ -1657,7 +1711,7 @@ function _rmmsBootstrap_(user) {
     };
   });
 
-  return _rmmsOk_({
+  var bsPayload = {
     settings: settings,
     users: usersList,
     warehouses: warehouses,
@@ -1682,7 +1736,9 @@ function _rmmsBootstrap_(user) {
     expenses: expenses,
     marketplaceChannels: marketplaceChannels,
     auditLogs: auditLogs
-  }, 'Data RMMS berhasil disinkronkan dari Google Sheets.');
+  };
+  _rmmsPutCacheSafe_(bsCacheKey, bsPayload, 60);
+  return _rmmsOk_(bsPayload, 'Data RMMS berhasil disinkronkan dari Google Sheets.');
 }
 
 // ============================================================================
