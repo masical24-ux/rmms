@@ -136,7 +136,12 @@
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: clip;
+    }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--bg-canvas);
@@ -145,10 +150,45 @@
       background-position: center, center;
       background-attachment: fixed;
       color: var(--text-primary);
-      min-width: 320px;
+      min-width: 0;
+      max-width: 100%;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       transition: background-color 0.28s ease, color 0.22s ease;
+    }
+    #appShell, #mainWorkspace, #mainContent {
+      max-width: 100%;
+    }
+    header.glass-header {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    @media (min-width: 640px) {
+      header.glass-header {
+        padding-top: max(0.625rem, env(safe-area-inset-top));
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+    #toastContainer {
+      top: calc(0.75rem + env(safe-area-inset-top));
+      right: calc(0.75rem + env(safe-area-inset-right));
+    }
+    @media (max-width: 639px) {
+      #toastContainer {
+        left: calc(0.75rem + env(safe-area-inset-left));
+        right: calc(0.75rem + env(safe-area-inset-right));
+        max-width: none;
+      }
+    }
+    #loginView {
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    @media (min-width: 640px) {
+      #loginView {
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+      }
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -468,12 +508,32 @@
       z-index: 1;
       pointer-events: none;
       background: var(--lens-bg);
-      backdrop-filter: blur(18px) saturate(220%);
-      -webkit-backdrop-filter: blur(18px) saturate(220%);
+      backdrop-filter: blur(20px) saturate(230%);
+      -webkit-backdrop-filter: blur(20px) saturate(230%);
       border: 1px solid var(--lens-border);
       box-shadow: var(--lens-shadow);
       transform-origin: center center;
       will-change: transform, left, top, width, height;
+      transition: left 0.36s cubic-bezier(0.32, 1.4, 0.56, 1), top 0.36s cubic-bezier(0.32, 1.4, 0.56, 1), width 0.3s cubic-bezier(0.32, 1.32, 0.58, 1), height 0.3s cubic-bezier(0.32, 1.32, 0.58, 1), opacity 0.2s ease;
+    }
+    .liquid-lens-pill::after {
+      content: "";
+      position: absolute;
+      inset: 1px 10% auto 10%;
+      height: 42%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+    .liquid-hover-pill {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(142, 182, 155, 0.24);
+      opacity: 0;
+      transition: left 0.26s cubic-bezier(0.32, 1.35, 0.58, 1), top 0.26s cubic-bezier(0.32, 1.35, 0.58, 1), width 0.24s ease, height 0.24s ease, opacity 0.18s ease;
     }
     .liquid-glass-group > button,
     .liquid-glass-group > a {
@@ -482,7 +542,7 @@
       transition: transform 0.22s cubic-bezier(0.32, 1.38, 0.58, 1), color 0.18s ease;
     }
     .liquid-glass-group > button:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     /* Pin Brand Design Morphing 10-Dot Loader (Fast & Snappy, Zero Text) */
@@ -545,12 +605,12 @@
     /* Apple Liquid Glass Sidebar (Theme-Adaptive) */
     #sidebar {
       position: fixed;
-      top: 0.75rem;
-      bottom: 0.75rem;
-      left: 0.75rem;
+      top: calc(0.75rem + env(safe-area-inset-top));
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      left: calc(0.75rem + env(safe-area-inset-left));
       z-index: 50;
-      width: min(17rem, 84vw);
-      height: calc(100dvh - 1.5rem);
+      width: min(17rem, calc(100vw - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       border-radius: 1.65rem;
       background: var(--sidebar-bg);
       backdrop-filter: blur(30px) saturate(195%);
@@ -581,14 +641,10 @@
         opacity: 0;
         cursor: pointer;
       }
-      #sidebar:hover .sidebar-unit-short,
-      #sidebar.sidebar-expanded .sidebar-unit-short,
-      #sidebar:focus-within .sidebar-unit-short {
+      #sidebar.sidebar-expanded .sidebar-unit-short {
         display: none;
       }
-      #sidebar:hover .sidebar-unit-select,
-      #sidebar.sidebar-expanded .sidebar-unit-select,
-      #sidebar:focus-within .sidebar-unit-select {
+      #sidebar.sidebar-expanded .sidebar-unit-select {
         position: static;
         width: auto;
         height: auto;
@@ -596,9 +652,7 @@
         flex: 1;
         min-width: 0;
       }
-      #sidebar:hover,
-      #sidebar.sidebar-expanded,
-      #sidebar:focus-within {
+      #sidebar.sidebar-expanded {
         width: 16.5rem;
         box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.35);
       }
@@ -610,9 +664,7 @@
         pointer-events: none;
         transition: opacity 0.15s ease;
       }
-      #sidebar:hover .sidebar-label,
-      #sidebar.sidebar-expanded .sidebar-label,
-      #sidebar:focus-within .sidebar-label {
+      #sidebar.sidebar-expanded .sidebar-label {
         opacity: 1;
         width: auto;
         pointer-events: auto;
@@ -626,9 +678,7 @@
         overflow: hidden;
         transition: opacity 0.15s ease;
       }
-      #sidebar:hover .sidebar-group-title,
-      #sidebar.sidebar-expanded .sidebar-group-title,
-      #sidebar:focus-within .sidebar-group-title {
+      #sidebar.sidebar-expanded .sidebar-group-title {
         height: auto;
         padding-top: 0.75rem;
         padding-bottom: 0.25rem;
@@ -639,9 +689,7 @@
         padding-left: 0;
         padding-right: 0;
       }
-      #sidebar:hover .sidebar-nav-btn,
-      #sidebar.sidebar-expanded .sidebar-nav-btn,
-      #sidebar:focus-within .sidebar-nav-btn {
+      #sidebar.sidebar-expanded .sidebar-nav-btn {
         justify-content: space-between;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
@@ -649,14 +697,55 @@
       #sidebar .sidebar-brand-row {
         justify-content: center;
       }
-      #sidebar:hover .sidebar-brand-row,
-      #sidebar.sidebar-expanded .sidebar-brand-row,
-      #sidebar:focus-within .sidebar-brand-row {
+      #sidebar.sidebar-expanded .sidebar-brand-row {
         justify-content: space-between;
       }
       #mainWorkspace {
-        margin-left: 5.75rem;
-        width: calc(100% - 5.75rem);
+        margin-left: calc(5.75rem + env(safe-area-inset-left));
+        width: calc(100% - 5.75rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+      }
+    }
+    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+      #sidebar:hover .sidebar-unit-short,
+      #sidebar:focus-within .sidebar-unit-short {
+        display: none;
+      }
+      #sidebar:hover .sidebar-unit-select,
+      #sidebar:focus-within .sidebar-unit-select {
+        position: static;
+        width: auto;
+        height: auto;
+        opacity: 1;
+        flex: 1;
+        min-width: 0;
+      }
+      #sidebar:hover,
+      #sidebar:focus-within {
+        width: 16.5rem;
+        box-shadow: 20px 12px 44px -12px rgba(2, 44, 34, 0.35);
+      }
+      #sidebar:hover .sidebar-label,
+      #sidebar:focus-within .sidebar-label {
+        opacity: 1;
+        width: auto;
+        pointer-events: auto;
+      }
+      #sidebar:hover .sidebar-group-title,
+      #sidebar:focus-within .sidebar-group-title {
+        height: auto;
+        padding-top: 0.75rem;
+        padding-bottom: 0.25rem;
+        opacity: 1;
+      }
+      #sidebar:hover .sidebar-nav-btn,
+      #sidebar:focus-within .sidebar-nav-btn {
+        justify-content: space-between;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #sidebar:hover .sidebar-brand-row,
+      #sidebar:focus-within .sidebar-brand-row {
+        justify-content: space-between;
       }
     }
 
@@ -723,8 +812,8 @@
         justify-content: center;
         position: fixed;
         z-index: 35;
-        left: 10px;
-        right: 10px;
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
         bottom: calc(10px + env(safe-area-inset-bottom));
         pointer-events: none;
       }
@@ -758,7 +847,25 @@
         color: var(--dock-active-text);
       }
       #mainContent {
+        padding-left: max(0.875rem, env(safe-area-inset-left));
+        padding-right: max(0.875rem, env(safe-area-inset-right));
         padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #mobileBottomNav .mobile-liquid-dock {
+        max-width: 580px;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      #mobileBottomNav .mobile-liquid-dock button {
+        min-height: 52px;
+        font-size: 11px;
+      }
+      #mainContent {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+        padding-bottom: calc(108px + env(safe-area-inset-bottom));
       }
     }
   </style>
@@ -769,7 +876,7 @@
   <div id="printIsolationRoot" class="hidden print:block"></div>
 
   <!-- Toast Stack -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- Global Loader (Pin Brand Design 10-Dot Morphing Animation — Zero Text) -->
   <div id="globalLoader" class="fixed inset-0 z-[85] morph-loader-backdrop hidden items-center justify-center" aria-label="Memuat">
@@ -797,7 +904,7 @@
 
   <!-- App Modal -->
   <div id="appModal" class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div id="appModalCard" class="glass-popover rounded-3xl w-full max-w-3xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92vh]">
+    <div id="appModalCard" class="glass-popover rounded-3xl w-full max-w-3xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]">
       <div class="px-5 py-4 bg-gradient-to-r from-[#051F20] via-[#0B2B26] to-[#235347] border-b border-[#8EB69B]/25 text-[#DAF1DE] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-[#DAF1DE]/15 border border-[#DAF1DE]/25 flex items-center justify-center">
@@ -818,7 +925,7 @@
   </div>
 
   <!-- LOGIN SCREEN (Dark Emerald Glassmorphism + PIN-Only Default) -->
-  <div id="loginView" class="login-landscape-bg min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+  <div id="loginView" class="login-landscape-bg min-h-dvh flex flex-col items-center justify-center">
     <div class="max-w-[400px] w-full login-glass-card rounded-[28px] p-6 sm:p-8 text-[#DAF1DE]">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-3 min-w-0">
@@ -844,6 +951,14 @@
         <div id="serverConnBanner" class="px-3.5 py-2 rounded-xl bg-[#051F20]/60 border border-[#8EB69B]/25 text-[11px] font-semibold text-[#DAF1DE] flex items-center gap-2">
           <span id="serverConnDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="serverConnLabel">Memeriksa koneksi database server...</span>
+        </div>
+
+        <div id="loginSecurityBanner" class="hidden px-3.5 py-2.5 rounded-xl border text-[11px] font-semibold flex items-start gap-2 leading-relaxed">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <div class="min-w-0 flex-1">
+            <div id="loginSecurityMsg"></div>
+            <div id="loginSuspendCountdown" class="hidden mt-1 font-mono font-extrabold text-xs tracking-wide"></div>
+          </div>
         </div>
 
         <div id="usernameLoginField" class="hidden">
@@ -895,7 +1010,7 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full min-h-[48px] py-3 rounded-xl bg-gradient-to-r from-[#DAF1DE] via-[#8EB69B] to-[#68a37c] hover:brightness-105 text-[#051F20] font-extrabold text-sm shadow-lg shadow-black/40 transition flex items-center justify-center gap-2 mt-2">
+        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[48px] py-3 rounded-xl bg-gradient-to-r from-[#DAF1DE] via-[#8EB69B] to-[#68a37c] hover:brightness-105 text-[#051F20] font-extrabold text-sm shadow-lg shadow-black/40 transition flex items-center justify-center gap-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
           <i data-lucide="log-in" class="w-4 h-4"></i>
           <span id="loginSubmitLabel">Masuk dengan PIN</span>
         </button>
@@ -965,10 +1080,10 @@
     <!-- RIGHT WORKSPACE AREA -->
     <div id="mainWorkspace" class="min-h-screen flex flex-col min-w-0">
       <!-- TOPBAR (Theme-Adaptive Liquid Glass Header + Theme Toggle + Top-Right Profile Popover) -->
-      <header class="sticky top-0 z-30 glass-header px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+      <header class="sticky top-0 z-30 glass-header px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
           <!-- Custom Header Brand Logo -->
-          <div id="headerLogoSlot" class="w-9 h-9 rounded-xl app-header-pill flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
+          <div id="headerLogoSlot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl app-header-pill flex items-center justify-center shrink-0 overflow-hidden shadow-xs lg:hidden">
             <i data-lucide="wheat" class="w-4 h-4"></i>
           </div>
 
@@ -978,31 +1093,31 @@
             <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari nota, batch, pelanggan..." class="w-full pl-10 pr-4 py-2 rounded-full app-header-search text-xs outline-none shadow-xs transition" />
           </div>
 
-          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-2 rounded-full app-header-pill shrink-0">
+          <button type="button" onclick="toggleMobileSearchBar()" aria-label="Cari Data" class="md:hidden p-1.5 sm:p-2 rounded-full app-header-pill shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
 
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <nav class="hidden sm:flex items-center gap-1 text-[10px] app-header-sub font-semibold uppercase tracking-wider">
               <span id="headerBrandText" class="truncate">RMMS Mubarok</span>
               <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
               <span id="breadcrumbModule" class="truncate font-bold">Dashboard</span>
             </nav>
-            <h1 id="pageTitle" class="text-xs sm:text-base font-extrabold app-header-title truncate leading-tight">Dashboard Utama</h1>
+            <h1 id="pageTitle" class="text-[13px] sm:text-base font-extrabold app-header-title truncate leading-tight">Dashboard Utama</h1>
           </div>
         </div>
 
         <!-- Single Theme Toggle Pill Beside Topbar Right Profile Popover -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
           <!-- Single Unified Liquid Glass Light/Dark Toggle -->
           <div id="headerThemeSegmented" class="liquid-glass-group grid grid-cols-2 p-0.5 rounded-full text-[11px] font-bold shrink-0">
-            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" title="Light Mode" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Light</span></button>
-            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Dark</span></button>
+            <button type="button" data-theme-btn="light" onclick="setThemeMode('light')" title="Light Mode" class="px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Light</span></button>
+            <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-1.5 sm:px-2.5 py-1.5 sm:py-1 rounded-full flex items-center justify-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Dark</span></button>
           </div>
 
           <div class="relative" id="topbarProfileWrapper">
-            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-full app-header-pill transition shadow-xs">
-              <span id="topbarUserAvatar" class="w-8 h-8 rounded-full bg-[#0B2B26] text-white text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
+            <button type="button" id="topbarProfileBtn" onclick="toggleProfileMenu()" title="Profil, Pengaturan &amp; Keamanan Akun" class="flex items-center gap-1.5 sm:gap-2 pl-1 pr-1.5 sm:pr-3 py-1 rounded-full app-header-pill transition shadow-xs">
+              <span id="topbarUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0B2B26] text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center shrink-0">RM</span>
               <span class="hidden sm:block text-left min-w-0">
                 <span id="sidebarUserName" class="block text-xs font-bold app-header-title truncate max-w-[120px] leading-tight">Pengguna RMMS</span>
                 <span id="sidebarUserRole" class="block text-[10px] font-semibold app-header-sub truncate max-w-[120px] leading-tight">ROLE</span>
@@ -1010,7 +1125,7 @@
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
             </button>
 
-            <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
+            <div id="topbarProfileMenu" class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl glass-popover p-2 z-50 text-xs space-y-1">
               <div class="px-3 py-2 border-b border-current/15">
                 <div id="profileMenuName" class="font-extrabold truncate">Pengguna RMMS</div>
                 <div id="profileMenuRole" class="text-[10px] font-bold opacity-75 truncate">ROLE</div>
@@ -1045,7 +1160,7 @@
       <div id="globalSearchResults" class="hidden mx-4 sm:mx-6 mt-2 glass-popover rounded-2xl p-4 z-20"></div>
 
       <!-- DYNAMIC MODULE CONTENT -->
-      <main id="mainContent" class="flex-1 p-4 pb-24 sm:p-6 lg:pb-8 max-w-[1680px] w-full mx-auto space-y-6"></main>
+      <main id="mainContent" class="flex-1 p-3.5 pb-24 sm:p-6 lg:pb-8 max-w-[1680px] w-full mx-auto space-y-5 sm:space-y-6 min-w-0"></main>
 
       <!-- Mobile Bottom Nav (Unified Single Apple Liquid Glass Dock) -->
       <nav id="mobileBottomNav" aria-label="Navigasi Utama"></nav>
@@ -1742,15 +1857,17 @@
         if (prev && (Math.abs(prev.left - target.left) > 1 || Math.abs(prev.top - target.top) > 1) && typeof lens.animate === 'function') {
           var dx = prev.left - target.left;
           var dy = prev.top - target.top;
-          var sx = Math.max(0.85, Math.min(1.25, prev.width / Math.max(1, target.width)));
-          var sy = Math.max(0.85, Math.min(1.25, prev.height / Math.max(1, target.height)));
+          var horiz = Math.abs(dx) >= Math.abs(dy);
+          var sx = Math.max(0.84, Math.min(1.26, prev.width / Math.max(1, target.width)));
+          var sy = Math.max(0.84, Math.min(1.26, prev.height / Math.max(1, target.height)));
+          var stretchMid = horiz ? 'scale(1.18, 0.88)' : 'scale(0.92, 1.18)';
           try {
             lens.animate([
               { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
-              { transform: 'translate3d(' + (dx * 0.25) + 'px,' + (dy * 0.25) + 'px,0) scale(1.07, 0.96)', offset: 0.45 },
-              { transform: 'translate3d(0,0,0) scale(1.02, 1.02)', offset: 0.8 },
+              { transform: 'translate3d(' + (dx * 0.28) + 'px,' + (dy * 0.28) + 'px,0) ' + stretchMid, offset: 0.42 },
+              { transform: 'translate3d(0,0,0) scale(1.03, 1.03)', offset: 0.78 },
               { transform: 'translate3d(0,0,0) scale(1, 1)' }
-            ], { duration: 420, easing: 'cubic-bezier(0.32, 1.38, 0.58, 1)' });
+            ], { duration: 460, easing: 'cubic-bezier(0.32, 1.42, 0.54, 1)' });
           } catch (e) {}
         }
         window.__liquidLastRects[lensKey] = target;
@@ -1762,7 +1879,7 @@
       var loginSeg = document.getElementById('loginModeSegmented');
       if (loginSeg) {
         var activeLoginBtn = document.getElementById(rmmsLoginMode === 'pin' ? 'tabLoginPin' : 'tabLoginPassword');
-        syncLiquidLens(loginSeg, activeLoginBtn, 'loginMode', '0.75rem');
+        syncLiquidLens(loginSeg, activeLoginBtn, 'loginMode', '9999px');
       }
       var mobDock = document.querySelector('#mobileBottomNav .mobile-liquid-dock');
       if (mobDock) {
@@ -1772,14 +1889,14 @@
       var sbNav = document.getElementById('sidebarNav');
       if (sbNav) {
         var sbAct = sbNav.querySelector('.sidebar-nav-btn[data-active="true"]');
-        if (sbAct) syncLiquidLens(sbNav, sbAct, 'sidebarNav', '0.75rem');
+        if (sbAct) syncLiquidLens(sbNav, sbAct, 'sidebarNav', '9999px');
       }
       var dynGroups = document.querySelectorAll('#mainContent .liquid-glass-group');
       for (var i = 0; i < dynGroups.length; i++) {
         var g = dynGroups[i];
         var gAct = g.querySelector('[data-liquid-active="true"]');
         var gKey = g.getAttribute('data-liquid-key') || ('dyn:' + i);
-        if (gAct) syncLiquidLens(g, gAct, gKey, g.getAttribute('data-liquid-radius') || '0.75rem');
+        if (gAct) syncLiquidLens(g, gAct, gKey, g.getAttribute('data-liquid-radius') || '9999px');
       }
     }
 
@@ -1808,7 +1925,7 @@
     function openModal(opts) {
       var modal = document.getElementById('appModal');
       var card = document.getElementById('appModalCard');
-      card.className = 'glass-popover rounded-3xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92vh]';
+      card.className = 'glass-popover rounded-3xl w-full ' + (opts.maxWidth || 'max-w-3xl') + ' shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]';
       document.getElementById('appModalTitle').textContent = opts.title || 'Modal';
       document.getElementById('appModalSubtitle').textContent = opts.subtitle || 'Penggilingan Padi Mubarok ERP';
       document.getElementById('appModalIcon').setAttribute('data-lucide', opts.icon || 'file-plus');
@@ -1926,18 +2043,226 @@
       }, false);
     })();
 
+    var RMMS_AWAY_TIMEOUT_MS = 2 * 60 * 1000; // 2 menit keluar / tidak aktif -> login ulang
+    var RMMS_LOGIN_MAX_ATTEMPTS = 3;
+    var RMMS_LOGIN_SUSPEND_MS = 3 * 60 * 1000; // 3 menit suspend setelah 3x gagal
+    var LAST_ACTIVE_STORAGE_KEY = 'RMMS_LAST_ACTIVE_TS';
+    var DEVICE_ID_STORAGE_KEY = 'RMMS_DEVICE_ID';
+    var LOGIN_FAIL_STORAGE_KEY = 'RMMS_LOGIN_FAIL_STATE';
+    var __suspendCountdownTimer = null;
+    var __activityWriteLastMs = 0;
+    var __idleWatchdogTimer = null;
+    var __timeoutLogoutInProgress = false;
+
+    function getRmmsDeviceId() {
+      try {
+        var id = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+        if (!id) {
+          id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+          localStorage.setItem(DEVICE_ID_STORAGE_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return 'dev_session';
+      }
+    }
+
+    function recordUserActivity(forceImmediate) {
+      if (!appState.currentUser) return;
+      var now = Date.now();
+      if (!forceImmediate && (now - __activityWriteLastMs) < 3000) return;
+      __activityWriteLastMs = now;
+      try { localStorage.setItem(LAST_ACTIVE_STORAGE_KEY, String(now)); } catch (e) {}
+    }
+
+    function readLastActiveTs() {
+      try {
+        var raw = localStorage.getItem(LAST_ACTIVE_STORAGE_KEY);
+        var val = Number(raw);
+        return (val && isFinite(val)) ? val : 0;
+      } catch (e) { return 0; }
+    }
+
+    function clearActivityTracker() {
+      __activityWriteLastMs = 0;
+      try { localStorage.removeItem(LAST_ACTIVE_STORAGE_KEY); } catch (e) {}
+    }
+
+    async function expireSessionForTimeout(reasonMsg) {
+      if (__timeoutLogoutInProgress) return;
+      __timeoutLogoutInProgress = true;
+      try {
+        clearActivityTracker();
+        await callBackend('auth.logout', {}, true);
+      } catch (e) {}
+      forceRedirectToLogin(reasonMsg || 'Sesi berakhir otomatis karena keluar atau tidak aktif selama 2 menit. Silakan login ulang.');
+      __timeoutLogoutInProgress = false;
+    }
+
+    function checkSessionAwayTimeout(elapsedOverrideMs) {
+      if (!appState.currentUser) return false;
+      var elapsed = typeof elapsedOverrideMs === 'number' ? elapsedOverrideMs : 0;
+      if (!elapsed) {
+        var lastTs = readLastActiveTs();
+        if (!lastTs) {
+          recordUserActivity(true);
+          return false;
+        }
+        elapsed = Date.now() - lastTs;
+      }
+      if (elapsed >= RMMS_AWAY_TIMEOUT_MS) {
+        expireSessionForTimeout('Sesi berakhir otomatis setelah 2 menit keluar/tidak aktif. Silakan login ulang.');
+        return true;
+      }
+      return false;
+    }
+
+    window.__rmmsHandleAppResumeTimeout = function(elapsedMs) {
+      if (!appState.currentUser) return;
+      if (Number(elapsedMs) >= RMMS_AWAY_TIMEOUT_MS) {
+        expireSessionForTimeout('Aplikasi ditinggalkan lebih dari 2 menit. Silakan login ulang.');
+      } else {
+        checkSessionAwayTimeout();
+      }
+    };
+
+    function bindSecurityActivityWatchers() {
+      if (window.__rmmsSecWatchersBound) return;
+      window.__rmmsSecWatchersBound = true;
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function(evtName) {
+        window.addEventListener(evtName, function() {
+          if (appState.currentUser && !checkSessionAwayTimeout()) {
+            recordUserActivity(false);
+          }
+        }, { passive: true });
+      });
+      document.addEventListener('visibilitychange', function() {
+        if (!appState.currentUser) return;
+        if (document.hidden) {
+          recordUserActivity(true);
+        } else {
+          if (!checkSessionAwayTimeout()) recordUserActivity(true);
+        }
+      });
+      window.addEventListener('pagehide', function() {
+        if (appState.currentUser) recordUserActivity(true);
+      });
+      window.addEventListener('beforeunload', function() {
+        if (appState.currentUser) recordUserActivity(true);
+      });
+      window.addEventListener('focus', function() {
+        if (appState.currentUser) checkSessionAwayTimeout();
+      });
+      window.addEventListener('pageshow', function() {
+        if (appState.currentUser) checkSessionAwayTimeout();
+      });
+      if (__idleWatchdogTimer) clearInterval(__idleWatchdogTimer);
+      __idleWatchdogTimer = setInterval(function() {
+        if (appState.currentUser) checkSessionAwayTimeout();
+      }, 5000);
+    }
+
+    function readLoginFailState() {
+      try {
+        var raw = localStorage.getItem(LOGIN_FAIL_STORAGE_KEY);
+        if (!raw) return { count: 0, suspendUntil: 0 };
+        var obj = JSON.parse(raw);
+        return { count: Number(obj.count) || 0, suspendUntil: Number(obj.suspendUntil) || 0 };
+      } catch (e) { return { count: 0, suspendUntil: 0 }; }
+    }
+
+    function writeLoginFailState(state) {
+      try {
+        if (!state || (!state.count && !state.suspendUntil)) {
+          localStorage.removeItem(LOGIN_FAIL_STORAGE_KEY);
+        } else {
+          localStorage.setItem(LOGIN_FAIL_STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
+
+    function formatCountdownMMSS(totalSec) {
+      var s = Math.max(0, Math.ceil(totalSec));
+      var mm = Math.floor(s / 60);
+      var ss = s % 60;
+      return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+    }
+
+    function setLoginFormDisabled(disabled) {
+      ['loginSubmitBtn', 'loginPin', 'loginUsername', 'loginPassword'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.disabled = Boolean(disabled);
+      });
+      var keyBtns = document.querySelectorAll('#pinLoginFields button');
+      for (var i = 0; i < keyBtns.length; i++) {
+        keyBtns[i].disabled = Boolean(disabled);
+      }
+    }
+
+    function renderLoginSecurityBanner() {
+      var banner = document.getElementById('loginSecurityBanner');
+      var msgEl = document.getElementById('loginSecurityMsg');
+      var cdEl = document.getElementById('loginSuspendCountdown');
+      if (!banner || !msgEl || !cdEl) return;
+
+      var st = readLoginFailState();
+      var now = Date.now();
+      if (st.suspendUntil && st.suspendUntil > now) {
+        var remSec = Math.ceil((st.suspendUntil - now) / 1000);
+        banner.className = 'px-3.5 py-2.5 rounded-xl border border-rose-400/45 bg-rose-950/65 text-rose-100 text-[11px] font-semibold flex items-start gap-2 leading-relaxed';
+        msgEl.textContent = 'Salah login melebihi 3 kali. Akses login disuspend sementara selama 3 menit.';
+        cdEl.textContent = 'Coba lagi dalam: ' + formatCountdownMMSS(remSec);
+        cdEl.classList.remove('hidden');
+        setLoginFormDisabled(true);
+        if (!__suspendCountdownTimer) {
+          __suspendCountdownTimer = setInterval(function() {
+            renderLoginSecurityBanner();
+          }, 1000);
+        }
+        return;
+      }
+
+      if (st.suspendUntil && st.suspendUntil <= now) {
+        writeLoginFailState({ count: 0, suspendUntil: 0 });
+        st = { count: 0, suspendUntil: 0 };
+      }
+      if (__suspendCountdownTimer) {
+        clearInterval(__suspendCountdownTimer);
+        __suspendCountdownTimer = null;
+      }
+      setLoginFormDisabled(false);
+
+      if (st.count > 0) {
+        var sisa = Math.max(0, RMMS_LOGIN_MAX_ATTEMPTS - st.count);
+        banner.className = 'px-3.5 py-2.5 rounded-xl border border-amber-400/45 bg-amber-950/55 text-amber-100 text-[11px] font-semibold flex items-start gap-2 leading-relaxed';
+        msgEl.textContent = 'Percobaan login gagal (' + st.count + '/3). Sisa kesempatan: ' + sisa + ' kali sebelum disuspend 3 menit.';
+        cdEl.classList.add('hidden');
+      } else {
+        banner.className = 'hidden';
+      }
+    }
+
     function forceRedirectToLogin(reason) {
       clearBootstrapCache();
+      clearActivityTracker();
       try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
       appState.currentUser = null;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       setLoginMode('pin');
+      renderLoginSecurityBanner();
       if (reason) showToast('error', reason);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      var currentFail = readLoginFailState();
+      if (currentFail.suspendUntil && currentFail.suspendUntil > Date.now()) {
+        renderLoginSecurityBanner();
+        showToast('error', 'Akses login masih disuspend. Tunggu hingga timer 3 menit selesai.');
+        return;
+      }
+
       var username = document.getElementById('loginUsername').value.trim().toLowerCase();
       var password = document.getElementById('loginPassword').value;
       var pin = document.getElementById('loginPin').value;
@@ -1947,22 +2272,43 @@
         return;
       }
 
+      var devId = getRmmsDeviceId();
       var endpoint = rmmsLoginMode === 'pin' ? 'auth.pinLogin' : 'auth.login';
-      var payload = rmmsLoginMode === 'pin' ? { pin: pin } : { username: username, password: password };
+      var payload = rmmsLoginMode === 'pin' ? { pin: pin, deviceId: devId } : { username: username, password: password, deviceId: devId };
       var res = await callBackend(endpoint, payload);
 
-      if (!res || !res.success || !res.data) {
+      if (!res || !res.success || !res.data || !res.data.username) {
         document.getElementById('loginPassword').value = '';
         syncPinDotDisplay('');
         var errMsg = (res && res.message) || 'Login gagal.';
         if (rmmsLoginMode === 'pin' && errMsg.indexOf('Username dan PIN') !== -1) {
           errMsg = 'Backend Google Apps Script (code.gs) masih versi lama & masih mewajibkan username! Buka script.google.com, tempel code.gs terbaru lalu Deploy > Manage deployments > Edit > New version > Deploy.';
         }
+        var errData = (res && res.data) || null;
+        if (errData && errData.locked) {
+          var remSec = Number(errData.remainingSeconds) || 180;
+          writeLoginFailState({ count: RMMS_LOGIN_MAX_ATTEMPTS, suspendUntil: Date.now() + (remSec * 1000) });
+        } else if (errData && typeof errData.attemptsUsed === 'number') {
+          writeLoginFailState({ count: errData.attemptsUsed, suspendUntil: 0 });
+        } else if (errMsg.indexOf('NONAKTIF') === -1 && errMsg.indexOf('Terlalu banyak') === -1 && errMsg.indexOf('Belum ada akun') === -1) {
+          var nextCnt = (readLoginFailState().count || 0) + 1;
+          if (nextCnt >= RMMS_LOGIN_MAX_ATTEMPTS) {
+            writeLoginFailState({ count: RMMS_LOGIN_MAX_ATTEMPTS, suspendUntil: Date.now() + RMMS_LOGIN_SUSPEND_MS });
+            errMsg = 'Anda telah salah login 3 kali. Akses login disuspend selama 3 menit.';
+          } else {
+            writeLoginFailState({ count: nextCnt, suspendUntil: 0 });
+          }
+        }
+        renderLoginSecurityBanner();
         showToast('error', errMsg);
         return;
       }
 
+      writeLoginFailState({ count: 0, suspendUntil: 0 });
+      renderLoginSecurityBanner();
+
       appState.currentUser = res.data;
+      recordUserActivity(true);
       // Token hanya disimpan lokal pada mode Apps Script lama.
       // Di Vercel, sesi berada di cookie HttpOnly dan tidak dapat dibaca JavaScript.
       try {
@@ -2116,15 +2462,35 @@
         syncAllLiquidLenses();
         setTimeout(syncAllLiquidLenses, 270);
       };
+      var hasFineHover = function() {
+        return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      };
       sb.addEventListener('mouseenter', function() {
-        if (window.innerWidth >= 1024) {
+        if (window.innerWidth >= 1024 && hasFineHover()) {
           sb.classList.add('sidebar-expanded');
           resync();
         }
       });
       sb.addEventListener('mouseleave', function() {
-        sb.classList.remove('sidebar-expanded');
-        resync();
+        if (hasFineHover()) {
+          sb.classList.remove('sidebar-expanded');
+          resync();
+        }
+      });
+      var brandRow = sb.querySelector('.sidebar-brand-row');
+      if (brandRow) {
+        brandRow.addEventListener('click', function(ev) {
+          if (window.innerWidth >= 1024 && !hasFineHover() && !ev.target.closest('button')) {
+            sb.classList.toggle('sidebar-expanded');
+            resync();
+          }
+        });
+      }
+      document.addEventListener('click', function(ev) {
+        if (window.innerWidth >= 1024 && sb.classList.contains('sidebar-expanded') && !sb.contains(ev.target)) {
+          sb.classList.remove('sidebar-expanded');
+          resync();
+        }
       });
     })();
 
@@ -2137,25 +2503,75 @@
         setTimeout(syncAllLiquidLenses, 180);
       } else {
         sb.classList.add('-translate-x-[120%]');
+        sb.classList.remove('sidebar-expanded');
         bd.classList.add('hidden');
       }
     }
 
+    function bindSidebarLiquidHover(nav) {
+      if (!nav || nav.dataset.liquidHoverBound === 'true') return;
+      nav.dataset.liquidHoverBound = 'true';
+      var hoverPill = nav.querySelector(':scope > .liquid-hover-pill');
+      if (!hoverPill) {
+        hoverPill = document.createElement('span');
+        hoverPill.className = 'liquid-hover-pill';
+        nav.insertBefore(hoverPill, nav.firstChild);
+      }
+      nav.addEventListener('pointermove', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.sidebar-nav-btn') : null;
+        if (!btn || btn.getAttribute('data-active') === 'true') {
+          hoverPill.style.opacity = '0';
+          return;
+        }
+        var nRect = nav.getBoundingClientRect();
+        var bRect = btn.getBoundingClientRect();
+        hoverPill.style.left = (bRect.left - nRect.left + nav.scrollLeft) + 'px';
+        hoverPill.style.top = (bRect.top - nRect.top + nav.scrollTop) + 'px';
+        hoverPill.style.width = bRect.width + 'px';
+        hoverPill.style.height = bRect.height + 'px';
+        hoverPill.style.opacity = '1';
+      });
+      nav.addEventListener('pointerleave', function() {
+        hoverPill.style.opacity = '0';
+      });
+    }
+
     function renderSidebar() {
       var nav = document.getElementById('sidebarNav');
+      if (!nav) return;
+      var visibleItems = MENU_ITEMS.filter(function(item) { return hasAccess(item.id); });
+      var menuKey = visibleItems.map(function(i) { return i.id; }).join(',');
+
+      if (nav.dataset.menuKey === menuKey) {
+        var existingBtns = nav.querySelectorAll('.sidebar-nav-btn');
+        for (var i = 0; i < existingBtns.length; i++) {
+          var btn = existingBtns[i];
+          var modId = btn.getAttribute('data-module');
+          var isAct = appState.activeModule === modId;
+          btn.setAttribute('data-active', isAct ? 'true' : 'false');
+          btn.className = 'sidebar-nav-btn relative z-[2] w-full flex items-center py-2.5 rounded-full transition-all duration-150 text-left ' +
+            (isAct ? 'font-bold text-[var(--sidebar-active-text)]' : 'opacity-80 hover:opacity-100');
+          var iconEl = btn.querySelector('i[data-lucide], svg');
+          if (iconEl) {
+            iconEl.classList.toggle('text-emerald-600', isAct);
+          }
+        }
+        syncAllLiquidLenses();
+        return;
+      }
+
+      nav.dataset.menuKey = menuKey;
       var lastGroup = '';
       var html = '';
 
-      MENU_ITEMS.forEach(function(item) {
-        if (!hasAccess(item.id)) return;
+      visibleItems.forEach(function(item) {
         if (item.group !== lastGroup) {
           lastGroup = item.group;
           html += '<div class="sidebar-group-title px-3 text-[10px] font-bold tracking-wider opacity-60 uppercase">' + item.group + '</div>';
         }
         var isActive = appState.activeModule === item.id;
-        html += '<button type="button" data-active="' + (isActive ? 'true' : 'false') + '" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative z-[2] w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left ' +
-          (isActive ? 'font-bold text-[var(--sidebar-active-text)]' : 'opacity-80 hover:opacity-100 hover:bg-emerald-500/10') + '">' +
-          (isActive ? '<span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.75)]"></span>' : '') +
+        html += '<button type="button" data-module="' + escHtml(item.id) + '" data-active="' + (isActive ? 'true' : 'false') + '" title="' + escHtml(item.label) + '" onclick="navigate(\'' + item.id + '\')" class="sidebar-nav-btn relative z-[2] w-full flex items-center py-2.5 rounded-full transition-all duration-150 text-left ' +
+          (isActive ? 'font-bold text-[var(--sidebar-active-text)]' : 'opacity-80 hover:opacity-100') + '">' +
           '<span class="flex items-center gap-3 min-w-0">' +
           '<i data-lucide="' + item.icon + '" class="w-[18px] h-[18px] shrink-0 ' + (isActive ? 'text-emerald-600' : '') + '"></i>' +
           '<span class="sidebar-label truncate">' + escHtml(item.label) + '</span>' +
@@ -2165,8 +2581,55 @@
       });
 
       nav.innerHTML = html;
+      bindSidebarLiquidHover(nav);
       lucide.createIcons();
       syncAllLiquidLenses();
+    }
+
+    function bindMobileDockLiquidSlide(dock) {
+      if (!dock || dock.dataset.slideBound === 'true') return;
+      dock.dataset.slideBound = 'true';
+      var dragging = false;
+      var previewBtn = null;
+      var pickBtnAt = function(clientX, clientY) {
+        var btns = dock.querySelectorAll('button:not(.menu-trigger)');
+        for (var i = 0; i < btns.length; i++) {
+          var r = btns[i].getBoundingClientRect();
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top - 12 && clientY <= r.bottom + 12) {
+            return btns[i];
+          }
+        }
+        return null;
+      };
+      dock.addEventListener('pointerdown', function(ev) {
+        var hit = ev.target && ev.target.closest ? ev.target.closest('button:not(.menu-trigger)') : null;
+        if (!hit) return;
+        dragging = true;
+        previewBtn = hit;
+      });
+      dock.addEventListener('pointermove', function(ev) {
+        if (!dragging) return;
+        var hit = pickBtnAt(ev.clientX, ev.clientY);
+        if (hit && hit !== previewBtn) {
+          previewBtn = hit;
+          syncLiquidLens(dock, hit, 'mobileBottomDock', '9999px');
+        }
+      });
+      var endSlide = function() {
+        if (!dragging) return;
+        dragging = false;
+        if (previewBtn) {
+          var targetMod = previewBtn.getAttribute('data-dock-module');
+          previewBtn = null;
+          if (targetMod && targetMod !== appState.activeModule) {
+            navigate(targetMod);
+            return;
+          }
+        }
+        syncAllLiquidLenses();
+      };
+      window.addEventListener('pointerup', endSlide);
+      window.addEventListener('pointercancel', endSlide);
     }
 
     function renderMobileBottomNav() {
@@ -2198,15 +2661,31 @@
         ];
       }
 
-      // Unified Single Apple Liquid Glass Capsule (Sliding Lens + 4 tabs + Menu)
+      var dockKey = role + ':' + tabs.map(function(t) { return t.id; }).join(',');
+      if (nav.dataset.dockKey === dockKey) {
+        var existingDock = nav.querySelector('.mobile-liquid-dock');
+        if (existingDock) {
+          var btns = existingDock.querySelectorAll('button[data-dock-module]');
+          for (var i = 0; i < btns.length; i++) {
+            var isAct = appState.activeModule === btns[i].getAttribute('data-dock-module');
+            btns[i].classList.toggle('active', isAct);
+          }
+          syncAllLiquidLenses();
+          return;
+        }
+      }
+
+      nav.dataset.dockKey = dockKey;
+      // Unified Single Apple Liquid Glass Capsule (Persistent Sliding Pill + 4 tabs + Menu)
       var dock = '<div class="mobile-liquid-dock liquid-glass-group">' +
         tabs.map(function(t) {
           var active = appState.activeModule === t.id ? 'active' : '';
-          return '<button type="button" class="' + active + '" onclick="navigate(\'' + t.id + '\')"><i data-lucide="' + t.icon + '" class="w-4 h-4"></i><span class="truncate max-w-full">' + t.label + '</span></button>';
+          return '<button type="button" data-dock-module="' + escHtml(t.id) + '" class="' + active + '" onclick="navigate(\'' + t.id + '\')"><i data-lucide="' + t.icon + '" class="w-4 h-4"></i><span class="truncate max-w-full">' + t.label + '</span></button>';
         }).join('') +
         '<button type="button" class="menu-trigger" onclick="toggleSidebar(true)" aria-label="Buka Menu"><i data-lucide="grid-2x2" class="w-4 h-4"></i><span>Menu</span></button>' +
         '</div>';
       nav.innerHTML = dock;
+      bindMobileDockLiquidSlide(nav.querySelector('.mobile-liquid-dock'));
       lucide.createIcons();
       syncAllLiquidLenses();
     }
@@ -2403,7 +2882,7 @@
         '<button onclick="navigate(\'settings\')" class="px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="users" class="w-4 h-4 text-[#8EB69B]"></i> <span class="truncate">Akun Tim</span></button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Laba Bersih (Bulan Ini)', formatRupiah(netProfit), 'Setelah beban ops ' + formatRupiah(monthExpenses), netProfit >= 0 ? 'arrow-up-right' : 'alert-triangle', netProfit >= 0 ? 'emerald' : 'rose', { featured: true }) +
         renderKpiCard('Laba Kotor & Margin', formatRupiah(grossProfit), 'Margin: ' + (monthRevenue > 0 ? ((grossProfit / monthRevenue) * 100).toFixed(1) : '0') + '% dari omzet', 'arrow-up-right', 'emerald') +
         renderKpiCard('Total Likuiditas Kas & Bank', formatRupiah(totalLiquidity), d.accounts.length + ' rekening kas & bank aktif', 'landmark', 'emerald') +
@@ -2459,7 +2938,7 @@
         '<button onclick="navigate(\'marketplace\')" class="px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="store" class="w-4 h-4 text-[#8EB69B]"></i> Marketplace</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' transaksi hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Nota Pembelian Gabah (Bln)', monthPurchases.length + ' Nota', formatRupiah(monthPurchases.reduce(function(a, b) { return a + b.totalAmount; }, 0)), 'truck', 'slate') +
         renderKpiCard('Total Stok Gabah', formatWeight(stockGabah), 'GKP & GKG di Gudang', 'warehouse', 'emerald') +
@@ -2541,7 +3020,7 @@
         '<button onclick="openSanitationModal()" class="touch-target px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="shield-check" class="w-4 h-4 text-[#8EB69B]"></i> Sanitasi</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Stok Gabah Kering Giling (GKG)', formatWeight(stokGkg), 'Siap masuk mesin giling', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Stok Gabah Kering Panen (GKP)', formatWeight(stokGkp), 'Bahan baku Gudang Gabah', 'wheat', 'slate') +
         renderKpiCard('Stok Beras (PK / Sosoh / Menir)', formatWeight(stokBeras), 'Multi-lokasi &amp; lot aktif', 'package-check', 'emerald') +
@@ -2656,7 +3135,7 @@
         '<button onclick="navigate(\'reports_sales\')" class="touch-target px-3.5 py-2.5 rounded-full bg-[#163832]/85 hover:bg-[#235347] border border-[#8EB69B]/35 text-[#DAF1DE] text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="file-bar-chart" class="w-4 h-4 text-[#8EB69B]"></i> Laporan</button>' +
         '</div></div>' +
 
-        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">' +
         renderKpiCard('Omzet Hari Ini', formatRupiah(todayOmzet), todaySales.length + ' struk tercetak hari ini', 'arrow-up-right', 'emerald', { featured: true }) +
         renderKpiCard('Tunai vs Transfer/MP', formatRupiah(todayCash), 'Non-Tunai: ' + formatRupiah(todayNonCash), 'wallet', 'emerald') +
         renderKpiCard('Stok Beras Siap Jual', formatWeight(stokPrem + stokMed), 'Prem: ' + formatWeight(stokPrem) + ' | Med: ' + formatWeight(stokMed), 'package-check', 'slate') +
@@ -6740,6 +7219,8 @@
       } catch (e) {}
       lucide.createIcons();
       initMorphDotsStage();
+      renderLoginSecurityBanner();
+      bindSecurityActivityWatchers();
       syncAllLiquidLenses();
       syncUnitBadgeUI(appState.displayUnit);
       notifyAndroidTheme(isDarkTheme());
@@ -6767,12 +7248,23 @@
         if (lbl) lbl.textContent = IS_GAS_ENV ? 'Backend belum aktif' : 'API Vercel belum terhubung';
       }
 
+      // Cek apakah pengguna keluar dari aplikasi >= 2 menit sebelum memulihkan sesi
+      var lastTsOnBoot = readLastActiveTs();
+      if (lastTsOnBoot && (Date.now() - lastTsOnBoot) >= RMMS_AWAY_TIMEOUT_MS) {
+        clearActivityTracker();
+        try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+        await callBackend('auth.logout', {}, true);
+        showToast('error', 'Sesi berakhir otomatis karena keluar dari aplikasi lebih dari 2 menit. Silakan login ulang.');
+        return;
+      }
+
       // Mode Vercel: validasi sesi langsung melalui cookie HttpOnly.
       if (!IS_GAS_ENV) {
         if (ping && ping.success) {
           var cookieSession = await callBackend('auth.validate', {}, true);
           if (cookieSession && cookieSession.success && cookieSession.data) {
             appState.currentUser = cookieSession.data;
+            recordUserActivity(true);
             await enterWorkspaceAfterAuth();
           }
         }
@@ -6789,6 +7281,7 @@
             var valRes = await callBackend('auth.validate', {}, true);
             if (valRes && valRes.success && valRes.data) {
               appState.currentUser = valRes.data;
+              recordUserActivity(true);
               await enterWorkspaceAfterAuth();
               return;
             } else {

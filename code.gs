@@ -590,8 +590,8 @@ function _rmmsOk_(data, message) {
   return { success: true, message: message || 'OK', data: data || null };
 }
 
-function _rmmsErr_(message) {
-  return { success: false, message: message || 'Terjadi kesalahan.', data: null };
+function _rmmsErr_(message, data) {
+  return { success: false, message: message || 'Terjadi kesalahan.', data: data === undefined ? null : data };
 }
 
 function _rmmsLogAudit_(user, moduleName, action, detail) {
@@ -814,12 +814,104 @@ function _rmmsVerifyToken_(token) {
   };
 }
 
+var RMMS_LOGIN_MAX_ATTEMPTS = 3;
+var RMMS_LOGIN_SUSPEND_SECONDS = 180; // 3 menit
+
+function _rmmsAuthCache_() {
+  try {
+    return CacheService.getScriptCache();
+  } catch (e) {
+    return null;
+  }
+}
+
+function _rmmsAuthScopes_(primaryScope, deviceId) {
+  var scopes = [];
+  if (primaryScope) scopes.push(primaryScope);
+  var cleanDev = String(deviceId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+  if (cleanDev) scopes.push('DEV_' + cleanDev);
+  return scopes;
+}
+
+function _rmmsCheckAuthLocks_(scopes) {
+  var cache = _rmmsAuthCache_();
+  if (!cache || !scopes || !scopes.length) return null;
+  var maxRemSec = 0;
+  for (var i = 0; i < scopes.length; i++) {
+    var key = 'RMMS_AUTH_LOCK_' + scopes[i];
+    var raw = cache.get(key);
+    if (!raw) continue;
+    var remMs = (Number(raw) || 0) - Date.now();
+    if (remMs <= 0) {
+      cache.remove(key);
+      continue;
+    }
+    var remSec = Math.max(1, Math.ceil(remMs / 1000));
+    if (remSec > maxRemSec) maxRemSec = remSec;
+  }
+  if (maxRemSec > 0) {
+    return _rmmsErr_(
+      'Akses login disuspend sementara karena melebihi 3 kali kesalahan login. Tunggu ' + maxRemSec + ' detik sebelum mencoba lagi.',
+      { locked: true, remainingSeconds: maxRemSec, maxAttempts: RMMS_LOGIN_MAX_ATTEMPTS, suspendSeconds: RMMS_LOGIN_SUSPEND_SECONDS }
+    );
+  }
+  return null;
+}
+
+function _rmmsRecordAuthFailure_(scopes, auditUser, auditAction, failLabel) {
+  var cache = _rmmsAuthCache_();
+  var highestFail = 1;
+  if (cache && scopes && scopes.length) {
+    for (var i = 0; i < scopes.length; i++) {
+      var fKey = 'RMMS_AUTH_FAIL_' + scopes[i];
+      var lKey = 'RMMS_AUTH_LOCK_' + scopes[i];
+      var nextFail = (Number(cache.get(fKey)) || 0) + 1;
+      if (nextFail > highestFail) highestFail = nextFail;
+      cache.put(fKey, String(nextFail), RMMS_LOGIN_SUSPEND_SECONDS);
+      if (nextFail >= RMMS_LOGIN_MAX_ATTEMPTS) {
+        var lockUntil = Date.now() + (RMMS_LOGIN_SUSPEND_SECONDS * 1000);
+        cache.put(lKey, String(lockUntil), RMMS_LOGIN_SUSPEND_SECONDS);
+        cache.remove(fKey);
+      }
+    }
+  }
+  if (highestFail >= RMMS_LOGIN_MAX_ATTEMPTS) {
+    _rmmsLogAudit_(auditUser, 'AUTH', auditAction + '_SUSPEND', failLabel + ' melebihi ' + RMMS_LOGIN_MAX_ATTEMPTS + 'x gagal; disuspend 3 menit.');
+    return _rmmsErr_(
+      'Anda telah salah login 3 kali. Akses login disuspend selama 3 menit (180 detik).',
+      { locked: true, remainingSeconds: RMMS_LOGIN_SUSPEND_SECONDS, attemptsUsed: highestFail, maxAttempts: RMMS_LOGIN_MAX_ATTEMPTS, suspendSeconds: RMMS_LOGIN_SUSPEND_SECONDS }
+    );
+  }
+  var remainingAttempts = Math.max(0, RMMS_LOGIN_MAX_ATTEMPTS - highestFail);
+  _rmmsLogAudit_(auditUser, 'AUTH', auditAction, failLabel + ' gagal (' + highestFail + '/' + RMMS_LOGIN_MAX_ATTEMPTS + ')');
+  return _rmmsErr_(
+    failLabel + '. Sisa kesempatan: ' + remainingAttempts + ' dari ' + RMMS_LOGIN_MAX_ATTEMPTS + ' kali.',
+    { locked: false, attemptsUsed: highestFail, remainingAttempts: remainingAttempts, maxAttempts: RMMS_LOGIN_MAX_ATTEMPTS }
+  );
+}
+
+function _rmmsClearAuthFailures_(scopes) {
+  var cache = _rmmsAuthCache_();
+  if (!cache || !scopes || !scopes.length) return;
+  try {
+    for (var i = 0; i < scopes.length; i++) {
+      cache.remove('RMMS_AUTH_FAIL_' + scopes[i]);
+      cache.remove('RMMS_AUTH_LOCK_' + scopes[i]);
+    }
+  } catch (e) {}
+}
+
 function _rmmsHandleLogin_(data) {
   var username = String(data.username || '').trim().toLowerCase();
   var password = String(data.password || '');
+  var deviceId = String(data.deviceId || '').trim();
   if (!username || !password) {
     return _rmmsErr_('Username dan kata sandi wajib diisi.');
   }
+
+  var scopes = _rmmsAuthScopes_('USR_' + username, deviceId);
+  var lockResp = _rmmsCheckAuthLocks_(scopes);
+  if (lockResp) return lockResp;
 
   var users = _rmmsEnsureDefaultUsers_();
   var userRow = null;
@@ -831,7 +923,7 @@ function _rmmsHandleLogin_(data) {
   }
 
   if (!userRow) {
-    return _rmmsErr_('Username tidak ditemukan.');
+    return _rmmsRecordAuthFailure_(scopes, { username: username, role: 'SYSTEM' }, 'LOGIN_FAIL', 'Username tidak ditemukan');
   }
 
   if (!_rmmsUserIsActive_(userRow)) {
@@ -839,8 +931,10 @@ function _rmmsHandleLogin_(data) {
   }
 
   if (!_rmmsVerifyPasswordMatch_(password, userRow.password_hash, username)) {
-    return _rmmsErr_('Kata sandi yang Anda masukkan salah.');
+    return _rmmsRecordAuthFailure_(scopes, userRow, 'LOGIN_FAIL', 'Kata sandi yang Anda masukkan salah');
   }
+
+  _rmmsClearAuthFailures_(scopes);
 
   // Auto-migrasi hash ke format HMAC terbaru jika masih format lama
   if (String(userRow.password_hash || '').indexOf('HMAC$') !== 0) {
@@ -893,19 +987,14 @@ function _rmmsEnsureUniquePin_(pin, excludeUserId, usersList) {
 function _rmmsHandlePinLogin_(data) {
   var username = String(data.username || '').trim().toLowerCase();
   var pin = String(data.pin || '').trim();
+  var deviceId = String(data.deviceId || '').trim();
   if (!/^\d{6}$/.test(pin)) {
     return _rmmsErr_('PIN harus berupa 6 digit angka.');
   }
 
-  var cache = null;
-  var lockKey = 'RMMS_PIN_LOCK_' + (username || 'GLOBAL');
-  var failKey = 'RMMS_PIN_FAIL_' + (username || 'GLOBAL');
-  try {
-    cache = CacheService.getScriptCache();
-    if (cache.get(lockKey)) {
-      return _rmmsErr_('Terlalu banyak percobaan PIN salah. Tunggu 5 menit lalu coba lagi atau masuk dengan kata sandi.');
-    }
-  } catch (cacheErr) {}
+  var scopes = _rmmsAuthScopes_('PIN_' + (username || (deviceId ? '' : 'GLOBAL')), deviceId);
+  var lockResp = _rmmsCheckAuthLocks_(scopes);
+  if (lockResp) return lockResp;
 
   var users = _rmmsEnsureDefaultUsers_();
   var matches = [];
@@ -916,7 +1005,9 @@ function _rmmsHandlePinLogin_(data) {
         break;
       }
     }
-    if (matches.length === 0) return _rmmsErr_('Username tidak ditemukan.');
+    if (matches.length === 0) {
+      return _rmmsRecordAuthFailure_(scopes, { username: username, role: 'SYSTEM' }, 'PIN_LOGIN_FAIL', 'Username tidak ditemukan');
+    }
     if (!_rmmsUserIsActive_(matches[0])) {
       return _rmmsErr_('Akun Anda berstatus NONAKTIF. Hubungi Owner atau Admin.');
     }
@@ -946,27 +1037,13 @@ function _rmmsHandlePinLogin_(data) {
   }
 
   if (matches.length === 0) {
-    try {
-      if (cache) {
-        var failCount = (Number(cache.get(failKey)) || 0) + 1;
-        cache.put(failKey, String(failCount), 300);
-        if (failCount >= 5) {
-          cache.put(lockKey, '1', 300);
-        }
-      }
-    } catch (e2) {}
-    _rmmsLogAudit_({ username: username || 'pin_guest', role: 'SYSTEM' }, 'AUTH', 'PIN_LOGIN_FAIL', 'Percobaan login PIN gagal');
-    return _rmmsErr_('PIN 6 digit tidak valid atau belum terdaftar.');
+    return _rmmsRecordAuthFailure_(scopes, { username: username || 'pin_guest', role: 'SYSTEM' }, 'PIN_LOGIN_FAIL', 'PIN 6 digit tidak valid');
   }
 
-  try {
-    if (cache) {
-      cache.remove(failKey);
-      cache.remove(lockKey);
-    }
-  } catch (e3) {}
-
   var userRow = matches[0];
+  _rmmsClearAuthFailures_(_rmmsAuthScopes_('PIN_' + (username || (deviceId ? '' : 'GLOBAL')), deviceId));
+  _rmmsClearAuthFailures_(['USR_' + String(userRow.username || '').trim().toLowerCase()]);
+
   var token = _rmmsSignSessionToken_(userRow);
   _rmmsCreateSession_(userRow, token);
   _rmmsLogAudit_(userRow, 'AUTH', 'PIN_LOGIN', 'Login via PIN 6 digit berhasil' + (username ? '' : ' (PIN-only)'));
